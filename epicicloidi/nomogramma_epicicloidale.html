@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotismo epicicloidale – calcolatore e nomogramma</title>
+<style>
+  :root{
+    --bg:#f3f0e8; --card:#fffdf9; --ink:#1d2433; --muted:#636a75; --line:#e2ddd0; --accent:#1f3a68;
+    --sol:#d9a400; --pt:#1b8fc4; --cor:#e0662a; --red:#b3261e;
+    --serif:"Cambria","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45}
+  math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",math;font-size:1.08em}
+  math[display="block"]{margin:.55em 0;font-size:1.15em;overflow-x:auto;overflow-y:hidden}
+  header{padding:30px 32px 10px;max-width:1500px;margin:0 auto}
+  header .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{margin:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:32px;letter-spacing:.005em}
+  header p{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:900px}
+  header hr{border:0;border-top:1px solid #cfc8b6;margin:18px 0 0}
+  main{display:grid;grid-template-columns:390px minmax(0,1fr);gap:22px;padding:18px 32px 40px;max-width:1500px;margin:0 auto}
+  @media (max-width:1200px){main{grid-template-columns:minmax(0,1fr)}}
+  .col{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(40,30,10,.05),0 6px 18px rgba(40,30,10,.04)}
+  .card h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 12px;color:var(--ink);display:flex;align-items:baseline;gap:10px}
+  .card h2 .num{font-family:var(--sans);font-size:12px;color:#fff;background:var(--accent);border-radius:20px;padding:1px 8px;font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .row label{font-size:14.5px}
+  input[type=number]{width:118px;padding:6px 9px;font-size:15px;border:1px solid #cbc5b6;border-radius:7px;text-align:right;background:#fff;font-variant-numeric:tabular-nums}
+  input[type=number]:focus,select:focus{outline:2px solid #9db4dc;border-color:#7f9cc9}
+  input[type=number]:disabled{background:#f0ede6;color:#777}
+  select{border:1px solid #cbc5b6;border-radius:7px;background:#fff;font-size:13px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+  .seg{display:flex;border:1px solid #cbc5b6;border-radius:8px;overflow:hidden;margin:6px 0 10px;background:#fff}
+  .seg button{flex:1;border:0;background:transparent;padding:7px 6px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid #cbc5b6}
+  .seg button.on{background:var(--accent);color:#fff}
+  .result{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf3ef;border:1px solid #efd5cb}
+  .result .big{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--red)}
+  .result .lab{font-size:13px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);line-height:1.5}
+  .checks{list-style:none;padding:0;margin:10px 0 0;font-size:13px;line-height:1.5}
+  .checks li{padding:7px 10px;border-radius:7px;margin-top:6px;border:1px solid;border-left-width:4px}
+  .checks li.ok{background:#f1f8f0;border-color:#cfe5cc;border-left-color:#3d8b3d;color:#22502a}
+  .checks li.fix{background:#eef4fb;border-color:#c9daee;border-left-color:#2f6db3;color:#1b416e}
+  .checks li.warn{background:#fdf7e6;border-color:#eedfae;border-left-color:#c99a06;color:#6b4b00}
+  .checks li.err{background:#fcefed;border-color:#f0c7c1;border-left-color:#b3261e;color:#86170f}
+  .checks b{font-weight:600}
+  .verdict{margin-top:12px;font-weight:600;font-size:14px;padding:9px 12px;border-radius:8px}
+  .verdict.ok{background:#dff0dc;color:#1d5323}.verdict.fix{background:#dbe8f7;color:#1b416e}.verdict.warn{background:#fbefc6;color:#6b4b00}.verdict.err{background:#f8d9d4;color:#86170f}
+  .banner{display:none;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:#fcefed;border:1px solid #f0c7c1;color:#86170f;font-size:13px}
+  .formula{background:#fff;border:1px solid #eee5da;border-radius:8px;padding:4px 12px;margin-top:10px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{border-bottom:1px solid #ece6da;padding:6px 7px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:13px;background:#faf7f0;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  svg{width:100%;height:auto;display:block;user-select:none}
+  .handle{cursor:ns-resize}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+  .toolbar .seg{margin:0;min-width:120px}
+  .btn{border:1px solid #cbc5b6;background:#fff;border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .btn:hover{background:#f5f2ea}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .stage{position:relative;width:100%;height:560px;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3);border:1px solid #ebe5d8;border-radius:10px;overflow:hidden;touch-action:none}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+  #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#222;color:#fff;font-size:13px;padding:6px 12px;border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .counters{display:flex;flex-wrap:wrap;gap:20px;margin-top:10px;font-size:14px}
+  .counters b{font-variant-numeric:tabular-nums}
+  .theory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 30px}
+  .theory > div{min-width:0}
+  @media (max-width:1200px){.theory{grid-template-columns:minmax(0,1fr)}}
+  .theory h3{font-family:var(--serif);font-weight:600;font-size:15.5px;margin:10px 0 0;color:var(--accent)}
+  .theory p{margin:4px 0;font-size:13.5px;color:#3b4250}
+  .tablewrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.ratios td{white-space:nowrap}
+  table.ratios td.formula-c{padding:3px 10px}
+  table.ratios td.link b{font-weight:600}
+  #corrTable td{white-space:nowrap}
+  .lead{font-size:14.5px;line-height:1.6;margin:4px 0 12px;padding:10px 14px;background:#f6f3ea;border-left:4px solid var(--accent);border-radius:6px}
+  .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px;margin-bottom:14px}
+  @media (max-width:1100px){.steps{grid-template-columns:minmax(0,1fr)}}
+  .step{display:flex;gap:10px;font-size:13.8px;line-height:1.55;color:#323a48;min-width:0}
+  .step > div{min-width:0}
+  .sn{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .corrPanels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:1000px){.corrPanels{grid-template-columns:minmax(0,1fr)}}
+  .corrPanels figure{margin:0;min-width:0}
+  .corrPanels canvas{width:100%;height:330px;display:block;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3);border:1px solid #ebe5d8;border-radius:10px}
+  .corrPanels figcaption{font-size:12.8px;color:var(--muted);line-height:1.45;margin-top:6px}
+  .stageWarn{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;padding:28px;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3)}
+  .stageWarn.on{display:flex}
+  .warnBox{max-width:620px;background:#fff;border:1px solid #f0c7c1;border-left:5px solid #b3261e;border-radius:10px;padding:16px 20px;color:#5a1a14;font-size:14px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .warnBox .wt{font-family:var(--serif);font-size:18px;font-weight:600;color:#86170f;margin-bottom:6px}
+  .warnBox ul{margin:8px 0;padding-left:20px}
+  .warnBox li{margin:4px 0}
+  .warnBox .wn{color:var(--muted);font-size:13px;margin:8px 0 0}
+  #corrWarn{display:none;margin-top:4px}
+  footer{max-width:1500px;margin:0 auto;padding:0 32px 30px;color:var(--muted);font-size:12.5px}
+
+  /* ---- Smartphone e tablet piccoli ---- */
+  @media (max-width:640px){
+    header{padding:18px 14px 6px}
+    h1{font-size:25px;line-height:1.2}
+    header p{font-size:14px}
+    main{padding:12px 10px 28px;gap:14px}
+    .col{gap:14px}
+    .card{padding:14px 12px}
+    .card h2{font-size:17.5px}
+    .toolbar label.note,.toolbar select{max-width:100%}
+    .toolbar select{width:100%}
+    .warnBox{padding:12px 14px}
+    footer{padding:0 14px 24px}
+    .row input[type=number]{width:96px}
+    #brakeSel{min-width:0 !important;flex:1 1 100%}
+    .stage{height:400px}
+    .stageWarn{padding:12px}
+    .corrPanels canvas{height:270px}
+    .result .big{font-size:25px}
+  }
+</style>
+<!-- TheOfficina:icone --><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../site.webmanifest"><meta name="theme-color" content="#2b3036">
+</head>
+<body>
+<header>
+  <div class="kicker">Laboratorio di meccanica · Cambio automatico</div>
+  <h1>Il rotismo epicicloidale semplice</h1>
+  <p>Inserisci i numeri di denti e le velocità di due elementi: la pagina calcola il terzo con l'equazione di Willis, traccia il nomogramma, verifica se il rotismo si può costruire e lo anima in 2D e in 3D.</p>
+  <hr>
+</header>
+
+<main>
+  <section class="col">
+    <div class="card">
+      <h2><span class="num">1</span>Numeri di denti</h2>
+      <div class="row"><label><span class="dot" style="background:var(--sol)"></span>Solare <span class="tx">Z_{sol}</span></label><input id="zsol" type="number" min="1" step="1" value="45"></div>
+      <div class="row"><label><span class="dot" style="background:#2a3fbf"></span>Satellite <span class="tx">Z_{sat}</span></label><input id="zsat" type="number" min="1" step="1" value="12"></div>
+      <div class="row"><label><span class="dot" style="background:var(--cor)"></span>Corona <span class="tx">Z_{cor}</span></label><input id="zcor" type="number" min="1" step="1" value="71"></div>
+      <div class="row"><label><span class="dot" style="background:#0d6f99"></span>Numero di satelliti <span class="tx">N</span></label><input id="nsat" type="number" min="1" step="1" value="4"></div>
+      <div id="verdict"></div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>Velocità</h2>
+      <div class="note">Elemento da calcolare (incognito):</div>
+      <div class="seg" id="unknownSel">
+        <button data-k="sol">Solare</button>
+        <button data-k="pt" class="on">Portatreno</button>
+        <button data-k="cor">Corona</button>
+      </div>
+      <div class="row"><label><span class="dot" style="background:var(--sol)"></span>Solare <span class="tx">n_{sol}</span> (rpm)</label><input id="nsol" type="number" step="any" value="4"></div>
+      <div class="row"><label><span class="dot" style="background:var(--pt)"></span>Portatreno <span class="tx">n_{pt}</span> (rpm)</label><input id="npt" type="number" step="any" value="1"></div>
+      <div class="row"><label><span class="dot" style="background:var(--cor)"></span>Corona <span class="tx">n_{cor}</span> (rpm)</label><input id="ncor" type="number" step="any" value="-1"></div>
+
+      <div class="result">
+        <div class="lab" id="resLab">Velocità del portatreno</div>
+        <div class="big" id="resVal">–</div>
+        <div class="formula" id="resFormula"></div>
+        <div class="banner" id="resBanner" style="margin:8px 0 0"></div>
+      </div>
+      <p class="note">Convenzione: il segno indica il verso di rotazione (stesso segno = stesso verso).</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="card">
+      <h2><span class="num">3</span>Nomogramma</h2>
+      <div class="banner" id="nomoBanner"></div>
+      <svg id="nomo" viewBox="0 0 900 560"></svg>
+      <p class="note">Scale distanziate di <span class="tx">d_1 = Z_{sat}/Z_{sol}</span> (solare–portatreno) e <span class="tx">d_2 = Z_{sat}/Z_{cor}</span> (portatreno–corona).
+        La retta rossa congiunge i due punti noti e taglia la terza scala nella velocità incognita. I punti noti si possono trascinare.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>Rapporti con un elemento bloccato</h2>
+      <div class="tablewrap"><table id="ratios" class="ratios"></table></div>
+      <p class="note"><span class="tx">i = n_{ingr}/n_{usc}</span>. <span class="tx">i > 1</span> riduttore, <span class="tx">0 < i < 1</span> moltiplicatore (overdrive), <span class="tx">i < 0</span> inversione del moto (retromarcia).</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>Perché funziona — la teoria in breve</h2>
+      <div class="theory">
+        <div>
+          <h3>Equazione di Willis</h3>
+          <p>Dal portatreno il rotismo è ordinario: solare e corona girano in verso opposto, il satellite fa da ruota oziosa.</p>
+          <div class="txd">\tau_0 = \frac{n_{cor} - n_{pt}}{n_{sol} - n_{pt}} = -\frac{Z_{sol}}{Z_{cor}}</div>
+          <p>cioè, eliminando i denominatori,</p>
+          <div class="txd">Z_{sol} n_{sol} + Z_{cor} n_{cor} = (Z_{sol} + Z_{cor}) n_{pt}</div>
+          <p>I coefficienti hanno somma nulla, quindi il rotismo può girare in blocco (presa diretta) e il portatreno è una media pesata di solare e corona:</p>
+          <div class="txd">n_{pt} = \lambda n_{sol} + (1 - \lambda) n_{cor}, \quad \lambda = \frac{Z_{sol}}{Z_{sol} + Z_{cor}}</div>
+        </div>
+        <div>
+          <h3>Tre punti allineati</h3>
+          <p>Tre punti su tre scale parallele, a distanze <span class="tx">d_1</span> e <span class="tx">d_2</span>, sono allineati se e solo se</p>
+          <div class="txd">\frac{n_{pt} - n_{sol}}{d_1} = \frac{n_{cor} - n_{pt}}{d_2}</div>
+          <div class="txd">\iff \; d_2 n_{sol} - (d_1 + d_2) n_{pt} + d_1 n_{cor} = 0</div>
+          <p>Con <span class="tx">d_1 = Z_{sat}/Z_{sol}</span>, <span class="tx">d_2 = Z_{sat}/Z_{cor}</span> e moltiplicando per <span class="tx">Z_{sol} Z_{cor}/Z_{sat}</span> si ottiene <b>esattamente</b> l'equazione di Willis: allineamento ⇔ moto possibile. Funziona solo se <span class="tx">d_1 : d_2 = Z_{cor} : Z_{sol}</span>.</p>
+        </div>
+        <div>
+          <h3>La pendenza</h3>
+          <p>Con questa scala la pendenza della retta è la velocità dei satelliti rispetto al portatreno:</p>
+          <div class="txd">p = \frac{n_{pt} - n_{sol}}{Z_{sat}/Z_{sol}} = n_{sat} - n_{pt}</div>
+          <p>Retta orizzontale = presa diretta; retta per lo zero di una scala = elemento frenato.</p>
+        </div>
+        <div>
+          <h3>Terne realizzabili esattamente</h3>
+          <p>Con ruote normali dello stesso modulo, <span class="tx">N</span> satelliti equidistanti e senza sottotaglio:</p>
+          <div class="txd">Z_{cor} = Z_{sol} + 2 Z_{sat}, \qquad N \mid 2(Z_{sol} + Z_{sat}),</div>
+          <div class="txd">(Z_{sol} + Z_{sat}) \sin\frac{\pi}{N} > Z_{sat} + 2, \qquad Z \ge 17</div>
+          <p>Se la coassialità non è esatta, si recupera con la correzione di dentatura, che <b>non cambia la cinematica</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="corrCard">
+      <h2><span class="num">6</span>Cos'è la correzione di dentatura</h2>
+      <p class="lead">La formula <span class="tx">Z_{cor} = Z_{sol} + 2 Z_{sat}</span> <b>non è una legge del moto</b>: dice solo che, con ruote <i>normali</i>, il raggio della corona è uguale al raggio del solare più il diametro del satellite (ogni ruota ha raggio <span class="tx">r = m Z/2</span>). Se non è rispettata, con ruote normali i denti non possono ingranare contemporaneamente con il solare e con la corona. Con la correzione di dentatura sì.</p>
+
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><div><b>Il problema.</b> <span id="corrProblem"></span></div></div>
+        <div class="step"><span class="sn">2</span><div><b>L'idea.</b> Una ruota si taglia facendola rotolare contro un utensile a forma di dentiera. Se l'utensile viene <b>allontanato</b> dal centro di <span class="tx">x \cdot m</span> (spostamento di profilo), la ruota ha <b>gli stessi denti e lo stesso passo</b>, ma i denti vengono più "in fuori": diametro esterno più grande, dente più largo alla base. Con <span class="tx">x < 0</span> succede il contrario. Due ruote corrette ingranano senza gioco a una distanza diversa da quella normale.</div></div>
+        <div class="step"><span class="sn">3</span><div><b>La soluzione.</b> <span id="corrSolution"></span></div></div>
+        <div class="step"><span class="sn">4</span><div><b>E le velocità?</b> Non cambiano. Il rapporto fra due ruote in presa dipende solo dai <b>numeri di denti</b>, che restano gli stessi. L'equazione di Willis <span class="tx">Z_{sol} n_{sol} + Z_{cor} n_{cor} = (Z_{sol} + Z_{cor}) n_{pt}</span> resta valida, e così il nomogramma. Cambia solo la geometria dei denti.</div></div>
+      </div>
+
+      <div id="corrWarn"></div>
+      <div class="corrPanels">
+        <figure><canvas id="corrA"></canvas><figcaption id="capA"></figcaption></figure>
+        <figure><canvas id="corrB"></canvas><figcaption id="capB"></figcaption></figure>
+        <figure><canvas id="corrC"></canvas><figcaption id="capC"></figcaption></figure>
+      </div>
+
+      <div class="tablewrap" style="margin-top:12px"><table id="corrTable"></table></div>
+      <p class="note">Le due coppie devono ingranare alla <b>stessa</b> distanza <span class="tx">a_w</span> dall'asse (coassialità). Con la correzione questa condizione diventa</p>
+      <div class="txd" style="overflow-x:auto">a_w = \frac{m (Z_{sol} + Z_{sat})}{2} \frac{\cos\alpha}{\cos\alpha_{w1}} = \frac{m (Z_{cor} - Z_{sat})}{2} \frac{\cos\alpha}{\cos\alpha_{w2}}</div>
+      <p class="note">dove gli angoli di lavoro <span class="tx">\alpha_{w1}</span>, <span class="tx">\alpha_{w2}</span> dipendono dagli spostamenti tramite la funzione evolvente <span class="tx">\inv\alpha = \tan\alpha - \alpha</span>:</p>
+      <div class="txd">\inv\alpha_{w1} = \inv\alpha + 2\tan\alpha \frac{x_{sol} + x_{sat}}{Z_{sol} + Z_{sat}}</div>
+      <div class="txd">\inv\alpha_{w2} = \inv\alpha + 2\tan\alpha \frac{x_{cor} - x_{sat}}{Z_{cor} - Z_{sat}}</div>
+      <p class="note">Senza correzione (<span class="tx">x = 0</span>) si ha <span class="tx">\alpha_w = \alpha</span> e la condizione torna a essere <span class="tx">Z_{sol} + Z_{sat} = Z_{cor} - Z_{sat}</span>, cioè la formula di partenza. Dimostrazioni complete nel file <i>.tex</i>, Parte II.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">7</span>Animazione del rotismo</h2>
+      <div class="toolbar">
+        <div class="seg" id="modeSel"><button data-m="2d" class="on">2D</button><button data-m="3d">3D</button></div>
+        <button class="btn" id="playBtn">▶ Avvia</button>
+        <label class="note">Velocità animazione <input type="range" id="spd" min="0.1" max="3" step="0.1" value="1"></label>
+        <button class="btn" id="resetBtn">Azzera giri</button>
+      </div>
+      <div class="toolbar">
+        <span class="note">🖐 Durante il trascinamento con la manina è <b>frenato</b>:</span>
+        <div class="seg" id="brakeSel" style="min-width:300px">
+          <button data-k="sol">Solare</button><button data-k="pt">Portatreno</button><button data-k="cor" class="on">Corona</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"><canvas id="c2d"></canvas><canvas id="c3d" style="display:none"></canvas><div id="toast"></div><div class="stageWarn" id="stageWarn"></div></div>
+      <div class="counters" id="counters"></div>
+      <p class="note">▶ In riproduzione gli elementi girano con le velocità del calcolatore (in scala, stesse proporzioni; positivo = antiorario visto da davanti).
+        🖐 Afferra un elemento (solare, portatreno/satelliti o corona) e fallo girare: l'elemento frenato resta fermo e il terzo si muove di conseguenza.
+        In 3D trascina fuori dagli ingranaggi (o col tasto destro) per ruotare la vista; rotella per lo zoom.
+        Se serve, i denti sono disegnati con la correzione di dentatura calcolata.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">8</span>Generatore di terne realizzabili esattamente</h2>
+      <p class="note" style="margin-top:0">Condizioni: <b>coassialità</b> <span class="tx">Z_{cor} = Z_{sol} + 2Z_{sat}</span>;
+        <b>montaggio</b> <span class="tx">(Z_{sol} + Z_{cor})/N = 2(Z_{sol} + Z_{sat})/N \in ℕ</span>;
+        <b>adiacenza</b> <span class="tx">(Z_{sol} + Z_{sat}) \sin(\pi/N) > Z_{sat} + 2</span>;
+        <b>niente sottotaglio</b> <span class="tx">Z \ge Z_{min}</span>.</p>
+      <div class="toolbar">
+        <label class="note"><span class="tx">N</span> <input id="gN" type="number" min="2" max="12" value="4" style="width:62px"></label>
+        <label class="note"><span class="tx">Z_{sol}</span> da <input id="gS1" type="number" value="17" style="width:62px"> a <input id="gS2" type="number" value="60" style="width:62px"></label>
+        <label class="note"><span class="tx">Z_{sat}</span> da <input id="gP1" type="number" value="17" style="width:62px"> a <input id="gP2" type="number" value="40" style="width:62px"></label>
+        <label class="note"><span class="tx">Z_{min}</span> <input id="gZmin" type="number" value="17" style="width:62px"></label>
+      </div>
+      <div class="toolbar">
+        <label class="note">Rapporto cercato:
+          <select id="gMode" style="padding:5px">
+            <option value="none">nessuno (ordina per Zsol)</option>
+            <option value="c" selected>corona bloccata: solare → portatreno, i = 1 + Zcor/Zsol</option>
+            <option value="s">solare bloccato: corona → portatreno, i = 1 + Zsol/Zcor</option>
+            <option value="p">portatreno bloccato: solare → corona, i = −Zcor/Zsol</option>
+          </select></label>
+        <label class="note"><span class="tx">i \approx</span> <input id="gI" type="number" step="0.01" value="3.15" style="width:80px"></label>
+        <button class="btn primary" id="gGo">Cerca</button>
+      </div>
+      <div class="note" id="gCount"></div>
+      <div style="max-height:360px;overflow:auto;margin-top:6px"><table id="gTable"></table></div>
+    </div>
+  </section>
+</main>
+<footer>Formule in MathML (nessuna connessione necessaria). Dentatura a evolvente con angolo di pressione <span class="tx">\alpha = 20°</span>; teoria completa nel file <i>teoria_nomogramma_epicicloidale.tex</i>.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+/* =====================================================================
+   Mini-convertitore "TeX → MathML" (nessuna libreria esterna).
+   Supporta: lettere, numeri (anche con virgola), _ ^ { }, \frac, \text,
+   \mathrm, \sqrt, lettere greche, operatori comuni, funzioni (\sin, \inv…).
+   Lettera singola = corsivo, parola di più lettere = tondo (come \mathrm).
+   ===================================================================== */
+const TEX_GREEK = {alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',varepsilon:'ε',lambda:'λ',mu:'μ',pi:'π',
+  tau:'τ',omega:'ω',Omega:'Ω',varphi:'φ',phi:'ϕ',theta:'θ',sigma:'σ',rho:'ρ'};
+const TEX_OP = {cdot:'·',times:'×',neq:'≠',ne:'≠',le:'≤',leq:'≤',ge:'≥',geq:'≥',in:'∈',to:'→',iff:'⟺',Rightarrow:'⇒',
+  Leftrightarrow:'⇔',approx:'≈',simeq:'≃',pm:'±',mid:'∣',infty:'∞',ldots:'…',lt:'<',gt:'>',propto:'∝'};
+const TEX_FN = new Set(['sin','cos','tan','inv','min','max','arccos']);
+const escHTML = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function tex(src, display = false){
+  let i = 0;
+  const ws = () => { while (i < src.length && /\s/.test(src[i])) i++; };
+  const wrap = a => a.length === 1 ? a[0] : `<mrow>${a.join('')}</mrow>`;
+  const readBraced = () => { ws(); if (src[i] !== '{') return src[i++] || '';
+    let d = 0, t = ''; i++;
+    while (i < src.length){ if (src[i] === '{') d++; if (src[i] === '}'){ if (d === 0) break; d--; } t += src[i++]; }
+    i++; return t; };
+  function group(){ ws(); if (src[i] === '{'){ i++; const r = seq('}'); i++; return wrap(r); } return atom(); }
+  function atom(){
+    ws(); const c = src[i];
+    if (c === undefined) return '';
+    if (c === '\\'){
+      i++; let name = '';
+      while (i < src.length && /[A-Za-z]/.test(src[i])) name += src[i++];
+      if (!name){ const ch = src[i++];
+        if (ch === ',') return '<mspace width="0.17em"/>';
+        if (ch === ';' || ch === ' ') return '<mspace width="0.28em"/>';
+        return `<mo>${escHTML(ch)}</mo>`; }
+      if (name === 'frac'){ const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; }
+      if (name === 'text') return `<mtext>${escHTML(readBraced())}</mtext>`;
+      if (name === 'mathrm') return `<mi mathvariant="normal">${escHTML(readBraced())}</mi>`;
+      if (name === 'sqrt') return `<msqrt>${group()}</msqrt>`;
+      if (name === 'quad') return '<mspace width="1em"/>';
+      if (name === 'qquad') return '<mspace width="2em"/>';
+      if (name === 'left' || name === 'right') return atom();
+      if (TEX_GREEK[name]) return /[A-Z]/.test(name[0]) ? `<mi mathvariant="normal">${TEX_GREEK[name]}</mi>` : `<mi>${TEX_GREEK[name]}</mi>`;
+      if (TEX_OP[name]) return `<mo>${escHTML(TEX_OP[name])}</mo>`;
+      if (TEX_FN.has(name)) return `<mi>${name}</mi><mo>&#x2061;</mo>`;
+      return `<mi>${name}</mi>`;
+    }
+    if (c === '{'){ i++; const r = seq('}'); i++; return wrap(r); }
+    if (/[0-9]/.test(c)){
+      let t = ''; while (/[0-9]/.test(src[i] || '')) t += src[i++];
+      if ((src[i] === ',' || src[i] === '.') && /[0-9]/.test(src[i+1] || '')){ t += ','; i++; while (/[0-9]/.test(src[i] || '')) t += src[i++]; }
+      return `<mn>${t}</mn>`;
+    }
+    if (/[A-Za-z]/.test(c)){ let t = ''; while (/[A-Za-z]/.test(src[i] || '')) t += src[i++]; return `<mi>${t}</mi>`; }
+    if (/[α-ωΑ-Ωℕℤℝ]/.test(c)){ i++; return `<mi>${c}</mi>`; }
+    i++;
+    if (c === '-') return '<mo>−</mo>';
+    if (c === '*') return '<mo>·</mo>';
+    if (c === '(' || c === ')' || c === '[' || c === ']' || c === '|') return `<mo stretchy="false">${c}</mo>`;
+    return `<mo>${escHTML(c)}</mo>`;
+  }
+  function seq(end){
+    const out = [];
+    for (;;){
+      ws(); if (i >= src.length || src[i] === end) break;
+      let base = atom(), sub = null, sup = null;
+      for (;;){ ws(); if (src[i] === '_'){ i++; sub = group(); } else if (src[i] === '^'){ i++; sup = group(); } else break; }
+      // segno unario (+ o − all'inizio o dopo un altro operatore): niente spazi
+      if ((base === '<mo>+</mo>' || base === '<mo>−</mo>') && (!out.length || out[out.length-1].startsWith('<mo')))
+        base = base.replace('<mo>', '<mo form="prefix" lspace="0" rspace="0">');
+      if (sub && sup) base = `<msubsup>${base}${sub}${sup}</msubsup>`;
+      else if (sub) base = `<msub>${base}${sub}</msub>`;
+      else if (sup) base = `<msup>${base}${sup}</msup>`;
+      out.push(base);
+    }
+    return out;
+  }
+  const body = seq(undefined).join('');
+  return display ? `<math display="block"><mrow>${body}</mrow></math>` : `<math>${body}</math>`;
+}
+const M = s => tex(s);            // formula in linea
+const MD = s => tex(s, true);     // formula in display
+/* numero formattato per le formule: (−3,2) se negativo */
+const tn = (v, d = 3) => { const s = fmt(v, d); return v < 0 ? `(${s})` : s; };
+function renderStaticMath(root = document){
+  root.querySelectorAll('.tx').forEach(e => { e.innerHTML = M(e.textContent); });
+  root.querySelectorAll('.txd').forEach(e => { e.innerHTML = MD(e.textContent); });
+}
+
+const TAU = Math.PI * 2;
+const NAMES = {sol:'solare', pt:'portatreno', cor:'corona'};
+const COLORS = {sol:'#d9a400', pt:'#1b8fc4', cor:'#e0662a'};
+let unknown = 'pt';
+
+const fmt = (v, d=3) => {
+  if (!isFinite(v)) return '–';
+  const r = Math.abs(v) >= 1000 ? v.toFixed(1) : Number(v.toFixed(d)).toString();
+  return r.replace('.', ',').replace('-', '−');
+};
+
+function readZ(){
+  return { zs: +$('zsol').value, zp: +$('zsat').value, zc: +$('zcor').value, N: +$('nsat').value };
+}
+
+/* Equazione fondamentale (Willis):  Zsol·nsol + Zcor·ncor = (Zsol + Zcor)·npt  */
+function solve(Z, n){
+  const {zs, zc} = Z;
+  if (unknown === 'pt')  return (zs*n.sol + zc*n.cor) / (zs + zc);
+  if (unknown === 'sol') return ((zs + zc)*n.pt - zc*n.cor) / zs;
+  if (unknown === 'cor') return ((zs + zc)*n.pt - zs*n.sol) / zc;
+}
+
+function formulaHTML(Z, n, res){
+  const {zs, zc} = Z, S = zs + zc, r = `= ${fmt(res)} \\; \\text{rpm}`;
+  let s = MD('Z_{sol} n_{sol} + Z_{cor} n_{cor} = (Z_{sol} + Z_{cor}) n_{pt}');
+  if (unknown === 'pt')
+    s += MD('n_{pt} = \\frac{Z_{sol} n_{sol} + Z_{cor} n_{cor}}{Z_{sol} + Z_{cor}}') +
+         MD(`= \\frac{${zs} \\cdot ${tn(n.sol)} + ${zc} \\cdot ${tn(n.cor)}}{${S}} ${r}`);
+  else if (unknown === 'sol')
+    s += MD('n_{sol} = \\frac{(Z_{sol} + Z_{cor}) n_{pt} - Z_{cor} n_{cor}}{Z_{sol}}') +
+         MD(`= \\frac{${S} \\cdot ${tn(n.pt)} - ${zc} \\cdot ${tn(n.cor)}}{${zs}} ${r}`);
+  else
+    s += MD('n_{cor} = \\frac{(Z_{sol} + Z_{cor}) n_{pt} - Z_{sol} n_{sol}}{Z_{cor}}') +
+         MD(`= \\frac{${S} \\cdot ${tn(n.pt)} - ${zs} \\cdot ${tn(n.sol)}}{${zc}} ${r}`);
+  return s;
+}
+
+function niceStep(range){
+  const raw = range / 5;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+
+let geom = null; // per il trascinamento
+let drag = null;
+
+/* simbolo con pedice per le etichette SVG, in stile formula */
+const svgM = (b, s) => `<tspan font-family="Cambria Math,Cambria,serif" font-style="italic">${b}</tspan><tspan font-family="Cambria Math,Cambria,serif" font-size="10" dy="4">${s}</tspan><tspan dy="-4"> </tspan>`;
+function draw(Z, n){
+  const svg = $('nomo');
+  const W = 900, H = 560, L = 90, R = 90, T = 70, B = 95;
+  const dSP = Z.zp / Z.zs, dPC = Z.zp / Z.zc;
+  const tot = dSP + dPC;
+  const X = { sol: L, pt: L + (W-L-R)*dSP/tot, cor: W - R };
+
+  // scala verticale
+  let m = Math.max(Math.abs(n.sol), Math.abs(n.pt), Math.abs(n.cor), 1e-9);
+  const step = niceStep(2*m);
+  let vmax = Math.ceil(m*1.15/step)*step || 1;
+  let stp = step;
+  if (drag){ vmax = drag.g.vmax; stp = drag.g.step; }
+  const yOf = v => T + (H-T-B) * (vmax - v) / (2*vmax);
+  const vOf = y => vmax - (y - T) * 2*vmax / (H-T-B);
+  geom = {yOf, vOf, X, step: stp, vmax};
+
+  let s = '';
+  // asse orizzontale (velocità zero)
+  s += `<line x1="${L-50}" y1="${yOf(0)}" x2="${W-R+50}" y2="${yOf(0)}" stroke="#222" stroke-width="2"/>`;
+  // assi verticali con tacche
+  for (const k of ['sol','pt','cor']){
+    const x = X[k];
+    s += `<line x1="${x}" y1="${yOf(vmax)-12}" x2="${x}" y2="${yOf(-vmax)+6}" stroke="#222" stroke-width="2.2"/>`;
+    s += `<polygon points="${x-6},${yOf(vmax)-6} ${x+6},${yOf(vmax)-6} ${x},${yOf(vmax)-20}" fill="#222"/>`;
+    const minor = stp/5;
+    for (let v = -vmax; v <= vmax + 1e-9; v += minor){
+      const major = Math.abs(v/stp - Math.round(v/stp)) < 1e-6;
+      const len = major ? 9 : 4.5;
+      s += `<line x1="${x-len}" y1="${yOf(v)}" x2="${x+len}" y2="${yOf(v)}" stroke="${major?'#333':'#999'}" stroke-width="1"/>`;
+      if (major && Math.abs(v) > 1e-9)
+        s += `<text x="${x-14}" y="${yOf(v)+4}" font-size="12" text-anchor="end" fill="#444">${fmt(v)}</text>`;
+    }
+    s += `<text x="${x}" y="${T-40}" font-size="15" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="${COLORS[k]}">${NAMES[k].toUpperCase()}</text>`;
+    const zlab = k==='sol' ? `${svgM('Z','sol')} = ${Z.zs}` : k==='cor' ? `${svgM('Z','cor')} = ${Z.zc}` : `${svgM('n','pt')}`;
+    s += `<text x="${x}" y="${T-20}" font-size="13" text-anchor="middle" fill="#555">${zlab}</text>`;
+  }
+  s += `<text x="${L-55}" y="${yOf(0)-6}" font-size="12" fill="#444">0</text>`;
+
+  // quote delle distanze
+  const yq = H - B + 40;
+  const q = (x1, x2, top, bot) => {
+    let t = `<line x1="${x1}" y1="${yq}" x2="${x2}" y2="${yq}" stroke="#555"/>`;
+    for (const x of [x1, x2]) t += `<line x1="${x-5}" y1="${yq+5}" x2="${x+5}" y2="${yq-5}" stroke="#555" stroke-width="1.5"/>`;
+    t += `<text x="${(x1+x2)/2}" y="${yq-6}" font-size="13" text-anchor="middle">${top}</text>`;
+    t += `<text x="${(x1+x2)/2}" y="${yq+20}" font-size="13" text-anchor="middle" fill="#555">${bot}</text>`;
+    return t;
+  };
+  s += q(X.sol, X.pt, fmt(dSP,4), `${svgM('d','1')} = ${svgM('Z','sat')}/${svgM('Z','sol')} = ${Z.zp}/${Z.zs}`);
+  s += q(X.pt, X.cor, fmt(dPC,4), `${svgM('d','2')} = ${svgM('Z','sat')}/${svgM('Z','cor')} = ${Z.zp}/${Z.zc}`);
+
+  // retta: passa per (X.sol, n.sol) e (X.cor, n.cor) — tutti e tre i punti sono allineati
+  const slope = (n.cor - n.sol) / (X.cor - X.sol);
+  const xa = L - 45, xb = W - R + 45;
+  const va = n.sol + slope*(xa - X.sol), vb = n.sol + slope*(xb - X.sol);
+  s += `<line x1="${xa}" y1="${yOf(va)}" x2="${xb}" y2="${yOf(vb)}" stroke="#c62828" stroke-width="2.5"/>`;
+
+  // punti
+  for (const k of ['sol','pt','cor']){
+    const x = X[k], y = yOf(n[k]);
+    const isU = k === unknown;
+    if (isU){
+      s += `<line x1="${x}" y1="${y}" x2="${x+70}" y2="${y}" stroke="#c62828" stroke-dasharray="4 3"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="#c62828" stroke-width="3"/>`;
+      s += `<text x="${x+74}" y="${y+5}" font-size="14" font-weight="700" fill="#c62828">${fmt(n[k])} rpm ?</text>`;
+    } else {
+      s += `<circle class="handle" data-k="${k}" cx="${x}" cy="${y}" r="9" fill="${COLORS[k]}" stroke="#222" stroke-width="1.5"/>`;
+      s += `<text x="${x+14}" y="${y-10}" font-size="13" font-weight="600" fill="#222">${fmt(n[k])}</text>`;
+    }
+  }
+  svg.innerHTML = s;
+}
+
+function ratiosTable(Z){
+  const {zs, zc} = Z;
+  const S = zs + zc;
+  // rapporti con un elemento fermo, ricavati dall'equazione di Willis
+  const rows = [
+    ['corona', 'solare', 'portatreno', S/zs, '\\frac{Z_{sol} + Z_{cor}}{Z_{sol}}'],
+    ['corona', 'portatreno', 'solare', zs/S, '\\frac{Z_{sol}}{Z_{sol} + Z_{cor}}'],
+    ['solare', 'corona', 'portatreno', S/zc, '\\frac{Z_{sol} + Z_{cor}}{Z_{cor}}'],
+    ['solare', 'portatreno', 'corona', zc/S, '\\frac{Z_{cor}}{Z_{sol} + Z_{cor}}'],
+    ['portatreno', 'solare', 'corona', -zc/zs, '-\\frac{Z_{cor}}{Z_{sol}}'],
+    ['portatreno', 'corona', 'solare', -zs/zc, '-\\frac{Z_{sol}}{Z_{cor}}'],
+  ];
+  let h = '<tr><th>Elemento fermo</th><th>Ingresso → uscita</th><th>Formula</th><th style="text-align:right">i</th><th>Tipo</th></tr>';
+  for (const [b, inp, out, i, f] of rows){
+    const t = i < 0 ? 'inversione' : i > 1 ? 'riduzione' : 'moltiplicazione';
+    h += `<tr><td class="link">🔒 <b>${b}</b></td><td>${inp} → ${out}</td><td class="formula-c">${M(`i = ${f}`)}</td><td class="num"><b>${fmt(i,4)}</b></td><td>${t}</td></tr>`;
+  }
+  h += `<tr><td class="link" colspan="2">due elementi solidali (presa diretta)</td><td class="formula-c">${M('i = 1')}</td><td class="num"><b>1</b></td><td>diretta</td></tr>`;
+  $('ratios').innerHTML = h;
+}
+
+
+/* ---------- verifica di realizzabilità del rotismo ----------
+   fatal: dati non validi (il calcolo non ha senso)
+   err:   rotismo NON costruibile (il calcolo è solo teorico)
+   warn:  costruibile solo con accorgimenti (correzioni, gioco, ...)          */
+const isInt = v => Number.isInteger(v) && v >= 1;
+
+/* ---------- progetto geometrico del rotismo (dentatura a evolvente, α = 20°) ----------
+   Tutte le ruote hanno lo stesso modulo m. Se Zcor ≠ Zsol + 2·Zsat la coassialità si
+   ottiene con la correzione di dentatura (spostamento di profilo x·m), calcolata
+   esattamente con la funzione evolvente:  inv(α) = tan α − α.                        */
+const ALPHA = 20*Math.PI/180;
+const inv = a => Math.tan(a) - a;
+const xMin = z => 1 - z*Math.sin(ALPHA)**2/2;          // spostamento minimo contro il sottotaglio
+function shiftSum(zsum, a0, aw){                         // somma (o differenza) degli spostamenti per avere l'interasse aw
+  const c = a0*Math.cos(ALPHA)/aw;
+  if (!(c > 0 && c < 1)) return NaN;
+  return zsum*(inv(Math.acos(c)) - inv(ALPHA))/(2*Math.tan(ALPHA));
+}
+/* spessore del dente sulla circonferenza di testa (in moduli), ruota esterna:
+   s_a = d_a (s/d + inv α − inv α_a),  s = m(π/2 + 2x tan α),  cos α_a = d_b/d_a          */
+function tipThickness(z, x){
+  const d = z, db = d*Math.cos(ALPHA), da = d + 2*(1 + x);
+  const s = Math.PI/2 + 2*x*Math.tan(ALPHA);
+  return da*(s/d + inv(ALPHA) - inv(Math.acos(db/da)));
+}
+/* grado di ricoprimento ε = lunghezza del segmento di azione / passo base */
+function contactRatio(z1, x1, z2, x2, aw, internal){
+  const ca = Math.cos(ALPHA), pb = Math.PI*ca;
+  const rb1 = z1*ca/2, ra1 = z1/2 + 1 + x1, rb2 = z2*ca/2;
+  if (!internal){
+    const ra2 = z2/2 + 1 + x2, aww = Math.acos((z1 + z2)/2*ca/aw);
+    return (Math.sqrt(ra1*ra1 - rb1*rb1) + Math.sqrt(ra2*ra2 - rb2*rb2) - aw*Math.sin(aww))/pb;
+  }
+  const ra2 = z2/2 - 1 + x2;                       // testa della corona (verso l'interno)
+  if (ra2 <= rb2) return NaN;                      // testa sotto la circonferenza di base
+  const aww = Math.acos((z2 - z1)/2*ca/aw);
+  return (Math.sqrt(ra1*ra1 - rb1*rb1) - Math.sqrt(ra2*ra2 - rb2*rb2) + aw*Math.sin(aww))/pb;
+}
+function gearDesign(Z){
+  const {zs, zp, zc, N} = Z, m = 1;
+  const a0s = m*(zs + zp)/2, a0r = m*(zc - zp)/2;        // interassi "normali" solare–sat e sat–corona
+  const D = zc - zs - 2*zp;
+  /* dato l'interasse di lavoro aw calcola spostamenti e verifiche */
+  function trial(aw){
+    let xs, xp, xc;
+    if (D === 0 && Math.abs(aw - a0s) < 1e-12){
+      // correzione "a somma nulla": interasse invariato, satellite protetto dal sottotaglio
+      xp = Math.max(0, xMin(zp)); xs = -xp; xc = xp;
+    } else {
+      const s1 = shiftSum(zs + zp, a0s, aw);              // xs + xp
+      const s2 = shiftSum(zc - zp, a0r, aw);              // xc − xp (ingranaggio interno)
+      xp = Math.max(0, xMin(zp)); xs = s1 - xp;
+      if (xs < xMin(zs)) { xs = xMin(zs); xp = s1 - xs; }
+      xc = s2 + xp;
+    }
+    const fin = [xs, xp, xc].every(isFinite);
+    const saS = fin ? tipThickness(zs, xs) : NaN, saP = fin ? tipThickness(zp, xp) : NaN;
+    const eps1 = fin ? contactRatio(zs, xs, zp, xp, aw, false) : NaN;
+    const eps2 = fin ? contactRatio(zp, xp, zc, xc, aw, true) : NaN;
+    const feasible = fin && saS >= 0.2 && saP >= 0.2 && eps1 >= 1 && eps2 >= 1 &&
+                     xs >= xMin(zs) - 1e-9 && xp >= xMin(zp) - 1e-9;
+    const good = feasible && eps1 >= 1.2 && eps2 >= 1.2;
+    return { aw, xs, xp, xc, saS, saP, eps1, eps2, fin, feasible, good,
+             cost: Math.abs(xs) + Math.abs(xp) + Math.abs(xc) };
+  }
+  // 1) interasse naturale: normale se Δ = 0, altrimenti la media dei due interassi normali
+  const awMid = D === 0 ? a0s : (a0s + a0r)/2;
+  let best = trial(awMid), searched = false;
+  // 2) se non va, si esplora tutto l'intervallo ammissibile (deve esistere l'angolo di lavoro per entrambe le coppie)
+  if (D !== 0 && !best.good){
+    searched = true;
+    const lo = Math.max(a0s, a0r)*Math.cos(ALPHA)*1.0005, hi = Math.max(a0s, a0r) + 3*m;
+    let cand = null;
+    for (let k = 0; k <= 600; k++){
+      const t = trial(lo + (hi - lo)*k/600);
+      const rank = t.good ? 2 : t.feasible ? 1 : 0;
+      const crank = cand ? (cand.good ? 2 : cand.feasible ? 1 : 0) : -1;
+      if (rank > crank || (rank === crank && rank > 0 && t.cost < cand.cost)) cand = t;
+    }
+    if (cand && (cand.good ? 2 : cand.feasible ? 1 : 0) > (best.good ? 2 : best.feasible ? 1 : 0)) best = cand;
+  }
+  const {aw, xs, xp, xc} = best;
+  // posizioni angolari dei satelliti: equidistanti se possibile, altrimenti le più vicine ammesse
+  const S = zs + zc, equi = (S % N === 0);
+  const phis = [];
+  for (let i = 0; i < N; i++) phis.push(equi ? TAU*i/N : Math.round(i*S/N)*TAU/S);
+  let gap = TAU;
+  for (let i = 0; i < N; i++) gap = Math.min(gap, ((i+1 < N ? phis[i+1] : phis[0] + TAU) - phis[i]));
+  const tipSat = m*(zp + 2 + 2*(isFinite(xp) ? xp : 0));   // diametro di testa del satellite
+  const centerDist = N >= 2 ? 2*aw*Math.sin(gap/2) : Infinity;
+  return { m, a0s, a0r, D, aw, awMid, searched, xs, xp, xc, S, equi, phis, gap, tipSat, centerDist,
+           saS: best.saS, saP: best.saP, eps1: best.eps1, eps2: best.eps2, feasible: best.feasible,
+           corrected: Math.abs(xs) > 1e-9 || Math.abs(xp) > 1e-9 || Math.abs(xc) > 1e-9 };
+}
+const fx = v => (v >= 0 ? '+' : '') + fmt(v, 3);
+const L_ = (lv, t) => ({lv, t});
+
+/* ---------- verifica di realizzabilità ----------
+   fatal: dati non validi · err: NON costruibile · fix: costruibile con correzione di dentatura
+   warn: costruibile con compromessi · ok: verifica superata                                     */
+function checkDesign(Z){
+  const {zs, zp, zc, N} = Z, L = [];
+  if (![zs, zp, zc].every(isInt)){
+    L.push(L_('fatal', `I numeri di denti devono essere <b>interi positivi</b>. Valori nulli o negativi darebbero distanze ${M('d_1 = Z_{sat}/Z_{sol}')}, ${M('d_2 = Z_{sat}/Z_{cor}')} nulle o negative: la scala del portatreno non starebbe più tra solare e corona.`));
+    return L;
+  }
+  if (!isInt(N) || N > 12){ L.push(L_('fatal', `Il numero di satelliti ${M('N')} deve essere un intero tra 1 e 12.`)); return L; }
+  if (zc <= zs + 2){ L.push(L_('err', `<b>Corona troppo piccola</b>: ${M(`Z_{cor} = ${zc}`)} non può contenere il solare (${M(`Z_{sol} = ${zs}`)}) e i satelliti.`)); return L; }
+
+  const g = gearDesign(Z);
+
+  // 1) coassialità
+  if (g.D === 0)
+    L.push(L_('ok', `<b>Coassialità</b> ✔ ${M(`Z_{cor} = Z_{sol} + 2Z_{sat} = ${zc}`)}: ruote normali, interasse ${M(`a = ${fmt(g.aw,2)} \\, m`)}.`));
+  else {
+    const txt = `${M(`Z_{sol} + 2Z_{sat} = ${zs + 2*zp} \\neq Z_{cor} = ${zc}`)} (scarto ${M(`\\Delta = ${g.D > 0 ? '+' : ''}${g.D}`)}).`;
+    if (!g.feasible)
+      L.push(L_('err', `<b>Coassialità impossibile</b>: ${txt} Per <i>nessun</i> interasse di lavoro ${M('a_w')} esiste una correzione di dentatura accettabile (angolo di lavoro esistente, denti non appuntiti, ricoprimento ${M('\\varepsilon \\ge 1')}, niente sottotaglio): i satelliti sono troppo ${g.D > 0 ? 'piccoli' : 'grandi'}.` + (isFinite(g.xs) ? ` Il tentativo migliore (${M(`a_w = ${fmt(g.aw,2)} \\, m`)}) dà ${M(`x_{sol} = ${fx(g.xs)}`)}, ${M(`x_{sat} = ${fx(g.xp)}`)}, ${M(`x_{cor} = ${fx(g.xc)}`)}.` : '')));
+    else
+      L.push(L_('fix', `<b>Coassialità con correzione di dentatura</b>: ${txt} Interasse di lavoro ${M(`a_w = ${fmt(g.aw,2)} \\, m`)}${g.searched ? ' (trovato esplorando gli interassi ammissibili: la media ' + M(`${fmt(g.awMid,2)} \\, m`) + ' non andava bene)' : ' (media dei due interassi normali)'}; spostamenti di profilo ${M(`x_{sol} = ${fx(g.xs)}`)}, ${M(`x_{sat} = ${fx(g.xp)}`)}, ${M(`x_{cor} = ${fx(g.xc)}`)}. <i>Cosa vuol dire? Vedi il riquadro 6.</i>`));
+  }
+
+  // 2) montaggio
+  if (N >= 2){
+    if (g.equi) L.push(L_('ok', `<b>Montaggio</b> ✔ ${M(`\\frac{Z_{sol} + Z_{cor}}{N} = \\frac{${g.S}}{${N}} = ${g.S/N}`)} intero: satelliti equidistanti.`));
+    else {
+      const ok = [2,3,4,5,6].filter(c => g.S % c === 0);
+      const deg = g.phis.map(f => fmt(f*180/Math.PI, 1) + '°').join(', ');
+      L.push(L_('warn', `<b>Montaggio equidistante impossibile</b>: ${M(`${g.S}/${N}`)} non è intero. I satelliti entrano in presa solo ad angoli multipli di ${M(`360°/${g.S}`)}: ${deg} (non equidistanti → squilibrio). ${ok.length ? 'Valori di ' + M('N') + ' equidistanti: ' + ok.join(', ') + '.' : ''}`));
+    }
+    // 3) adiacenza
+    if (g.centerDist > g.tipSat)
+      L.push(L_('ok', `<b>Adiacenza</b> ✔ distanza tra i centri ${M(`2 a_w \\sin\\frac{\\varphi_{min}}{2} = ${fmt(g.centerDist,2)} \\, m`)} &gt; diametro di testa ${M(`d_{a,sat} = ${fmt(g.tipSat,2)} \\, m`)}.`));
+    else
+      L.push(L_('err', `<b>Adiacenza violata</b>: distanza tra i centri ${M(`${fmt(g.centerDist,2)} \\, m \\le d_{a,sat} = ${fmt(g.tipSat,2)} \\, m`)}. I satelliti si compenetrano: ridurre ${M('N')} o ${M('Z_{sat}')}.`));
+  }
+
+  if (![g.xs, g.xp, g.xc].every(isFinite)) return L;
+
+  // 4) sottotaglio
+  const parts = [['solare', zs, g.xs, 'sol'], ['satellite', zp, g.xp, 'sat']];
+  const uc = parts.filter(([, z, x]) => x < xMin(z) - 1e-9);
+  const cured = parts.filter(([, z, x]) => z < 17 && x >= xMin(z) - 1e-9);
+  if (uc.length)
+    L.push(L_('warn', `<b>Sottotaglio</b>: ${uc.map(([n, z, x, k]) => `${n} ${M(`x_{${k}} = ${fx(x)} < x_{min} = ${fx(xMin(z))}`)}`).join('; ')}. Il piede del dente viene asportato dall'utensile e indebolito.`));
+  if (cured.length)
+    L.push(L_(g.D === 0 ? 'fix' : 'ok', `<b>Sottotaglio evitato</b> ${g.D === 0 ? 'con correzione a somma nulla (interasse invariato)' : 'dalla correzione'}: ${cured.map(([n, z, x, k]) => `${n} ${M(`Z = ${z} < 17`)}, ${M(`x_{${k}} = ${fx(x)} \\ge x_{min} = ${fx(xMin(z))}`)}`).join('; ')}${g.D === 0 ? `; ${M(`x_{sol} = ${fx(g.xs)}`)}, ${M(`x_{cor} = ${fx(g.xc)}`)}` : ''}.`));
+
+  // 5) spessore in testa (dente appuntito)
+  const sa = [['solare', g.saS, 'sol'], ['satellite', g.saP, 'sat']];
+  const thin = sa.filter(([, s]) => !(s >= 0.2));
+  if (thin.length)
+    L.push(L_('err', `<b>Dente appuntito</b>: ${thin.map(([n, s, k]) => `${n} ${M(`s_{a,${k}} = ${fmt(s,3)} \\, m < 0,2 \\, m`)}`).join('; ')}. Lo spostamento di profilo è eccessivo.`));
+  else
+    L.push(L_('ok', `<b>Spessore in testa</b> ✔ ${M(`s_{a,sol} = ${fmt(g.saS,2)} \\, m`)}, ${M(`s_{a,sat} = ${fmt(g.saP,2)} \\, m`)} (minimo ${M('0,2 \\, m')}).`));
+
+  // 6) grado di ricoprimento
+  if (!isFinite(g.eps2))
+    L.push(L_('err', `<b>Interferenza della dentatura interna</b>: la testa della corona cade dentro la sua circonferenza di base, dove il profilo a evolvente non esiste.`));
+  else {
+    const e = [['solare–satellite', g.eps1], ['satellite–corona', g.eps2]];
+    const lv = e.some(([, v]) => v < 1) ? 'err' : e.some(([, v]) => v < 1.2) ? 'warn' : 'ok';
+    const txt = e.map(([n, v]) => `${n} ${M(`\\varepsilon = ${fmt(v,2)}`)}`).join(', ');
+    L.push(L_(lv, lv === 'ok' ? `<b>Ricoprimento</b> ✔ ${txt} (almeno ${M('1,2')}).`
+      : lv === 'warn' ? `<b>Ricoprimento basso</b>: ${txt}. Trasmissione continua ma rumorosa (consigliato ${M('\\varepsilon \\ge 1,2')}).`
+      : `<b>Ricoprimento insufficiente</b>: ${txt}. Con ${M('\\varepsilon < 1')} una coppia di denti si stacca prima che entri la successiva: il moto non è continuo.`));
+  }
+
+  // 7) interferenza interna (regola pratica)
+  if (zc - zp < 12)
+    L.push(L_('warn', `<b>Dentatura interna</b>: ${M(`Z_{cor} - Z_{sat} = ${zc - zp} < 12`)}. Rischio di interferenza tra le teste di corona e satellite (valore indicativo).`));
+  return L;
+}
+function showChecks(L){
+  const has = lv => L.some(c => c.lv === lv);
+  const worst = has('fatal') ? 'fatal' : has('err') ? 'err' : has('warn') ? 'warn' : has('fix') ? 'fix' : 'ok';
+  const V = { ok: ['ok', '✔ Realizzabile esattamente con ruote normali (senza correzioni)'],
+              fix: ['fix', '✔ Realizzabile con correzione di dentatura'],
+              warn: ['warn', '⚠ Realizzabile con compromessi (vedi sotto)'],
+              err: ['err', '✖ Rotismo NON realizzabile'], fatal: ['err', '✖ Dati non validi'] }[worst];
+  $('verdict').innerHTML = `<div class="verdict ${V[0]}">${V[1]}</div>`;
+  $('checks').innerHTML = L.map(c => `<li class="${c.lv === 'fatal' ? 'err' : c.lv}">${c.t}</li>`).join('');
+  const msg = worst === 'err' ? '✖ Rotismo non realizzabile con questi numeri di denti (vedi verifiche): il risultato è solo teorico.' : '';
+  for (const id of ['nomoBanner', 'resBanner']){ $(id).style.display = msg ? 'block' : 'none'; $(id).textContent = msg; }
+  return worst;
+}
+
+/* =====================================================================
+   RIQUADRO "CORREZIONE DI DENTATURA": testi e disegni con profili a evolvente veri
+   (solo dichiarazioni di funzione: viene chiamato da update() prima dell'animazione)
+   ===================================================================== */
+/* semiangolo del dente (ruota esterna) o del vano (corona) al raggio r, in moduli (m = 1):
+   psi(r) = (pi/2 + 2 x tan a)/z + inv a - inv a_r,   cos a_r = r_b / r                    */
+function flankHalf(z, x, r){
+  const rb = z*Math.cos(ALPHA)/2, rr = Math.max(r, rb);
+  return (Math.PI/2 + 2*x*Math.tan(ALPHA))/z + inv(ALPHA) - inv(Math.acos(rb/rr));
+}
+/* contorno di una ruota esterna (internal = false) o del bordo dentato di una corona:
+   per la corona il "dente" della formula è il vano.  c = angoli dei centri dei denti/vani */
+function gearOutline(z, x, internal, phase){
+  const r0 = z/2;
+  const rIn  = internal ? r0 - 1 + x : r0 - 1.25 + x;   // raggio interno del profilo
+  const rOut = internal ? r0 + 1.25 + x : r0 + 1 + x;   // raggio esterno del profilo
+  const pts = [], n = 10, p = TAU/z;
+  for (let k = 0; k < z; k++){
+    const c = phase + k*p;
+    // per la ruota esterna il dente va da rIn (piede) a rOut (testa);
+    // per la corona il vano va da rIn (testa della corona) a rOut (piede della corona)
+    const R = j => rIn + (rOut - rIn)*j/n;
+    const left = [], right = [];
+    for (let j = 0; j <= n; j++){
+      const r = R(j), h = Math.max(0, flankHalf(z, x, r));
+      left.push([r*Math.cos(c - h), r*Math.sin(c - h)]);
+      right.push([r*Math.cos(c + h), r*Math.sin(c + h)]);
+    }
+    pts.push(...left, ...right.reverse());
+    // arco fino al prossimo dente/vano, sul raggio interno
+    const h0 = Math.max(0, flankHalf(z, x, rIn)), a1 = c + h0, a2 = c + p - h0;
+    for (let j = 1; j < 4; j++){ const a = a1 + (a2 - a1)*j/4; pts.push([rIn*Math.cos(a), rIn*Math.sin(a)]); }
+  }
+  return pts;
+}
+function corrCanvas(id){
+  const cv = $(id), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 300, h = cv.clientHeight || 260;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+function polyPath(c, pts, cx, cy){
+  pts.forEach(([x, y], i) => i ? c.lineTo(cx + x, cy + y) : c.moveTo(cx + x, cy + y));
+  c.closePath();
+}
+/* scena ingrandita: satellite in alto sull'asse y, solare sotto, corona sopra */
+function meshScene(id, Z, a, xs, xp, xc, opt){
+  const {c, w, h} = corrCanvas(id);
+  const {zs, zp, zc} = Z, rsat = zp/2;
+  const half = rsat + 1.9;                       // semiampiezza della finestra (in moduli)
+  const s = Math.min(w, h)/(2*half);
+  c.save(); c.translate(w/2, h/2); c.scale(s, -s); c.translate(0, -a);
+  c.lineJoin = 'round'; c.lineWidth = 1/s;
+  // corona (materiale tra il bordo dentato e un cerchio esterno)
+  c.beginPath(); c.arc(0, 0, zc/2 + 4, 0, TAU); c.closePath();
+  polyPath(c, gearOutline(zc, xc, true, Math.PI/2 + Math.PI*zp/zc + Math.PI/zc), 0, 0);
+  c.fillStyle = '#e8873f'; c.fill('evenodd'); c.strokeStyle = '#7a3a12'; c.stroke();
+  // solare
+  c.beginPath(); polyPath(c, gearOutline(zs, xs, false, Math.PI/2), 0, 0);
+  c.fillStyle = '#f2cf1d'; c.fill(); c.strokeStyle = '#6b5400'; c.stroke();
+  // satellite (vano rivolto verso il solare)
+  c.beginPath(); polyPath(c, gearOutline(zp, xp, false, -Math.PI/2 + Math.PI/zp), 0, a);
+  c.fillStyle = 'rgba(42,63,191,0.88)'; c.fill(); c.strokeStyle = '#121e66'; c.stroke();
+  // circonferenze primitive tratteggiate
+  c.setLineDash([4/s, 3/s]); c.strokeStyle = 'rgba(0,0,0,0.45)';
+  for (const [cx, cy, r] of [[0, 0, zs/2], [0, a, rsat], [0, 0, zc/2]]){ c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke(); }
+  c.setLineDash([]);
+  c.beginPath(); c.arc(0, a, 0.35, 0, TAU); c.fillStyle = '#fff'; c.fill();
+  if (opt && opt.gapFrom !== undefined){
+    // freccia rossa tra il bordo primitivo del satellite e quello della corona
+    const y1 = opt.gapFrom, y2 = opt.gapTo, xA = rsat*0.55;
+    c.strokeStyle = '#c0392b'; c.fillStyle = '#c0392b'; c.lineWidth = 2.2/s;
+    c.beginPath(); c.moveTo(xA, y1); c.lineTo(xA, y2); c.stroke();
+    for (const [y, d] of [[y1, y2 > y1 ? 1 : -1], [y2, y2 > y1 ? -1 : 1]]){
+      c.beginPath(); c.moveTo(xA, y); c.lineTo(xA - 0.25, y + d*0.4); c.lineTo(xA + 0.25, y + d*0.4); c.closePath(); c.fill();
+    }
+  }
+  c.restore();
+  // didascalie interne, su etichetta bianca
+  c.font = '600 12px Segoe UI, sans-serif'; c.textBaseline = 'middle';
+  const tag = (t, x, y, col, right) => {
+    const tw = c.measureText(t).width, x0 = right ? x - tw - 8 : x;
+    c.fillStyle = 'rgba(255,255,255,0.88)'; c.fillRect(x0, y - 10, tw + 8, 20);
+    c.fillStyle = col; c.textAlign = 'left'; c.fillText(t, x0 + 4, y);
+  };
+  tag('corona', 6, 14, '#7a3a12');
+  tag('satellite', 6, h/2, '#121e66');
+  tag('solare', 6, h - 14, '#6b5400');
+  if (opt && opt.label) tag(opt.label, w - 6, 14, opt.labelColor || '#222', true);
+  c.textBaseline = 'alphabetic';
+}
+/* un dente del satellite: normale (tratteggiato) e corretto (pieno) */
+function toothScene(id, zp, xp){
+  const {c, w, h} = corrCanvas(id);
+  const r0 = zp/2, p = TAU/zp;
+  const s = Math.min(w/(p*r0*1.5), (h - 72)/(3.1 + Math.max(0, xp)));
+  c.save(); c.translate(w/2, h - 8); c.scale(s, -s); c.translate(0, -(r0 - 1.8));
+  c.lineJoin = 'round';
+  const one = x => {
+    const rIn = r0 - 1.25 + x, rOut = r0 + 1 + x, n = 24, L = [], R = [];
+    for (let j = 0; j <= n; j++){
+      const r = rIn + (rOut - rIn)*j/n, hh = Math.max(0, flankHalf(zp, x, r)), a = Math.PI/2;
+      L.push([r*Math.cos(a + hh), r*Math.sin(a + hh)]); R.push([r*Math.cos(a - hh), r*Math.sin(a - hh)]);
+    }
+    const base = r0 - 1.8;
+    return [[L[0][0]*base/rIn, L[0][1]*base/rIn], ...L, ...R.reverse(), [R[R.length-1][0]*base/rIn, R[R.length-1][1]*base/rIn]];
+  };
+  // corretto, pieno
+  c.beginPath(); polyPath(c, one(xp), 0, 0);
+  c.fillStyle = 'rgba(42,63,191,0.85)'; c.fill(); c.strokeStyle = '#121e66'; c.lineWidth = 1.2/s; c.stroke();
+  // normale, tratteggiato
+  c.beginPath(); polyPath(c, one(0), 0, 0);
+  c.setLineDash([5/s, 4/s]); c.strokeStyle = '#111'; c.lineWidth = 1.6/s; c.stroke(); c.setLineDash([]);
+  // circonferenza primitiva (uguale nei due casi)
+  c.beginPath(); c.arc(0, 0, r0, Math.PI/2 - p*0.9, Math.PI/2 + p*0.9);
+  c.strokeStyle = '#c0392b'; c.lineWidth = 1.2/s; c.setLineDash([2/s, 3/s]); c.stroke(); c.setLineDash([]);
+  c.restore();
+  c.font = '600 12px Segoe UI, sans-serif'; c.textAlign = 'left';
+  c.fillStyle = '#111'; c.fillText('- - -  normale (x = 0)', 8, 16);
+  c.fillStyle = '#2a3fbf'; c.fillText('█  corretto (x = ' + fx(xp) + ')', 8, 33);
+  c.fillStyle = '#c0392b'; c.fillText('····  circonferenza primitiva', 8, 50);
+}
+function showCorrPanels(on, html){
+  $('corrWarn').innerHTML = html;
+  $('corrWarn').style.display = on ? 'none' : 'block';
+  document.querySelector('#corrCard .corrPanels').style.display = on ? '' : 'none';
+}
+function drawCorrection(Z){
+  const card = $('corrCard');
+  if (!card) return;
+  const {zs, zp, zc} = Z;
+  if (![zs, zp, zc].every(isInt) || zc <= zs + 2){
+    $('corrProblem').innerHTML = 'Inserisci numeri di denti validi.'; $('corrSolution').innerHTML = '';
+    for (const id of ['corrA', 'corrB', 'corrC']) corrCanvas(id);
+    for (const id of ['capA', 'capB', 'capC']) $(id).innerHTML = '';
+    $('corrTable').innerHTML = '';
+    showCorrPanels(false, warnHTML('Dati non validi', 'Inserisci numeri di denti validi per vedere i disegni.', [], ''));
+    return;
+  }
+  const g = gearDesign(Z), D = g.D;
+  const ok = [g.xs, g.xp, g.xc, g.aw].every(isFinite);
+  const deg = a => fmt(a*180/Math.PI, 2) + '°';
+  const aW1 = Math.acos(g.a0s*Math.cos(ALPHA)/g.aw), aW2 = Math.acos(g.a0r*Math.cos(ALPHA)/g.aw);
+  const sum1 = g.xs + g.xp, sum2 = g.xc - g.xp;
+
+  // 1) il problema
+  if (D === 0)
+    $('corrProblem').innerHTML = `Con questi numeri ${M(`Z_{cor} = Z_{sol} + 2Z_{sat} = ${zc}`)}: il satellite ingrana con il solare e con la corona alla stessa distanza ${M(`a = ${fmt(g.a0s,2)} \\, m`)}. <b>Non serve nessuna correzione per la coassialità</b>` + (g.corrected ? ` (la pagina applica solo una piccola correzione "a somma nulla", che non cambia l'interasse, per evitare il sottotaglio del satellite).` : '.');
+  else
+    $('corrProblem').innerHTML = `Con ruote normali, per ingranare con il solare il centro del satellite deve stare a ${M(`a_1 = \\frac{m(Z_{sol} + Z_{sat})}{2} = ${fmt(g.a0s,2)} \\, m`)} dall'asse, ma per ingranare con la corona deve stare a ${M(`a_2 = \\frac{m(Z_{cor} - Z_{sat})}{2} = ${fmt(g.a0r,2)} \\, m`)}. Le due distanze differiscono di ${M(`\\Delta \\cdot m/2 = ${fmt(Math.abs(D)/2,2)} \\, m`)}: ` + (D > 0 ? `se il satellite ingrana con il solare, tra satellite e corona <b>resta un gioco</b>${ok && g.feasible ? ' (figura centrale, freccia rossa)' : ''}; il satellite "balla" e la corona non viene trascinata.` : `se il satellite ingrana con il solare, i suoi denti <b>entrerebbero dentro</b> quelli della corona${ok && g.feasible ? ' (figura centrale)' : ''}: il pezzo non si monta.`);
+
+  // 3) la soluzione
+  if (D === 0) $('corrSolution').innerHTML = `Qui non serve: la formula è rispettata e l'interasse è quello normale.`;
+  else if (!ok || !g.feasible)
+    $('corrSolution').innerHTML = `Con questi numeri <b>nessuna correzione accettabile</b> recupera lo scarto ${M(`\\Delta = ${D > 0 ? '+' : ''}${D}`)}: servirebbero spostamenti così grandi che i denti diventerebbero appuntiti, sottotagliati o con ricoprimento ${M('\\varepsilon < 1')} (vedi verifiche nel riquadro 1). La correzione funziona solo per scarti piccoli, in genere ${M('|\\Delta| \\le 2')} o 3.`;
+  else
+    $('corrSolution').innerHTML = `Si sceglie una distanza comune ${M(`a_w = ${fmt(g.aw,3)} \\, m`)}, tra ${M(`${fmt(Math.min(g.a0s,g.a0r),2)}`)} e ${M(`${fmt(Math.max(g.a0s,g.a0r),2)} \\, m`)}, e si tagliano le ruote con spostamenti ${M(`x_{sol} = ${fx(g.xs)}`)}, ${M(`x_{sat} = ${fx(g.xp)}`)}, ${M(`x_{cor} = ${fx(g.xc)}`)}. La coppia solare–satellite ha ${M(`x_{sol} + x_{sat} = ${fx(sum1)}`)}: ${sum1 >= 0 ? 'ingrana senza gioco a una distanza <b>maggiore</b>' : 'ingrana senza gioco a una distanza <b>minore</b>'} della normale (${M(`${fmt(g.a0s,2)} \\to ${fmt(g.aw,2)}`)}). La coppia satellite–corona ha ${M(`x_{cor} - x_{sat} = ${fx(sum2)}`)}: ${sum2 >= 0 ? 'si "allarga"' : 'si "stringe"'} (${M(`${fmt(g.a0r,2)} \\to ${fmt(g.aw,2)}`)}). Ora il satellite ingrana con <b>entrambe</b> le ruote alla stessa distanza (figura a destra). In pratica: denti un po' più "grassi" e sporgenti dove serve avvicinarsi, un po' più "magri" dove serve allontanarsi.`;
+
+  // figure: solo se la dentatura si può realizzare, altrimenti un avviso
+  if (!(ok && g.feasible)){
+    showCorrPanels(false, warnHTML('Dentatura non realizzabile',
+      `Con ${M(`Z_{sol} = ${zs}`)}, ${M(`Z_{sat} = ${zp}`)}, ${M(`Z_{cor} = ${zc}`)} non esiste una dentatura accettabile` +
+      (D === 0 ? ` (denti appuntiti, sottotagliati o ricoprimento insufficiente).` : ` che recuperi lo scarto ${M(`\\Delta = ${D > 0 ? '+' : ''}${D}`)}.`) +
+      ` Per questo i disegni non vengono mostrati: le ruote si sovrapporrebbero o non ingranerebbero.`,
+      [], 'Le verifiche nel riquadro 1 indicano quale condizione non è rispettata.'));
+    $('corrTable').innerHTML = '';
+    return;
+  }
+  showCorrPanels(true, '');
+  toothScene('corrA', zp, ok ? g.xp : 0);
+  $('capA').innerHTML = `<b>A.</b> Un dente del satellite: normale (tratteggiato) e corretto con ${M(`x_{sat} = ${fx(ok ? g.xp : 0)}`)}. Passo e numero di denti non cambiano; cambiano solo la forma e la posizione del dente rispetto alla circonferenza primitiva.`;
+  const gap = (g.a0r - g.a0s);   // = Δ/2 (in moduli)
+  meshScene('corrB', Z, g.a0s, 0, 0, 0, D === 0 ? { label: 'ruote normali: OK', labelColor: '#2d7a2d' } :
+    { gapFrom: g.a0s + zp/2, gapTo: zc/2, label: D > 0 ? `gioco ${fmt(gap,2)} m` : `compenetrazione ${fmt(-gap,2)} m`, labelColor: '#c0392b' });
+  $('capB').innerHTML = D === 0 ? `<b>B.</b> Ruote normali alla distanza ${M(`a = ${fmt(g.a0s,2)} \\, m`)}: ingranano con solare e corona.`
+    : `<b>B.</b> Ruote normali (${M('x = 0')}): il satellite ingrana con il solare a ${M(`${fmt(g.a0s,2)} \\, m`)}, ma la circonferenza primitiva della corona è a ${M(`${fmt(zc/2,2)} \\, m`)} e non a ${M(`${fmt(g.a0s + zp/2,2)} \\, m`)}.`;
+  if (ok && g.feasible){
+    meshScene('corrC', Z, g.aw, g.xs, g.xp, g.xc, { label: D === 0 ? 'ruote normali' : 'con correzione: OK', labelColor: '#2d7a2d' });
+    $('capC').innerHTML = D === 0 ? `<b>C.</b> Nessuna correzione di coassialità necessaria.`
+      : `<b>C.</b> Ruote corrette, satellite a ${M(`a_w = ${fmt(g.aw,2)} \\, m`)}: i denti ingranano con il solare e con la corona. Le circonferenze primitive tratteggiate non sono più tangenti, ma l'ingranamento è corretto.`;
+  } else {
+    corrCanvas('corrC');
+    $('capC').innerHTML = `<b>C.</b> Nessuna correzione accettabile: il rotismo non si può costruire con questi numeri.`;
+  }
+
+  // tabella
+  if (D === 0 || !ok){ $('corrTable').innerHTML = ''; return; }
+  let t = `<tr><th>Coppia</th><th>Distanza con ruote normali</th><th>Distanza comune scelta</th><th>Angolo di lavoro</th><th>Correzione necessaria</th></tr>`;
+  t += `<tr><td>solare–satellite</td><td>${M(`a_1 = ${fmt(g.a0s,2)} \\, m`)}</td><td>${M(`a_w = ${fmt(g.aw,3)} \\, m`)}</td><td>${M(`\\alpha_{w1} = ${deg(aW1)}`)}</td><td>${M(`x_{sol} + x_{sat} = ${fx(sum1)}`)}</td></tr>`;
+  t += `<tr><td>satellite–corona</td><td>${M(`a_2 = ${fmt(g.a0r,2)} \\, m`)}</td><td>${M(`a_w = ${fmt(g.aw,3)} \\, m`)}</td><td>${M(`\\alpha_{w2} = ${deg(aW2)}`)}</td><td>${M(`x_{cor} - x_{sat} = ${fx(sum2)}`)}</td></tr>`;
+  $('corrTable').innerHTML = t;
+}
+/* stato di costruibilità, aggiornato da update() e letto dall'animazione */
+let BUILD = { blocked: false, html: '' };
+function warnHTML(title, intro, reasons, tail){
+  return `<div class="warnBox"><div class="wt">⚠ ${title}</div><div>${intro}</div>` +
+    (reasons.length ? `<ul>${reasons.map(r => `<li>${r}</li>`).join('')}</ul>` : '') +
+    (tail ? `<p class="wn">${tail}</p>` : '') + `</div>`;
+}
+function setBuildState(L, worst){
+  const bad = L.filter(c => c.lv === 'err' || c.lv === 'fatal').map(c => c.t);
+  BUILD.blocked = (worst === 'err' || worst === 'fatal');
+  BUILD.html = !BUILD.blocked ? '' : worst === 'fatal'
+    ? warnHTML('Dati non validi', 'Con questi valori non esiste un rotismo da disegnare:', bad, 'Correggi i numeri di denti nel riquadro 1.')
+    : warnHTML('Struttura non realizzabile',
+        'Con questi numeri di denti il rotismo <b>non si può costruire</b>, quindi non viene disegnato: i pezzi si compenetrerebbero o non ingranerebbero. Motivi:',
+        bad,
+        'Il calcolo delle velocità e il nomogramma restano validi come relazioni teoriche (equazione di Willis). Per trovare numeri di denti costruibili usa il generatore (riquadro 8).');
+  const sw = $('stageWarn');
+  sw.innerHTML = BUILD.html;
+  sw.classList.toggle('on', BUILD.blocked);
+}
+let corrResizeT = 0;
+window.addEventListener('resize', () => { clearTimeout(corrResizeT); corrResizeT = setTimeout(() => { try { drawCorrection(readZ()); } catch(e){} }, 120); });
+
+
+function update(){
+  const Z = readZ();
+  const L = checkDesign(Z);
+  const worst = showChecks(L);
+  setBuildState(L, worst);
+  if (worst === 'fatal'){
+    drawCorrection(Z);
+    $('resVal').textContent = '–'; $('resFormula').innerHTML = 'Correggi i numeri di denti.';
+    $('nomo').innerHTML = '<text x="450" y="280" font-size="18" text-anchor="middle" fill="#9b1c12">Dati non validi: nomogramma non tracciabile</text>';
+    return;
+  }
+  const n = { sol: +$('nsol').value, pt: +$('npt').value, cor: +$('ncor').value };
+  for (const k of ['sol','pt','cor']) $('n'+k).disabled = (k === unknown);
+  n[unknown] = solve(Z, n);
+  $('n'+unknown).value = Number(n[unknown].toFixed(4));
+
+  $('resLab').textContent = 'Velocità ' + (unknown === 'pt' ? 'del portatreno' : unknown === 'sol' ? 'del solare' : 'della corona');
+  $('resVal').textContent = fmt(n[unknown]) + ' rpm';
+  $('resFormula').innerHTML = formulaHTML(Z, n, n[unknown]);
+
+
+  draw(Z, n);
+  ratiosTable(Z);
+  drawCorrection(Z);
+}
+
+// selettore incognita
+document.querySelectorAll('#unknownSel button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#unknownSel button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); unknown = b.dataset.k; update();
+});
+['zsol','zsat','zcor','nsat','nsol','npt','ncor'].forEach(id => $(id).addEventListener('input', update));
+
+// trascinamento dei punti noti
+const svgEl = $('nomo');
+function svgY(evt){
+  const pt = svgEl.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY;
+  return pt.matrixTransform(svgEl.getScreenCTM().inverse()).y;
+}
+svgEl.addEventListener('pointerdown', e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (k && k !== unknown){ drag = { k, g: geom }; svgEl.setPointerCapture(e.pointerId); }
+});
+svgEl.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const g = drag.g; // scala congelata durante il trascinamento
+  let v = g.vOf(svgY(e));
+  const snap = g.step / 10;
+  v = Math.round(v / snap) * snap;
+  $('n'+drag.k).value = Number(v.toFixed(6));
+  update();
+});
+['pointerup','pointercancel'].forEach(ev => svgEl.addEventListener(ev, () => { drag = null; update(); }));
+
+renderStaticMath();
+update();
+
+/* =====================================================================
+   ANIMAZIONE 2D / 3D DEL ROTISMO
+   Gli angoli rispettano la stessa relazione di Willis delle velocità:
+   Zsol·θsol + Zcor·θcor = (Zsol + Zcor)·θpt
+   ===================================================================== */
+const A = {
+  mode: '2d', playing: false, brake: 'cor',
+  th: { sol: 0, pt: 0, cor: 0 },   // angoli reali (rad)
+  drag: null, hover: null, geoKey: '', g: null,
+  cam: { yaw: 0.55, pitch: 0.5, dist: 0 }
+};
+
+function solveFor(Z, n, k){
+  const {zs, zc} = Z, S = zs + zc;
+  if (k === 'pt')  return (zs*n.sol + zc*n.cor) / S;
+  if (k === 'sol') return (S*n.pt - zc*n.cor) / zs;
+  return (S*n.pt - zs*n.sol) / zc;
+}
+
+/* ---------- geometria ---------- */
+function buildGeo(Z){
+  const zs = Z.zs, zp = Z.zp, zc = Z.zc, N = Z.N;
+  const d = gearDesign(Z), m = d.m;
+  const clamp = x => isFinite(x) ? Math.max(-1, Math.min(1, x)) : 0;
+  const xs = clamp(d.xs), xp = clamp(d.xp), xc = clamp(d.xc);
+  const rs = zs*m/2, rsat = zp*m/2, rc = zc*m/2;   // primitivi reali, stesso modulo
+  const a = d.aw;                                 // interasse di lavoro (con correzione)
+  const ringOut = rc + 1.25*m + xc*m + Math.max(3, rc*0.12);
+  const c0 = Math.PI * zp / zc;                   // fase iniziale corona per l'ingranamento
+  return { zs, zp, zc, m, mc: m, rs, rsat, a, rc, ringOut, N, c0, xs, xp, xc, phis: d.phis, T: Math.max(4, rs*0.28) };
+}
+
+/* dente trapezoidale; x = spostamento di profilo (positivo = verso l'esterno) */
+function toothProfile(Z, r, m, internal, x = 0){
+  const p = TAU / Z, out = [];
+  const rRoot = (internal ? r + 1.25*m : r - 1.25*m) + x*m;
+  const rTip  = (internal ? r - m : r + m) + x*m;
+  const pat = [[-0.5,0],[-0.26,0],[-0.09,1],[0.09,1],[0.26,0]];
+  for (let k = 0; k < Z; k++)
+    for (const [f, t] of pat){
+      const ang = (k + f)*p, rr = t ? rTip : rRoot;
+      out.push([rr*Math.cos(ang), rr*Math.sin(ang)]);
+    }
+  return out;
+}
+const circle = (r, n=48) => Array.from({length:n}, (_, i) => [r*Math.cos(TAU*i/n), r*Math.sin(TAU*i/n)]);
+
+/* angoli di disegno di tutti i pezzi */
+function poses(g){
+  const {sol, pt, cor} = A.th;
+  const sats = [];
+  for (let i = 0; i < g.N; i++){
+    const phi = pt + g.phis[i];
+    const psi = phi + Math.PI - Math.PI/g.zp + (phi - sol)*g.zs/g.zp;
+    sats.push({ x: g.a*Math.cos(phi), y: g.a*Math.sin(phi), psi, phi });
+  }
+  return { sol, pt, cor: cor + g.c0, sats };
+}
+
+/* ---------- logica "manina" ---------- */
+function classify(x, y, g){
+  const r = Math.hypot(x, y);
+  if (r <= g.rs + 0.6*g.m) return 'sol';
+  if (r <= g.rc - 0.5*g.mc) return 'pt';
+  if (r <= g.ringOut + 1.5) return 'cor';
+  return null;
+}
+function applyDelta(el, d, Z){
+  const dd = { sol: 0, pt: 0, cor: 0 };
+  dd[el] = d;
+  const third = ['sol','pt','cor'].find(k => k !== el && k !== A.brake);
+  dd[third] = solveFor(Z, dd, third);
+  for (const k in dd) A.th[k] += dd[k];
+}
+const wrapAng = d => { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+
+let toastT = 0;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600);
+}
+
+/* ---------- 2D ---------- */
+const c2 = $('c2d'), ctx = c2.getContext('2d');
+function view2d(){
+  const w = c2.clientWidth, h = c2.clientHeight;
+  return { w, h, s: Math.min(w, h)/2 / (A.g.ringOut*1.06) };
+}
+function pathPoly(pts, ang, cx=0, cy=0){
+  const c = Math.cos(ang), s = Math.sin(ang);
+  pts.forEach(([x, y], i) => {
+    const X = cx + x*c - y*s, Y = cy + x*s + y*c;
+    i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+  });
+  ctx.closePath();
+}
+let prof2d = null;
+function draw2d(){
+  const g = A.g, dpr = window.devicePixelRatio || 1;
+  const {w, h, s} = view2d();
+  if (c2.width !== Math.round(w*dpr) || c2.height !== Math.round(h*dpr)){ c2.width = Math.round(w*dpr); c2.height = Math.round(h*dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w/2, h/2); ctx.scale(s, -s);
+  ctx.lineJoin = 'round';
+  const P = poses(g), lw = 1.2/s;
+  const hl = k => (A.hover === k || (A.drag && A.drag.el === k));
+  const stroke = k => { ctx.lineWidth = hl(k) ? 3/s : lw; ctx.strokeStyle = hl(k) ? '#000' : '#333'; ctx.stroke(); };
+
+  // corona
+  ctx.beginPath();
+  ctx.arc(0, 0, g.ringOut, 0, TAU); ctx.closePath();
+  pathPoly(prof2d.ring, P.cor);
+  ctx.fillStyle = '#e8873f'; ctx.fill('evenodd'); stroke('cor');
+  // segno di riferimento sulla corona
+  ctx.beginPath(); ctx.arc((g.ringOut - (g.ringOut-g.rc-1.25*g.mc)/2)*Math.cos(P.cor), (g.ringOut - (g.ringOut-g.rc-1.25*g.mc)/2)*Math.sin(P.cor), Math.max(0.9,(g.ringOut-g.rc)*0.22), 0, TAU);
+  ctx.fillStyle = '#7a2e05'; ctx.fill();
+
+  // satelliti
+  for (const st of P.sats){
+    ctx.beginPath(); pathPoly(prof2d.sat, st.psi, st.x, st.y);
+    ctx.fillStyle = '#2a3fbf'; ctx.fill(); stroke('pt');
+    // raggio di riferimento sul satellite
+    ctx.beginPath(); ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x + g.rsat*0.8*Math.cos(st.psi), st.y + g.rsat*0.8*Math.sin(st.psi));
+    ctx.strokeStyle = '#c9d3ff'; ctx.lineWidth = 2/s; ctx.stroke();
+  }
+  // solare
+  ctx.beginPath(); pathPoly(prof2d.sun, P.sol);
+  ctx.fillStyle = '#f2cf1d'; ctx.fill(); stroke('sol');
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.lineTo(g.rs*0.85*Math.cos(P.sol), g.rs*0.85*Math.sin(P.sol));
+  ctx.strokeStyle = '#8a6d00'; ctx.lineWidth = 3/s; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, g.rs*0.12, 0, TAU); ctx.fillStyle = '#8a6d00'; ctx.fill();
+
+  // portatreno (anello azzurro con perni)
+  const wC = g.rsat*0.38;
+  ctx.beginPath(); ctx.arc(0, 0, g.a + wC, 0, TAU); ctx.moveTo(g.a - wC, 0); ctx.arc(0, 0, g.a - wC, 0, TAU, true);
+  ctx.fillStyle = 'rgba(110,205,240,0.78)'; ctx.fill('evenodd'); stroke('pt');
+  for (const st of P.sats){
+    ctx.beginPath(); ctx.arc(st.x, st.y, g.rsat*0.22, 0, TAU);
+    ctx.fillStyle = '#0d6f99'; ctx.fill();
+  }
+  // freccia di riferimento sul portatreno
+  ctx.beginPath();
+  const ar = P.pt + Math.PI/g.N;
+  ctx.moveTo((g.a+wC*1.6)*Math.cos(ar), (g.a+wC*1.6)*Math.sin(ar));
+  ctx.lineTo((g.a-wC*0.2)*Math.cos(ar-0.06), (g.a-wC*0.2)*Math.sin(ar-0.06));
+  ctx.lineTo((g.a-wC*0.2)*Math.cos(ar+0.06), (g.a-wC*0.2)*Math.sin(ar+0.06));
+  ctx.closePath(); ctx.fillStyle = '#0d6f99'; ctx.fill();
+  ctx.restore();
+
+  // etichette
+  ctx.font = '600 13px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+  const leg = [['sol','SOLARE  Z='+g.zs,'#b38800'],['pt','PORTATRENO (+ satelliti Z='+g.zp+')','#0d6f99'],['cor','CORONA  Z='+g.zc,'#c4561f']];
+  leg.forEach(([k, t, c], i) => {
+    ctx.fillStyle = c; ctx.fillText(t + (A.brake === k ? '  🔒 frenato' : ''), 12, 22 + i*19);
+  });
+}
+
+/* ---------- 3D (WebGL puro, nessuna libreria esterna) ---------- */
+const c3 = $('c3d');
+const gl = c3.getContext('webgl', { antialias: true });
+const M4 = {
+  id(){ const o = new Float32Array(16); o[0]=o[5]=o[10]=o[15]=1; return o; },
+  mul(a, b){ const o = new Float32Array(16);
+    for (let i=0;i<4;i++) for (let j=0;j<4;j++){ let s=0; for (let k=0;k<4;k++) s += a[k*4+j]*b[i*4+k]; o[i*4+j]=s; } return o; },
+  persp(fy, as, n, f){ const t = 1/Math.tan(fy/2), o = new Float32Array(16);
+    o[0]=t/as; o[5]=t; o[10]=(f+n)/(n-f); o[11]=-1; o[14]=2*f*n/(n-f); return o; },
+  look(e, c, u){
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},
+          cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = nrm(sub(e, c)), x = nrm(cr(u, z)), y = cr(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dt(x,e),-dt(y,e),-dt(z,e),1]);
+  },
+  rz(a, tx=0, ty=0){ const o = M4.id(), c = Math.cos(a), s = Math.sin(a);
+    o[0]=c; o[1]=s; o[4]=-s; o[5]=c; o[12]=tx; o[13]=ty; return o; },
+  inv(m){
+    const [a00,a01,a02,a03,a10,a11,a12,a13,a20,a21,a22,a23,a30,a31,a32,a33] = m;
+    const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,
+          b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,
+          b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+    const d = 1/(b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06);
+    return new Float32Array([
+      (a11*b11-a12*b10+a13*b09)*d,(a02*b10-a01*b11-a03*b09)*d,(a31*b05-a32*b04+a33*b03)*d,(a22*b04-a21*b05-a23*b03)*d,
+      (a12*b08-a10*b11-a13*b07)*d,(a00*b11-a02*b08+a03*b07)*d,(a32*b02-a30*b05-a33*b01)*d,(a20*b05-a22*b02+a23*b01)*d,
+      (a10*b10-a11*b08+a13*b06)*d,(a01*b08-a00*b10-a03*b06)*d,(a30*b04-a31*b02+a33*b00)*d,(a21*b02-a20*b04-a23*b00)*d,
+      (a11*b07-a10*b09-a12*b06)*d,(a00*b09-a01*b07+a02*b06)*d,(a31*b01-a30*b03-a32*b00)*d,(a20*b03-a21*b01+a22*b00)*d]);
+  },
+  xf(m, p){ const [x,y,z]=p, w=m[3]*x+m[7]*y+m[11]*z+m[15];
+    return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,(m[2]*x+m[6]*y+m[10]*z+m[14])/w]; }
+};
+
+/* costruzione mesh (triangoli con normale per faccia) */
+function Mesh(){ this.v = []; }
+Mesh.prototype.tri = function(a, b, c){
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]; const l=Math.hypot(...n)||1; n=n.map(x=>x/l);
+  for (const p of [a,b,c]) this.v.push(p[0],p[1],p[2],n[0],n[1],n[2]);
+};
+Mesh.prototype.quad = function(a, b, c, d){ this.tri(a,b,c); this.tri(a,c,d); };
+Mesh.prototype.star = function(pr, z0, z1, cx=0, cy=0){   // profilo stellato rispetto al centro
+  const n = pr.length;
+  for (let i = 0; i < n; i++){
+    const p = pr[i], q = pr[(i+1)%n];
+    const p0=[cx+p[0],cy+p[1],z0], q0=[cx+q[0],cy+q[1],z0], p1=[cx+p[0],cy+p[1],z1], q1=[cx+q[0],cy+q[1],z1];
+    this.tri([cx,cy,z1], p1, q1); this.tri([cx,cy,z0], q0, p0); this.quad(p0, q0, q1, p1);
+  }
+  return this;
+};
+Mesh.prototype.ann = function(inner, R, z0, z1, cx=0, cy=0){  // corona circolare con bordo interno qualunque
+  const n = inner.length;
+  const outer = inner.map(([x, y]) => { const a = Math.atan2(y, x); return [R*Math.cos(a), R*Math.sin(a)]; });
+  const P = (p, z) => [cx+p[0], cy+p[1], z];
+  for (let i = 0; i < n; i++){
+    const j = (i+1)%n, p = inner[i], q = inner[j], Pp = outer[i], Qq = outer[j];
+    this.quad(P(p,z1), P(Pp,z1), P(Qq,z1), P(q,z1));
+    this.quad(P(p,z0), P(q,z0), P(Qq,z0), P(Pp,z0));
+    this.quad(P(p,z0), P(p,z1), P(q,z1), P(q,z0));
+    this.quad(P(Pp,z0), P(Qq,z0), P(Qq,z1), P(Pp,z1));
+  }
+  return this;
+};
+
+let glProg = null, glMeshes = null;
+function initGL(){
+  if (!gl) return;
+  const vs = `attribute vec3 p; attribute vec3 n; uniform mat4 vp, mo; varying vec3 vn;
+    void main(){ vn = mat3(mo)*n; gl_Position = vp*mo*vec4(p,1.0); }`;
+  const fs = `precision mediump float; varying vec3 vn; uniform vec3 col;
+    void main(){ vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35,0.55,0.85)); vec3 L2 = normalize(vec3(-0.6,-0.3,0.4));
+      float d = abs(dot(N,L)), d2 = abs(dot(N,L2))*0.3;
+      gl_FragColor = vec4(col*(0.32 + 0.6*d + d2), 1.0); }`;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(glProg, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(glProg);
+}
+function upload(mesh){
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.v), gl.STATIC_DRAW);
+  return { b, count: mesh.v.length/6 };
+}
+function buildMeshes3d(g){
+  if (!gl) return;
+  if (glMeshes) for (const k in glMeshes) gl.deleteBuffer(glMeshes[k].b);
+  const T = g.T, h = T/2;
+  const sun = new Mesh().star(toothProfile(g.zs, g.rs, g.m, false, g.xs), -h, h)
+    .star(circle(Math.max(1.2, g.rs*0.2)), -h - T*2.5, -h)                        // albero
+    .star(circle(Math.max(0.7, g.rs*0.1), 20), h, h + T*0.25, g.rs*0.55, 0);      // segno
+  const sat = new Mesh().star(toothProfile(g.zp, g.rsat, g.m, false, g.xp), -h*0.96, h*0.96)
+    .star(circle(g.rsat*0.15, 16), h*0.96, h*1.12, g.rsat*0.6, 0);
+  const ringIn = toothProfile(g.zc, g.rc, g.m, true, g.xc);
+  const ring = new Mesh().ann(ringIn, g.ringOut, -h, h);
+  const mk = (g.ringOut + g.rc + 1.25*g.mc)/2;
+  ring.star(circle(Math.max(0.6,(g.ringOut-g.rc)*0.18), 20), h, h + T*0.25, mk, 0);
+  const wC = g.rsat*0.38, z0 = h + T*0.12, z1 = z0 + T*0.3;
+  const car = new Mesh().ann(circle(g.a - wC, 72), g.a + wC, z0, z1);
+  for (let i = 0; i < g.N; i++){
+    const ph = g.phis[i];
+    car.star(circle(g.rsat*0.22, 18), -h*1.05, z1, g.a*Math.cos(ph), g.a*Math.sin(ph));
+  }
+  // freccia/aletta di riferimento del portatreno
+  const ar = Math.PI/g.N;
+  car.star(circle(wC*0.55, 16), z0, z1 + T*0.2, g.a*Math.cos(ar), g.a*Math.sin(ar));
+  glMeshes = { sun: upload(sun), sat: upload(sat), ring: upload(ring), car: upload(car) };
+}
+
+function camMatrices(){
+  const w = c3.clientWidth, h = c3.clientHeight, c = A.cam;
+  const e = [c.dist*Math.sin(c.yaw)*Math.cos(c.pitch), -c.dist*Math.sin(c.pitch), c.dist*Math.cos(c.yaw)*Math.cos(c.pitch)];
+  const view = M4.look(e, [0,0,0], [0,1,0]);
+  const proj = M4.persp(0.7, w/h, c.dist*0.05, c.dist*5);
+  return { vp: M4.mul(proj, view), w, h };
+}
+function draw3d(){
+  if (!gl){ return; }
+  const g = A.g, dpr = window.devicePixelRatio || 1;
+  const W = Math.round(c3.clientWidth*dpr), H = Math.round(c3.clientHeight*dpr);
+  if (c3.width !== W || c3.height !== H){ c3.width = W; c3.height = H; }
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0.984, 0.98, 0.965, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(glProg);
+  const {vp} = camMatrices();
+  gl.uniformMatrix4fv(gl.getUniformLocation(glProg, 'vp'), false, vp);
+  const uMo = gl.getUniformLocation(glProg, 'mo'), uCol = gl.getUniformLocation(glProg, 'col');
+  const aP = gl.getAttribLocation(glProg, 'p'), aN = gl.getAttribLocation(glProg, 'n');
+  const P = poses(g);
+  const boost = (k, c) => (A.hover === k || (A.drag && A.drag.el === k)) ? c.map(x => Math.min(1, x*1.18 + 0.05)) : c;
+  const drawM = (m, mo, col) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    gl.uniformMatrix4fv(uMo, false, mo); gl.uniform3fv(uCol, col);
+    gl.drawArrays(gl.TRIANGLES, 0, m.count);
+  };
+  drawM(glMeshes.ring, M4.rz(P.cor), boost('cor', [0.91, 0.47, 0.2]));
+  drawM(glMeshes.sun,  M4.rz(P.sol), boost('sol', [0.95, 0.78, 0.1]));
+  for (const st of P.sats) drawM(glMeshes.sat, M4.rz(st.psi, st.x, st.y), boost('pt', [0.17, 0.27, 0.78]));
+  drawM(glMeshes.car,  M4.rz(P.pt),  boost('pt', [0.35, 0.78, 0.93]));
+}
+/* punto del piano degli ingranaggi (z = 0) sotto il cursore */
+function pick3d(px, py){
+  const {vp, w, h} = camMatrices();
+  const iv = M4.inv(vp);
+  const nx = px/w*2 - 1, ny = 1 - py/h*2;
+  const p0 = M4.xf(iv, [nx, ny, -1]), p1 = M4.xf(iv, [nx, ny, 1]);
+  const dz = p1[2] - p0[2];
+  if (Math.abs(dz) < 1e-9) return null;
+  const t = -p0[2]/dz;
+  if (t < 0) return null;
+  return [p0[0] + t*(p1[0]-p0[0]), p0[1] + t*(p1[1]-p0[1])];
+}
+
+/* ---------- input puntatore (manina) ---------- */
+function gearPoint(e){
+  const cv = A.mode === '2d' ? c2 : c3, r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  if (A.mode === '2d'){ const {w, h, s} = view2d(); return [(px - w/2)/s, -(py - h/2)/s]; }
+  return pick3d(px, py);
+}
+function setCursor(c){ c2.style.cursor = c3.style.cursor = c; }
+for (const cv of [c2, c3]){
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    const p = gearPoint(e);
+    const el = (p && e.button === 0) ? classify(p[0], p[1], A.g) : null;
+    if (el && el === A.brake){ toast('🔒 La ' + (el==='pt'?'portatreno':NAMES[el]) + ' è frenata: scegli un altro freno per muoverla'); return; }
+    try { cv.setPointerCapture(e.pointerId); } catch(_) {}
+    if (el) A.drag = { el, ang: Math.atan2(p[1], p[0]) };
+    else if (A.mode === '3d') A.drag = { orbit: true, x: e.clientX, y: e.clientY };
+    setCursor(el || A.mode === '3d' ? 'grabbing' : 'default');
+  });
+  cv.addEventListener('pointermove', e => {
+    if (A.drag && A.drag.orbit){
+      A.cam.yaw -= (e.clientX - A.drag.x)*0.008;
+      A.cam.pitch = Math.max(-1.45, Math.min(1.45, A.cam.pitch + (e.clientY - A.drag.y)*0.008));
+      A.drag.x = e.clientX; A.drag.y = e.clientY; return;
+    }
+    const p = gearPoint(e);
+    if (A.drag){
+      if (!p) return;
+      const ang = Math.atan2(p[1], p[0]);
+      applyDelta(A.drag.el, wrapAng(ang - A.drag.ang), readZ());
+      A.drag.ang = ang; return;
+    }
+    A.hover = p ? classify(p[0], p[1], A.g) : null;
+    setCursor(A.hover ? (A.hover === A.brake ? 'not-allowed' : 'grab') : (A.mode === '3d' ? 'move' : 'default'));
+  });
+  const end = () => { A.drag = null; setCursor(A.hover ? 'grab' : (A.mode === '3d' ? 'move' : 'default')); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (!A.drag) A.hover = null; });
+}
+c3.addEventListener('wheel', e => { e.preventDefault(); A.cam.dist *= Math.exp(e.deltaY*0.001); }, { passive: false });
+
+/* ---------- controlli ---------- */
+document.querySelectorAll('#modeSel button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#modeSel button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); A.mode = b.dataset.m;
+  c2.style.display = A.mode === '2d' ? '' : 'none';
+  c3.style.display = A.mode === '3d' ? '' : 'none';
+  if (A.mode === '3d' && !gl) toast('WebGL non disponibile in questo browser');
+});
+document.querySelectorAll('#brakeSel button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#brakeSel button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); A.brake = b.dataset.k;
+});
+$('playBtn').onclick = () => { A.playing = !A.playing; $('playBtn').textContent = A.playing ? '⏸ Pausa' : '▶ Avvia'; };
+$('resetBtn').onclick = () => { A.th = { sol: 0, pt: 0, cor: 0 }; };
+
+/* ---------- ciclo di animazione ---------- */
+initGL();
+let lastT = performance.now();
+function frame(t){
+  const dt = Math.min(0.05, (t - lastT)/1000); lastT = t;
+  const Z = readZ();
+  if (BUILD.blocked){
+    $('counters').innerHTML = '';
+  } else if ([Z.zs, Z.zp, Z.zc, Z.N].every(isInt) && Z.N <= 12){
+    const key = Z.zs + '/' + Z.zp + '/' + Z.zc + '/' + Z.N;
+    if (key !== A.geoKey){
+      A.geoKey = key; A.g = buildGeo(Z);
+      prof2d = { sun: toothProfile(Z.zs, A.g.rs, 1, false, A.g.xs), sat: toothProfile(Z.zp, A.g.rsat, 1, false, A.g.xp), ring: toothProfile(Z.zc, A.g.rc, 1, true, A.g.xc) };
+      buildMeshes3d(A.g);
+      A.cam.dist = A.g.ringOut*4.2;
+    }
+    if (A.playing && !A.drag){
+      const n = { sol: +$('nsol').value, pt: +$('npt').value, cor: +$('ncor').value };
+      const nmax = Math.max(Math.abs(n.sol), Math.abs(n.pt), Math.abs(n.cor));
+      if (nmax > 0){
+        const k = TAU * 0.25 * (+$('spd').value) / nmax;  // l'elemento più veloce fa 0,25 giri/s × velocità
+        for (const e of ['sol','pt','cor']) A.th[e] += n[e]*k*dt;
+      }
+    }
+    A.mode === '2d' ? draw2d() : draw3d();
+    const gi = k => fmt(A.th[k]/TAU, 2);
+    $('counters').innerHTML =
+      `<span><span class="dot" style="background:var(--sol)"></span>Giri solare: <b>${gi('sol')}</b></span>` +
+      `<span><span class="dot" style="background:var(--pt)"></span>Giri portatreno: <b>${gi('pt')}</b></span>` +
+      `<span><span class="dot" style="background:var(--cor)"></span>Giri corona: <b>${gi('cor')}</b></span>`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- generatore di terne esatte ---------- */
+function ratioOf(mode, zs, zc){
+  if (mode === 'c') return 1 + zc/zs;
+  if (mode === 's') return 1 + zs/zc;
+  if (mode === 'p') return -zc/zs;
+  return NaN;
+}
+function generate(){
+  const N = +$('gN').value, zmin = +$('gZmin').value, mode = $('gMode').value, target = +$('gI').value;
+  const S1 = +$('gS1').value, S2 = +$('gS2').value, P1 = +$('gP1').value, P2 = +$('gP2').value;
+  const rows = [];
+  for (let zs = Math.max(1, S1); zs <= S2; zs++)
+    for (let zp = Math.max(1, P1); zp <= P2; zp++){
+      if (zs < zmin || zp < zmin) continue;
+      const zc = zs + 2*zp;                                   // coassialità
+      if ((2*(zs + zp)) % N !== 0) continue;                  // montaggio
+      if (N >= 2 && !((zs + zp)*Math.sin(Math.PI/N) > zp + 2)) continue;   // adiacenza
+      rows.push({ zs, zp, zc, i: ratioOf(mode, zs, zc) });
+    }
+  if (mode !== 'none') rows.sort((a, b) => Math.abs(a.i - target) - Math.abs(b.i - target) || a.zc - b.zc);
+  $('gCount').textContent = rows.length + ' terne trovate' + (rows.length > 300 ? ' (mostrate le prime 300)' : '') + '.';
+  let h = `<tr><th>${M('Z_{sol}')}</th><th>${M('Z_{sat}')}</th><th>${M('Z_{cor}')}</th><th>${M('(Z_{sol} + Z_{cor})/N')}</th>` + (mode !== 'none' ? `<th style="text-align:right">${M('i')}</th>` : '') + '<th></th></tr>';
+  for (const r of rows.slice(0, 300))
+    h += `<tr><td>${r.zs}</td><td>${r.zp}</td><td>${r.zc}</td><td>${(r.zs + r.zc)/N}</td>` +
+         (mode !== 'none' ? `<td class="num">${fmt(r.i, 4)}</td>` : '') +
+         `<td><button class="btn" style="padding:3px 9px" data-t="${r.zs},${r.zp},${r.zc},${N}">Usa</button></td></tr>`;
+  $('gTable').innerHTML = h;
+}
+$('gTable').addEventListener('click', e => {
+  const t = e.target.dataset && e.target.dataset.t; if (!t) return;
+  const [a, b, c, n] = t.split(',');
+  $('zsol').value = a; $('zsat').value = b; $('zcor').value = c; $('nsat').value = n;
+  update(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('gGo').onclick = generate;
+['gN','gS1','gS2','gP1','gP2','gZmin','gMode','gI'].forEach(id => $(id).addEventListener('change', generate));
+generate();
+</script>
+<!-- TheOfficina:nav --><style>@media (max-width:640px){.tof-nav{font-size:11px!important;padding:4px 9px!important;right:6px!important;bottom:6px!important;opacity:.88}}</style><a class="tof-nav" href="index.html" title="Torna a TheOfficina" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 12px/1 'Segoe UI',system-ui,sans-serif;color:#1f3a68;background:rgba(255,253,249,.92);border:1px solid #e2ddd0;border-radius:20px;padding:6px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(40,30,10,.12)">&larr; TheOfficina</a>
+</body>
+</html>

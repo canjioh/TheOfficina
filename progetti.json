@@ -1,0 +1,31 @@
+{
+  "_nota": "Elenco dei file che aggiorna.py copia dalle cartelle di lavoro dentro TheOfficina. 'da' è relativo alla cartella TOP, 'a' è relativo a TheOfficina. Per aggiungere un file: aggiungi una riga qui (e un link nella pagina della sezione).",
+  "progetti": [
+    {
+      "nome": "Camma",
+      "sorgente": "Progetto_Camma",
+      "destinazione": "camma",
+      "file": [
+        { "da": "simulatore/camma_2D.html",        "a": "simulatore/camma_2D.html" },
+        { "da": "simulatore/camma_doppia_2D.html", "a": "simulatore/camma_doppia_2D.html" },
+        { "da": "simulatore/camma_3D.html",        "a": "simulatore/camma_3D.html" },
+        { "da": "simulatore/camma_core.js",        "a": "simulatore/camma_core.js" },
+        { "da": "simulatore/camma_export.js",      "a": "simulatore/camma_export.js" },
+        { "da": "appunti_camma_2D.pdf",            "a": "documenti/appunti_camma_2D.pdf" },
+        { "da": "appunti_camma_3D.pdf",            "a": "documenti/appunti_camma_3D.pdf" },
+        { "da": "soluzioni_esercizi_2D.pdf",       "a": "documenti/soluzioni_esercizi_2D.pdf" }
+      ],
+      "ignora": [".claude", "fonti", "WiP", "*.tex", "*.py", "*.txt", "*.aux", "*.log", "*.out", "*.toc"]
+    },
+    {
+      "nome": "Epicicloidi",
+      "sorgente": "Progetto_Epicicloide",
+      "destinazione": "epicicloidi",
+      "file": [
+        { "da": "nomogramma_epicicloidale.html", "a": "nomogramma_epicicloidale.html" },
+        { "da": "cambio_automatico.html",        "a": "cambio_automatico.html" }
+      ],
+      "ignora": [".claude", "Appunti", "*.tex", "*.md", "*.aux", "*.log", "*.out", "*.toc"]
+    }
+  ]
+}

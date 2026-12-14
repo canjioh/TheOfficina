@@ -1,0 +1,13 @@
+# File che Git deve ignorare (non vengono caricati su GitHub)
+
+# Python
+__pycache__/
+*.pyc
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Impostazioni locali degli editor
+.vscode/
+.claude/

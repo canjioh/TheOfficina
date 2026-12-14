@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+<title>Camma con punteria a piattello</title>
+<circle cx="100" cy="130" r="38" stroke="#8a929c" stroke-width="1" stroke-dasharray="4 3"/>
+<path fill-rule="evenodd" fill="#e8943a" fill-opacity=".18" stroke="#e8943a" stroke-width="2.4" stroke-linejoin="round" d="M134.99 115.19 L113.81 65.15 A15 15 0 0 0 86.19 65.15 L65.01 115.19 A38 38 0 1 0 134.99 115.19 Z M111 130 A11 11 0 1 0 89 130 A11 11 0 1 0 111 130 Z"/>
+<rect x="97" y="115" width="6" height="5" fill="#e8943a"/>
+<path stroke="#4fb0e0" stroke-width="2.4" stroke-linejoin="round" fill="#4fb0e0" fill-opacity=".18" d="M70 56 H130 V47 H107 V26 H93 V47 H70 Z"/>
+<path stroke="#8a929c" stroke-width="1.6" d="M87 42 V22 M113 42 V22"/>
+<path stroke="#8a929c" stroke-width="1.6" d="M151.19 143.72 A53 53 0 0 1 118.13 179.8"/>
+<path fill="#8a929c" d="M111.55 182.2 L119.5 183.56 L116.76 176.04 Z"/>
+<path stroke="#8a929c" stroke-width="1" stroke-dasharray="10 3 2 3" d="M100 16 V196 M30 130 H170"/>
+</svg>

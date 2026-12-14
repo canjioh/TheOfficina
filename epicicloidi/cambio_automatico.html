@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio automatico a rotismi epicicloidali – modello e nomogrammi</title>
+<style>
+  :root{
+    --bg:#f3f0e8; --card:#fffdf9; --ink:#1d2433; --muted:#636a75; --line:#e2ddd0; --accent:#1f3a68; --red:#b3261e;
+    --serif:"Cambria","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45}
+  math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",math;font-size:1.08em}
+  math[display="block"]{margin:.45em 0;font-size:1.12em;overflow-x:auto;overflow-y:hidden}
+  header{padding:30px 32px 10px;max-width:1560px;margin:0 auto}
+  header .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{margin:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:32px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:980px}
+  header hr{border:0;border-top:1px solid #cfc8b6;margin:18px 0 0}
+  main{display:grid;grid-template-columns:440px minmax(0,1fr);gap:22px;padding:18px 32px 40px;max-width:1560px;margin:0 auto}
+  @media (max-width:1200px){main{grid-template-columns:minmax(0,1fr)}}
+  .col{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(40,30,10,.05),0 6px 18px rgba(40,30,10,.04);min-width:0}
+  .card h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+  .card h2 .num{font-family:var(--sans);font-size:12px;color:#fff;background:var(--accent);border-radius:20px;padding:1px 8px;font-weight:600}
+  .note{font-size:13px;color:var(--muted);line-height:1.5}
+  .seg{display:flex;border:1px solid #cbc5b6;border-radius:8px;overflow:hidden;margin:6px 0 10px;background:#fff}
+  .seg button{flex:1;border:0;background:transparent;padding:8px 6px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid #cbc5b6}
+  .seg button.on{background:var(--accent);color:#fff}
+  input[type=number],input[type=text]{padding:5px 7px;font-size:14px;border:1px solid #cbc5b6;border-radius:7px;background:#fff}
+  input[type=number]{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+  input:focus,select:focus{outline:2px solid #9db4dc;border-color:#7f9cc9}
+  select{border:1px solid #cbc5b6;border-radius:7px;background:#fff;font-size:13px;padding:4px 4px}
+  .btn{border:1px solid #cbc5b6;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .btn:hover{background:#f5f2ea}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.x{padding:2px 8px;color:#9a2a20}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+  .setbox{border:1px solid #e6dfd0;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff}
+  .setbox .st{font-family:var(--serif);font-weight:600;font-size:16px;margin-right:6px}
+  .setbox .grid{display:grid;grid-template-columns:repeat(4,auto);gap:4px 10px;align-items:center;justify-content:start;font-size:13px;margin-top:6px}
+  .setbox .lnk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;font-size:12.5px}
+  .setbox .lnk label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+  .chip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+  .checks{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;line-height:1.45}
+  .checks li{padding:5px 9px;border-radius:7px;margin-top:5px;border:1px solid;border-left-width:4px}
+  .checks li.ok{background:#f1f8f0;border-color:#cfe5cc;border-left-color:#3d8b3d;color:#22502a}
+  .checks li.warn{background:#fdf7e6;border-color:#eedfae;border-left-color:#c99a06;color:#6b4b00}
+  .checks li.err{background:#fcefed;border-color:#f0c7c1;border-left-color:#b3261e;color:#86170f}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{border-bottom:1px solid #ece6da;padding:6px 7px;text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;background:#faf7f0;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tablewrap{width:100%;overflow-x:auto}
+  #gearTable td,#gearTable th{text-align:center;white-space:nowrap}
+  #gearTable td.gname{text-align:left}
+  #gearTable td.gname input{width:92px}
+  #gearTable td.cl{cursor:pointer;min-width:44px;font-weight:600;font-size:12.5px;color:#fff;user-select:none}
+  #gearTable td.cl.off{color:transparent}
+  #gearTable td.cl.off:hover{background:#f4f0e6;color:#c9c1ae}
+  #gearTable tr.sel td{box-shadow:inset 0 2px 0 #1f3a68,inset 0 -2px 0 #1f3a68}
+  #gearTable tr.sel td:first-child{box-shadow:inset 2px 2px 0 #1f3a68,inset 0 -2px 0 #1f3a68}
+  #gearTable td.go{cursor:pointer}
+  .clbtns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+  .clbtn{border:2px solid;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;background:#fff}
+  .status{padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.5;margin-top:4px}
+  .status.ok{background:#eef6ec;border:1px solid #cfe5cc;color:#1d5323}
+  .status.neu{background:#f3f1ec;border:1px solid #ddd6c6;color:#4a4a4a}
+  .status.err{background:#fcefed;border:1px solid #f0c7c1;color:#86170f}
+  .status .big{font-family:var(--serif);font-size:28px;font-weight:600}
+  svg{width:100%;height:auto;display:block;user-select:none}
+  .stage{position:relative;width:100%;height:360px;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3);border:1px solid #ebe5d8;border-radius:10px;overflow:hidden}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%}
+  .eqbox{background:#fff;border:1px solid #eee5da;border-radius:8px;padding:6px 14px;margin-top:8px;overflow-x:auto}
+  .eqbox h4{margin:8px 0 2px;font-size:13.5px;color:var(--accent)}
+  .theory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 30px}
+  @media (max-width:1100px){.theory{grid-template-columns:minmax(0,1fr)}}
+  .theory h3{font-family:var(--serif);font-weight:600;font-size:15.5px;margin:10px 0 0;color:var(--accent)}
+  .theory p{margin:4px 0;font-size:13.5px;color:#3b4250}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#3b4250;margin-top:6px}
+  #stage3d{height:520px}
+  #stage3d canvas{cursor:grab;touch-action:none}
+  #stage3d.hand canvas{cursor:ew-resize}
+  #handMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(29,36,51,.88);color:#fff;font-size:12.5px;padding:5px 12px;border-radius:7px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  #lab3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #lab3d span{position:absolute;transform:translate(-50%,-50%);font-size:12px;white-space:nowrap;padding:1px 8px;border-radius:11px;border:1.5px solid;background:rgba(255,255,255,.9);font-weight:600;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #lab3d span.set{font-family:var(--serif);font-size:16px;border-color:#1d2433;color:#1d2433;padding:1px 10px}
+  #lab3d span.dim{opacity:.35}
+  .explain{background:#f6f3ea;border-left:4px solid var(--accent);border-radius:6px;padding:9px 13px;font-size:13.3px;line-height:1.55;color:#323a48;margin:6px 0 10px}
+  .explain b{color:#1d2433}
+  .explain ul{margin:4px 0;padding-left:18px}
+  .explain li{margin:2px 0}
+  .shift{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+  .shiftMsg{font-size:13.3px;padding:7px 11px;border-radius:8px;background:#eef4fb;border:1px solid #c9daee;color:#1b416e;flex:1;min-width:260px}
+  .shiftMsg.bad{background:#fdf7e6;border-color:#eedfae;color:#6b4b00}
+  details.combo{margin-top:12px;border:1px solid #e6dfd0;border-radius:10px;background:#fff;padding:8px 12px}
+  details.combo summary{cursor:pointer;font-weight:600;font-family:var(--serif);font-size:15.5px}
+  #comboTable td,#comboTable th{white-space:nowrap}
+  #comboTable tr.used td{background:#f3f7ee}
+  .pathList{font-size:13px;line-height:1.55;margin:8px 0 0;padding-left:0;list-style:none;columns:2;column-gap:28px}
+  @media (max-width:1100px){.pathList{columns:1}}
+  .pathList li{break-inside:avoid;margin:3px 0}
+  .warn3d{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;padding:28px;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3)}
+  .warn3d.on{display:flex}
+  .warnBox{max-width:620px;background:#fff;border:1px solid #f0c7c1;border-left:5px solid #b3261e;border-radius:10px;padding:16px 20px;color:#5a1a14;font-size:14px;line-height:1.55}
+  .warnBox .wt{font-family:var(--serif);font-size:18px;font-weight:600;color:#86170f;margin-bottom:6px}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px}
+  .toolbar .seg{margin:0;min-width:240px}
+  footer{max-width:1560px;margin:0 auto;padding:0 32px 30px;color:var(--muted);font-size:12.5px}
+
+  /* ---- Smartphone e tablet piccoli ---- */
+  @media (max-width:640px){
+    header{padding:18px 14px 6px}
+    h1{font-size:25px;line-height:1.2}
+    header p{font-size:14px}
+    main{padding:12px 10px 28px;gap:14px}
+    .col{gap:14px}
+    .card{padding:14px 12px}
+    .card h2{font-size:17.5px}
+    .toolbar label.note,.toolbar select{max-width:100%}
+    .toolbar select{width:100%}
+    .warnBox{padding:12px 14px}
+    footer{padding:0 14px 24px}
+    #combo{overflow-x:auto}
+    .status{overflow-wrap:anywhere}
+    .status .big{font-size:23px}
+    .shiftMsg{min-width:0;flex-basis:100%}
+    .setbox{padding:8px 9px}
+    .setbox .lnk{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stage{height:300px}
+    #stage3d{height:400px}
+    .warn3d{padding:12px}
+    .pathList{columns:1}
+    .nomowrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #nomo{min-width:660px}
+  }
+</style>
+<!-- TheOfficina:icone --><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../site.webmanifest"><meta name="theme-color" content="#2b3036">
+</head>
+<body>
+<header>
+  <div class="kicker">Laboratorio di meccanica · Cambio automatico</div>
+  <h1>Il cambio automatico: da 1 a 3 rotismi epicicloidali</h1>
+  <p>Scegli quanti rotismi usare, come sono collegati tra loro, quali frizioni e freni ci sono e quali sono chiusi in ogni marcia. La pagina risolve insieme le equazioni di Willis di tutti i rotismi, calcola il rapporto di ogni marcia e disegna i nomogrammi collegati, come nelle slide 52–73 degli appunti.</p>
+  <hr>
+</header>
+
+<main>
+  <section class="col">
+    <div class="card">
+      <h2><span class="num">1</span>Rotismi e collegamenti</h2>
+      <div class="note">Numero di rotismi epicicloidali (ogni scelta carica un esempio, poi tutto è modificabile):</div>
+      <div class="seg" id="nSeg"><button data-n="1">1 rotismo</button><button data-n="2">2 rotismi</button><button data-n="3">3 rotismi</button></div>
+      <div class="note" id="presetNote"></div>
+      <div class="row" style="margin-top:10px"><label>Velocità di ingresso <span class="tx">n_{IN}</span></label><input type="number" id="nin" value="3000" style="width:80px"> <span class="note">rpm</span></div>
+      <div id="setsEd"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>Alberi, frizioni e freni</h2>
+      <div class="note">Ogni elemento (solare, portatreno, corona) è fissato a un <b>albero</b>. Elementi sullo stesso albero girano sempre insieme. Gli alberi speciali sono l'ingresso <b>IN</b> (dal convertitore), l'uscita <b>OUT</b> (verso le ruote) e il <b>telaio</b> (fermo).</div>
+      <div class="legend" id="shaftLegend"></div>
+      <div class="explain" style="margin-top:12px"><b>Cos'è una frizione.</b> È un pacco di dischi sottili alternati: i dischi di un tipo sono calettati su un albero, quelli dell'altro tipo sull'altro albero. Da <b>aperta</b> i dischi sono distanziati e i due alberi girano liberi, ciascuno alla sua velocità. Quando l'olio in pressione spinge il <b>pistone</b>, i dischi si stringono e per attrito i due alberi diventano un pezzo solo: <b>frizione chiusa</b>, stessa velocità. Se uno dei due "alberi" è il telaio, la frizione chiusa tiene fermo l'altro: è un <b>freno</b>.
+        <svg viewBox="0 0 420 132" style="max-width:420px;margin:8px auto 2px">
+          <text x="105" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2433">aperta</text>
+          <text x="315" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="#1d2433">chiusa</text>
+          <g id="frz">
+          </g>
+        </svg>
+        Nella tabella qui sotto ogni riga è una frizione: <b>Unisce … con …</b> indica i due alberi che collega, <b>Tipo</b> dice se è una frizione (tra due alberi che girano) o un freno (uno dei due è il telaio).</div>
+      <div class="tablewrap"><table id="clutchEd" style="margin-top:6px"></table></div>
+      <button class="btn" id="addClutch" style="margin-top:8px">+ frizione</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>Come funziona il calcolo</h2>
+      <div class="theory" style="grid-template-columns:minmax(0,1fr)">
+        <div>
+          <h3>Un'equazione per ogni rotismo</h3>
+          <p>Ogni rotismo dà l'equazione di Willis <span class="tx">Z_{sol} n_{sol} + Z_{cor} n_{cor} = (Z_{sol} + Z_{cor}) n_{pt}</span>. Con <span class="tx">k</span> rotismi si hanno <span class="tx">k</span> equazioni.</p>
+          <h3>Le incognite sono gli alberi</h3>
+          <p>Gli elementi sullo stesso albero hanno la stessa velocità. Una frizione chiusa unisce due alberi in uno; un freno pone l'albero a <span class="tx">0</span>. L'ingresso è noto (<span class="tx">n_{IN}</span>). Le incognite sono le velocità degli alberi rimasti.</p>
+          <h3>Quando c'è una marcia</h3>
+          <p>Se le equazioni determinano in modo unico la velocità dell'uscita la marcia è inserita, con rapporto <span class="tx">i = n_{IN}/n_{OUT}</span>. Se l'uscita resta libera il cambio è in <b>folle</b>; se le frizioni chiuse sono incompatibili il cambio si <b>blocca</b>.</p>
+          <h3>Nel nomogramma</h3>
+          <p>Ogni rotismo ha le sue tre scale, distanti <span class="tx">Z_{sat}/Z_{sol}</span> e <span class="tx">Z_{sat}/Z_{cor}</span>, e una retta. Gli elementi sullo stesso albero stanno alla stessa altezza: sono le linee orizzontali che nelle slide collegano i nomogrammi.</p>
+          <h3>Rotismi che "lavorano"</h3>
+          <p>Un rotismo trasmette coppia solo se tutti i suoi tre elementi sono vincolati (collegati ad altro, all'ingresso, all'uscita o al telaio). Se un elemento è libero, il rotismo gira a vuoto e nel nomogramma è disegnato più chiaro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="card">
+      <h2><span class="num">4</span>Marce</h2>
+      <div class="explain"><b>Come si legge.</b> Come nella tabella della slide 58: ogni <b>riga</b> è una marcia, ogni <b>colonna</b> C1, C2… è una frizione. Una casella <b>colorata</b> vuol dire che in quella marcia la frizione è <b>chiusa</b>; una casella vuota che è aperta. Le colonne a destra danno il rapporto calcolato <span class="tx">i = n_{IN}/n_{OUT}</span>, i rotismi che trasmettono coppia e il <b>passaggio</b> dalla marcia della riga sopra (quale frizione si apre e quale si chiude).
+        <ul><li>clic su <b>▶</b> o sul nome: inserisce quella marcia (aggiorna nomogrammi, equazioni e modello);</li>
+        <li>clic su una casella: apre/chiude quella frizione <i>in quella marcia</i> (per progettare marce nuove);</li>
+        <li>i pulsanti <b>▲ / ▼</b> qui sotto: salgono o scendono di una marcia, come la leva del cambio.</li></ul></div>
+      <div class="tablewrap" style="margin-top:8px"><table id="gearTable"></table></div>
+      <div class="shift"><button class="btn" id="downBtn">▼ Scala marcia</button><button class="btn" id="upBtn">▲ Sali di marcia</button><div class="shiftMsg" id="shiftMsg">Scegli una marcia.</div></div>
+      <div class="explain" id="rules"></div>
+      <details class="combo" id="comboBox"><summary>Tutte le combinazioni di frizioni e massimo numero di marce</summary><div id="combo"></div></details>
+      <div class="row"><button class="btn" id="addGear">+ marcia</button><span class="note" id="gearNote"></span></div>
+      <h3 style="font-family:var(--serif);font-weight:600;font-size:16px;margin:16px 0 4px">Stato attuale delle frizioni <span class="note" style="font-family:var(--sans);font-weight:400">(clic per aprire/chiudere a mano)</span></h3>
+      <div class="clbtns" id="clBtns"></div>
+      <div id="status"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>Nomogrammi collegati</h2>
+      <div class="note">Come nelle slide, i rotismi sono disegnati da destra a sinistra (P1 a destra). Le linee orizzontali colorate collegano gli elementi che stanno sullo stesso albero; i colori sono quelli degli alberi.</div>
+      <div class="nomowrap"><svg id="nomo" viewBox="0 0 1000 480"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">6</span>Equazioni della marcia inserita</h2>
+      <div id="eqs"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">7</span>Modello e animazione</h2>
+      <div class="toolbar">
+        <div class="seg" id="viewSeg"><button data-v="2d" class="on">Vista frontale</button><button data-v="3d">Modello 3D</button></div>
+        <button class="btn primary" id="playBtn">▶ Avvia</button><button class="btn" id="resetBtn">↺ Azzera</button>
+        <label class="note" id="cutLab">Sezione <select id="cutSel"><option value="1" selected>tolto un quarto</option><option value="2">tolta metà</option></select></label>
+        <label class="note" id="hlLab">Evidenzia <select id="hlSel"></select></label>
+        <button class="btn" id="viewBtn">Vista iniziale</button>
+        <button class="btn" id="labBtn">Etichette: sì</button>
+        <div class="seg" id="dragSeg" style="margin:0;min-width:250px"><button data-d="hand" class="on">✋ Gira a mano</button><button data-d="view">↻ Ruota la vista</button></div>
+      </div>
+      <div class="stage" id="stage3d"><canvas id="c3d"></canvas><div id="lab3d"></div><canvas id="anim" style="display:none"></canvas><div class="warn3d" id="warn3d"></div><div id="handMsg"></div></div>
+      <div id="note3d"><div class="explain" style="margin-top:10px"><b>Come leggere il modello.</b> È schematico, come le sezioni delle slide: a sinistra il motore, a destra l'uscita verso le ruote, la carcassa (telaio) è tagliata per vedere dentro. Ogni pezzo ha il colore del suo albero. Le frizioni sono pacchi di dischi: <b>chiusa</b> = dischi colorati e compressi con pistone rosso, <b>aperta</b> = dischi chiari e distanziati. Con <b>✋ Gira a mano</b> trascina in orizzontale per far girare il cambio: giri l'ingresso, oppure l'albero scelto in <b>Evidenzia</b>, e tutto il resto segue i rapporti della marcia inserita. Con <b>↻ Ruota la vista</b> (o tenendo premuto Maiusc) trascini per girare il punto di vista; la rotella fa lo zoom. Il pulsante <b>Etichette</b> le mostra o le nasconde; quando evidenzi un albero restano solo le sue.<br>
+<b>I due livelli.</b> Gli alberi corrono uno dentro l'altro su due "livelli": <b>al centro</b> (tubi sottili che passano dentro i solari) oppure <b>all'esterno</b> (tamburi sopra le corone, sotto la carcassa). Un albero può usare un solo livello o tutti e due: per <b>passare da un livello all'altro</b> usa una flangia, cioè un disco che va dal tubo al tamburo in uno spazio libero tra due rotismi (o la piastra del portatreno, che sta di lato ai satelliti). La disposizione è scelta dalla pagina in modo che nessun pezzo ne attraversi un altro. Con <b>Evidenzia</b> puoi seguire un albero alla volta; il percorso di ciascuno è descritto qui sotto.</div>
+<ul class="pathList" id="pathList"></ul></div>
+    </div>
+  </section>
+</main>
+<footer>Formule in MathML (nessuna connessione necessaria). Dati dell'esempio a 3 rotismi dalle slide 58–73 degli appunti. Per un singolo rotismo con verifiche di costruibilità e correzione di dentatura vedi <i>nomogramma_epicicloidale.html</i>.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const TEX_GREEK = {alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',varepsilon:'ε',lambda:'λ',mu:'μ',pi:'π',
+  tau:'τ',omega:'ω',Omega:'Ω',varphi:'φ',phi:'ϕ',theta:'θ',sigma:'σ',rho:'ρ'};
+const TEX_OP = {cdot:'·',times:'×',neq:'≠',ne:'≠',le:'≤',leq:'≤',ge:'≥',geq:'≥',in:'∈',to:'→',iff:'⟺',Rightarrow:'⇒',
+  Leftrightarrow:'⇔',approx:'≈',simeq:'≃',pm:'±',mid:'∣',infty:'∞',ldots:'…',lt:'<',gt:'>',propto:'∝'};
+const TEX_FN = new Set(['sin','cos','tan','inv','min','max','arccos']);
+const escHTML = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function tex(src, display = false){
+  let i = 0;
+  const ws = () => { while (i < src.length && /\s/.test(src[i])) i++; };
+  const wrap = a => a.length === 1 ? a[0] : `<mrow>${a.join('')}</mrow>`;
+  const readBraced = () => { ws(); if (src[i] !== '{') return src[i++] || '';
+    let d = 0, t = ''; i++;
+    while (i < src.length){ if (src[i] === '{') d++; if (src[i] === '}'){ if (d === 0) break; d--; } t += src[i++]; }
+    i++; return t; };
+  function group(){ ws(); if (src[i] === '{'){ i++; const r = seq('}'); i++; return wrap(r); } return atom(); }
+  function atom(){
+    ws(); const c = src[i];
+    if (c === undefined) return '';
+    if (c === '\\'){
+      i++; let name = '';
+      while (i < src.length && /[A-Za-z]/.test(src[i])) name += src[i++];
+      if (!name){ const ch = src[i++];
+        if (ch === ',') return '<mspace width="0.17em"/>';
+        if (ch === ';' || ch === ' ') return '<mspace width="0.28em"/>';
+        return `<mo>${escHTML(ch)}</mo>`; }
+      if (name === 'frac'){ const a = group(), b = group(); return `<mfrac>${a}${b}</mfrac>`; }
+      if (name === 'text') return `<mtext>${escHTML(readBraced())}</mtext>`;
+      if (name === 'mathrm') return `<mi mathvariant="normal">${escHTML(readBraced())}</mi>`;
+      if (name === 'sqrt') return `<msqrt>${group()}</msqrt>`;
+      if (name === 'quad') return '<mspace width="1em"/>';
+      if (name === 'qquad') return '<mspace width="2em"/>';
+      if (name === 'left' || name === 'right') return atom();
+      if (TEX_GREEK[name]) return /[A-Z]/.test(name[0]) ? `<mi mathvariant="normal">${TEX_GREEK[name]}</mi>` : `<mi>${TEX_GREEK[name]}</mi>`;
+      if (TEX_OP[name]) return `<mo>${escHTML(TEX_OP[name])}</mo>`;
+      if (TEX_FN.has(name)) return `<mi>${name}</mi><mo>&#x2061;</mo>`;
+      return `<mi>${name}</mi>`;
+    }
+    if (c === '{'){ i++; const r = seq('}'); i++; return wrap(r); }
+    if (/[0-9]/.test(c)){
+      let t = ''; while (/[0-9]/.test(src[i] || '')) t += src[i++];
+      if ((src[i] === ',' || src[i] === '.') && /[0-9]/.test(src[i+1] || '')){ t += ','; i++; while (/[0-9]/.test(src[i] || '')) t += src[i++]; }
+      return `<mn>${t}</mn>`;
+    }
+    if (/[A-Za-z]/.test(c)){ let t = ''; while (/[A-Za-z]/.test(src[i] || '')) t += src[i++]; return `<mi>${t}</mi>`; }
+    if (/[α-ωΑ-Ωℕℤℝ]/.test(c)){ i++; return `<mi>${c}</mi>`; }
+    i++;
+    if (c === '-') return '<mo>−</mo>';
+    if (c === '*') return '<mo>·</mo>';
+    if (c === '(' || c === ')' || c === '[' || c === ']' || c === '|') return `<mo stretchy="false">${c}</mo>`;
+    return `<mo>${escHTML(c)}</mo>`;
+  }
+  function seq(end){
+    const out = [];
+    for (;;){
+      ws(); if (i >= src.length || src[i] === end) break;
+      let base = atom(), sub = null, sup = null;
+      for (;;){ ws(); if (src[i] === '_'){ i++; sub = group(); } else if (src[i] === '^'){ i++; sup = group(); } else break; }
+      // segno unario (+ o − all'inizio o dopo un altro operatore): niente spazi
+      if ((base === '<mo>+</mo>' || base === '<mo>−</mo>') && (!out.length || out[out.length-1].startsWith('<mo')))
+        base = base.replace('<mo>', '<mo form="prefix" lspace="0" rspace="0">');
+      if (sub && sup) base = `<msubsup>${base}${sub}${sup}</msubsup>`;
+      else if (sub) base = `<msub>${base}${sub}</msub>`;
+      else if (sup) base = `<msup>${base}${sup}</msup>`;
+      out.push(base);
+    }
+    return out;
+  }
+  const body = seq(undefined).join('');
+  return display ? `<math display="block"><mrow>${body}</mrow></math>` : `<math>${body}</math>`;
+}
+const M = s => tex(s);            // formula in linea
+const MD = s => tex(s, true);     // formula in display
+/* numero formattato per le formule: (−3,2) se negativo */
+const tn = (v, d = 3) => { const s = fmt(v, d); return v < 0 ? `(${s})` : s; };
+function renderStaticMath(root = document){
+  root.querySelectorAll('.tx').forEach(e => { e.innerHTML = M(e.textContent); });
+  root.querySelectorAll('.txd').forEach(e => { e.innerHTML = MD(e.textContent); });
+}
+const fmt = (v, d=3) => {
+  if (!isFinite(v)) return '–';
+  const r = Math.abs(v) >= 1000 ? v.toFixed(1) : Number(v.toFixed(d)).toString();
+  return r.replace('.', ',').replace('-', '−');
+};
+function niceStep(range){
+  const raw = range / 5;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+
+/* ===================== dati ===================== */
+const EL = ['sol', 'pt', 'cor'];
+const ELN = {sol:'solare', pt:'portatreno', cor:'corona'};
+const SHAFTS = ['IN', 'OUT', 'TEL', 'A', 'B', 'C', 'D', 'E', 'F'];
+const SHC = {IN:'#2e7d32', OUT:'#d32f2f', TEL:'#6f6f6f', A:'#1e5bd8', B:'#7cb342', C:'#8e2448', D:'#9a9a9a', E:'#8e44ad', F:'#e08e0b'};
+const SHN = {IN:'IN – ingresso', OUT:'OUT – uscita', TEL:'telaio (fermo)', A:'albero A', B:'albero B', C:'albero C', D:'albero D', E:'albero E', F:'albero F'};
+const CLC = ['#3446d8', '#e0458a', '#22b383', '#f0a020', '#e98fc4', '#6f9f2a', '#1f9aa8', '#9b47b8'];
+
+const PRESETS = {
+  1: { note: `Un solo rotismo (dati di P1 delle slide): solare in ingresso, portatreno in uscita. Freno F1 sulla corona: 1ª marcia; frizione C1 che unisce solare e corona: presa diretta.`,
+       nin: 3000,
+       sets: [{name:'P1', zs:38, zp:22, zc:82, N:4, sol:'IN', pt:'OUT', cor:'A'}],
+       clutches: [{name:'F1', a:'A', b:'TEL'}, {name:'C1', a:'IN', b:'A'}],
+       gears: [{name:'N', on:[0,0]}, {name:'1ª', on:[1,0]}, {name:'2ª', on:[0,1]}],
+       gear: 1 },
+  2: { note: `Due rotismi con il solare in comune (schema "Simpson", cambio a 3 marce + retro). C1 porta l'ingresso alla corona di P1, C2 al solare comune; F1 frena il solare, F2 il portatreno di P2. L'uscita è il portatreno di P1, unito alla corona di P2.`,
+       nin: 3000,
+       sets: [{name:'P1', zs:30, zp:21, zc:72, N:3, sol:'A', pt:'OUT', cor:'B'},
+              {name:'P2', zs:30, zp:21, zc:72, N:3, sol:'A', pt:'C', cor:'OUT'}],
+       clutches: [{name:'C1', a:'IN', b:'B'}, {name:'C2', a:'IN', b:'A'}, {name:'F1', a:'A', b:'TEL'}, {name:'F2', a:'C', b:'TEL'}],
+       gears: [{name:'R', on:[0,1,0,1]}, {name:'N', on:[0,0,0,0]}, {name:'1ª', on:[1,0,0,1]}, {name:'2ª', on:[1,0,1,0]}, {name:'3ª', on:[1,1,0,0]}],
+       gear: 2 },
+  3: { note: `Il cambio a 6 marce delle slide 52–73: P1 = 38/22/82, P2 = 46/23/92, P3 = 34/22/78, cinque frizioni C1…C5 (C4 e C5 sono freni). I colori degli alberi sono quelli delle figure: A blu (solari di P1 e P2), B verde chiaro (corona di P1 e portatreno di P2), C bordeaux (corona di P2), D grigio (portatreno di P3).`,
+       nin: 3000,
+       sets: [{name:'P1', zs:38, zp:22, zc:82, N:4, sol:'A', pt:'OUT', cor:'B'},
+              {name:'P2', zs:46, zp:23, zc:92, N:3, sol:'A', pt:'B', cor:'C'},
+              {name:'P3', zs:34, zp:22, zc:78, N:4, sol:'IN', pt:'D', cor:'TEL'}],
+       clutches: [{name:'C1', a:'IN', b:'A'}, {name:'C2', a:'IN', b:'B'}, {name:'C3', a:'D', b:'C'}, {name:'C4', a:'C', b:'TEL'}, {name:'C5', a:'B', b:'TEL'}],
+       gears: [{name:'R', on:[0,0,1,0,1], ref:'4,41'}, {name:'N', on:[0,0,0,0,1], ref:'–'},
+               {name:'1ª', on:[1,0,0,0,1], ref:'3,15'}, {name:'2ª', on:[1,0,0,1,0], ref:'1,83'},
+               {name:'3ª', on:[1,0,1,0,0], ref:'1,46'}, {name:'4ª', on:[1,1,0,0,0], ref:'1'},
+               {name:'5ª', on:[0,1,1,0,0], ref:'0,69'}, {name:'6ª', on:[0,1,0,1,0], ref:'0,61'}],
+       gear: 2 }
+};
+
+let S = null;   // stato corrente
+function loadPreset(n){
+  const P = JSON.parse(JSON.stringify(PRESETS[n]));
+  S = { n, nin: P.nin, sets: P.sets, clutches: P.clutches, gears: P.gears.map(g => ({...g, on: g.on.map(Boolean)})), gear: P.gear, note: P.note };
+  S.closed = S.gears[S.gear].on.slice();
+  document.querySelectorAll('#nSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  $('presetNote').innerHTML = P.note;
+  $('nin').value = S.nin;
+  buildEditors(); resetAnim(); update();
+}
+
+/* ===================== risolutore ===================== */
+function solve(closed){
+  const par = {}; SHAFTS.forEach(s => par[s] = s);
+  const find = x => { while (par[x] !== x){ par[x] = par[par[x]]; x = par[x]; } return x; };
+  const closedList = [];
+  S.clutches.forEach((k, i) => {
+    if (!closed[i]) return;
+    closedList.push(k);
+    const a = find(k.a), b = find(k.b);
+    if (a !== b) par[b] = a;
+  });
+  const rIN = find('IN'), rTEL = find('TEL'), rOUT = find('OUT');
+  const res = {find, rIN, rTEL, rOUT, closedList, speed:{}, status:'ok', active: S.sets.map(() => false), ratio: NaN};
+  const used = new Set(); S.sets.forEach(s => EL.forEach(e => used.add(find(s[e]))));
+  res.used = used;
+  if (rIN === rTEL){ res.status = 'blocked'; res.msg = `le frizioni chiuse collegano l'ingresso al telaio: il motore verrebbe frenato.`; return res; }
+  const unk = [...used].filter(r => r !== rIN && r !== rTEL);
+  const idx = {}; unk.forEach((r, j) => idx[r] = j);
+  const n = unk.length, m = S.sets.length;
+  const A = S.sets.map(s => {
+    const row = new Array(n + 1).fill(0);
+    const add = (r, c) => { if (r === rIN) row[n] -= c * S.nin; else if (r !== rTEL) row[idx[r]] += c; };
+    add(find(s.sol), s.zs); add(find(s.cor), s.zc); add(find(s.pt), -(s.zs + s.zc));
+    return row;
+  });
+  // riduzione a scala (Gauss-Jordan)
+  let row = 0; const piv = [];
+  for (let col = 0; col < n && row < m; col++){
+    let best = row;
+    for (let i = row + 1; i < m; i++) if (Math.abs(A[i][col]) > Math.abs(A[best][col])) best = i;
+    if (Math.abs(A[best][col]) < 1e-9) continue;
+    [A[row], A[best]] = [A[best], A[row]];
+    const p = A[row][col];
+    for (let k = 0; k <= n; k++) A[row][k] /= p;
+    for (let i = 0; i < m; i++) if (i !== row && A[i][col] !== 0){ const f = A[i][col]; for (let k = 0; k <= n; k++) A[i][k] -= f * A[row][k]; }
+    piv.push(col); row++;
+  }
+  res.nUnk = n; res.nEq = m; res.rank = row; res.unk = unk;
+  for (let i = row; i < m; i++) if (Math.abs(A[i][n]) > 1e-7 * Math.max(1, Math.abs(S.nin))){
+    res.status = 'blocked'; res.msg = `le frizioni chiuse sono incompatibili: le equazioni sarebbero soddisfatte solo con il motore fermo (il cambio si blocca).`; return res;
+  }
+  const isPiv = new Set(piv);
+  res.speed[rIN] = S.nin; res.speed[rTEL] = 0;
+  piv.forEach((col, i) => {
+    let free = false;
+    for (let k = 0; k < n; k++) if (!isPiv.has(k) && Math.abs(A[i][k]) > 1e-9) free = true;
+    res.speed[unk[col]] = free ? null : (Math.abs(A[i][n]) < 1e-9 ? 0 : A[i][n]);
+  });
+  unk.forEach(r => { if (!(r in res.speed)) res.speed[r] = null; });
+  if (!used.has(rOUT) && rOUT !== rIN && rOUT !== rTEL){ res.status = 'noout'; res.msg = `nessun elemento è collegato all'uscita OUT.`; return res; }
+  const out = res.speed[rOUT];
+  if (out === null || out === undefined){ res.status = 'neutral'; return res; }
+  if (Math.abs(out) < 1e-9){ res.status = 'outfixed'; return res; }
+  res.ratio = S.nin / out;
+  // rotismi che trasmettono coppia: nessun elemento "libero"
+  const act = S.sets.map(() => true), anchors = new Set([rIN, rTEL, rOUT]);
+  let changed = true;
+  while (changed){
+    changed = false;
+    const cnt = {};
+    S.sets.forEach((s, i) => { if (act[i]) EL.forEach(e => { const r = find(s[e]); cnt[r] = (cnt[r] || 0) + 1; }); });
+    S.sets.forEach((s, i) => {
+      if (!act[i]) return;
+      const own = {}; EL.forEach(e => { const r = find(s[e]); own[r] = (own[r] || 0) + 1; });
+      for (const r in own) if (!anchors.has(r) && cnt[r] === own[r]){ act[i] = false; changed = true; break; }
+    });
+  }
+  res.active = act;
+  return res;
+}
+const spd = (res, s, e) => { const v = res.speed[res.find(s[e])]; return v === undefined ? null : v; };
+
+/* etichetta di un albero (dopo le chiusure): elenco dei nomi uniti */
+function groupMembers(res, r){ return SHAFTS.filter(x => res.find(x) === r); }
+function groupSym(res, r){
+  const mem = groupMembers(res, r);
+  for (const k of ['IN', 'TEL', 'OUT']) if (mem.includes(k)) return k;
+  return mem[0];
+}
+function groupColor(res, r){ return SHC[groupSym(res, r)]; }
+
+/* ===================== verifiche di costruibilità ===================== */
+function setChecks(s){
+  const L = [], {zs, zp, zc, N} = s;
+  if (![zs, zp, zc, N].every(v => Number.isInteger(v) && v > 0)) return [{lv:'err', t:'Numeri di denti e di satelliti devono essere interi positivi.'}];
+  const D = zc - zs - 2*zp;
+  if (D === 0) L.push({lv:'ok', t:`Coassialità: ${M(`Z_{cor} = Z_{sol} + 2Z_{sat} = ${zc}`)}.`});
+  else L.push({lv:'err', t:`Coassialità: ${M(`Z_{sol} + 2Z_{sat} = ${zs + 2*zp} \\ne Z_{cor} = ${zc}`)} (scarto ${M(`\\Delta = ${D > 0 ? '+' : ''}${D}`)}). Con ruote normali non si monta; vedi la correzione di dentatura nell'altro file. L'animazione di questo rotismo non viene disegnata.`});
+  if (N >= 2 && (zs + zp) * Math.sin(Math.PI / N) <= zp + 2) L.push({lv:'err', t:`${N} satelliti non ci stanno: si toccano tra loro.`});
+  if ((zs + zc) % N !== 0) L.push({lv:'warn', t:`Montaggio: ${M(`(Z_{sol} + Z_{cor})/N = ${zs + zc}/${N}`)} non è intero, i satelliti non si possono mettere a passo uguale.`});
+  if (Math.min(zs, zp) < 13) L.push({lv:'warn', t:`Ruote con meno di 13 denti: rischio di sottotaglio.`});
+  return L;
+}
+const setOK = s => !setChecks(s).some(c => c.lv === 'err');
+
+/* ===================== editor ===================== */
+const shaftSelect = (val, data) => `<select ${data}>` + SHAFTS.map(x => `<option value="${x}" ${x === val ? 'selected' : ''}>${x === 'TEL' ? 'telaio' : x}</option>`).join('') + `</select>`;
+function buildEditors(){
+  // rotismi
+  let h = '';
+  S.sets.forEach((s, i) => {
+    h += `<div class="setbox"><div class="row" style="margin:0"><span class="st">${s.name}</span><span class="note" id="setInfo${i}"></span></div>
+      <div class="grid">
+        <label>${M('Z_{sol}')}</label><input type="number" min="1" data-set="${i}" data-k="zs" value="${s.zs}">
+        <label>${M('Z_{sat}')}</label><input type="number" min="1" data-set="${i}" data-k="zp" value="${s.zp}">
+        <label>${M('Z_{cor}')}</label><input type="number" min="1" data-set="${i}" data-k="zc" value="${s.zc}">
+        <label>${M('N')} satelliti</label><input type="number" min="1" max="8" data-set="${i}" data-k="N" value="${s.N}">
+      </div>
+      <div class="lnk">` + EL.map(e => `<label>${ELN[e]} sull'albero ${shaftSelect(s[e], `data-set="${i}" data-e="${e}"`)}</label>`).join('') + `</div>
+      <ul class="checks" id="setChk${i}"></ul></div>`;
+  });
+  $('setsEd').innerHTML = h;
+  $('setsEd').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { S.sets[+inp.dataset.set][inp.dataset.k] = +inp.value; resetAnim(); update(); }));
+  $('setsEd').querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => { S.sets[+sel.dataset.set][sel.dataset.e] = sel.value; update(); }));
+  // legenda alberi
+  $('shaftLegend').innerHTML = SHAFTS.map(x => `<span><span class="chip" style="background:${SHC[x]}"></span>${SHN[x]}</span>`).join('');
+  // frizioni
+  let c = `<tr><th></th><th>Nome</th><th>Unisce</th><th>con</th><th>Tipo</th><th></th></tr>`;
+  S.clutches.forEach((k, i) => {
+    c += `<tr><td><span class="chip" style="background:${CLC[i % CLC.length]}"></span></td>
+      <td><input type="text" style="width:58px" data-cl="${i}" data-k="name" value="${k.name}"></td>
+      <td>${shaftSelect(k.a, `data-cl="${i}" data-k="a"`)}</td><td>${shaftSelect(k.b, `data-cl="${i}" data-k="b"`)}</td>
+      <td class="note" id="clType${i}"></td><td><button class="btn x" data-del="${i}" title="Elimina">✕</button></td></tr>`;
+  });
+  $('clutchEd').innerHTML = c;
+  $('clutchEd').querySelectorAll('input,select').forEach(el => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { S.clutches[+el.dataset.cl][el.dataset.k] = el.value; update(); }));
+  $('clutchEd').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.del; S.clutches.splice(i, 1); S.closed.splice(i, 1); S.gears.forEach(g => g.on.splice(i, 1)); buildEditors(); update(); });
+  renderStaticMath($('setsEd'));
+}
+$('addClutch').onclick = () => {
+  if (S.clutches.length >= 8) return;
+  S.clutches.push({name: 'C' + (S.clutches.length + 1), a: 'IN', b: 'A'}); S.closed.push(false); S.gears.forEach(g => g.on.push(false));
+  buildEditors(); update();
+};
+$('addGear').onclick = () => { S.gears.push({name: 'M' + (S.gears.length + 1), on: S.closed.slice()}); S.gear = S.gears.length - 1; update(); };
+$('nin').addEventListener('input', () => { const v = +$('nin').value; if (isFinite(v) && v !== 0){ S.nin = v; update(); } });
+document.querySelectorAll('#nSeg button').forEach(b => b.onclick = () => loadPreset(+b.dataset.n));
+
+/* ===================== tabella delle marce ===================== */
+const statusShort = r => r.status === 'ok' ? (r.ratio < 0 ? 'retromarcia' : 'marcia') : r.status === 'neutral' ? 'folle' : r.status === 'outfixed' ? 'uscita bloccata' : r.status === 'blocked' ? '<span style="color:#b3261e">blocco</span>' : '–';
+function gearTable(){
+  let h = `<tr><th>Marcia</th>` + S.clutches.map((k, i) => `<th style="color:${CLC[i % CLC.length]}">${k.name}</th>`).join('') +
+          `<th>${M('i = n_{IN}/n_{OUT}')}</th><th>Rotismi che lavorano</th><th>Passaggio</th>` + (S.n === 3 ? `<th>Slide</th>` : '') + `<th></th></tr>`;
+  S.gears.forEach((g, gi) => {
+    const r = solve(g.on);
+    const lav = r.status === 'ok' ? S.sets.filter((s, i) => r.active[i]).map(s => s.name).join(', ') || '–' : statusShort(r);
+    h += `<tr class="${gi === S.gear ? 'sel' : ''}"><td class="gname"><span class="go" data-go="${gi}" style="cursor:pointer">▶</span> <input type="text" data-gn="${gi}" value="${g.name}"></td>` +
+      S.clutches.map((k, ci) => `<td class="cl ${g.on[ci] ? '' : 'off'}" data-g="${gi}" data-c="${ci}" style="${g.on[ci] ? `background:${CLC[ci % CLC.length]}` : ''}">${k.name}</td>`).join('') +
+      `<td class="num"><b>${r.status === 'ok' ? fmt(r.ratio, 3) : '–'}</b></td><td>${lav}</td><td>${(() => { if (gi === 0) return '<span class="note">–</span>'; const t = transition(S.gears[gi-1].on, g.on); return t.n === 1 && t.opened.length === 1 && t.closedL.length === 1 ? `${t.opened[0]} → ${t.closedL[0]}` : t.n === 0 ? '<span class="note">uguale</span>' : t.n === 1 ? (t.opened.length ? 'apre ' + t.opened[0] : 'chiude ' + t.closedL[0]) : `<span style="color:#9a6a00">⚠ ${t.n} scambi</span>`; })()}</td>` +
+      (S.n === 3 ? `<td class="num note">${g.ref || ''}</td>` : '') +
+      `<td><button class="btn x" data-gdel="${gi}" title="Elimina">✕</button></td></tr>`;
+  });
+  $('gearTable').innerHTML = h;
+  $('combo').dataset.ready = '';
+  $('gearTable').querySelectorAll('td.cl').forEach(td => td.onclick = () => {
+    const g = S.gears[+td.dataset.g]; g.on[+td.dataset.c] = !g.on[+td.dataset.c];
+    if (+td.dataset.g === S.gear) S.closed = g.on.slice();
+    update(); });
+  $('gearTable').querySelectorAll('[data-go]').forEach(el => el.onclick = () => { S.gear = +el.dataset.go; S.closed = S.gears[S.gear].on.slice(); update(); });
+  $('gearTable').querySelectorAll('[data-gn]').forEach(el => {
+    el.addEventListener('change', () => { S.gears[+el.dataset.gn].name = el.value; update(); });
+    el.addEventListener('focus', () => { if (S.gear !== +el.dataset.gn){ S.gear = +el.dataset.gn; S.closed = S.gears[S.gear].on.slice(); update(); $('gearTable').querySelector(`[data-gn="${S.gear}"]`).focus(); } });
+  });
+  $('gearTable').querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { const i = +b.dataset.gdel; S.gears.splice(i, 1); if (S.gear >= S.gears.length) S.gear = S.gears.length - 1; if (S.gear >= 0) S.closed = S.gears[S.gear].on.slice(); update(); });
+  $('gearNote').innerHTML = S.n === 3 ? `La colonna "Slide" riporta i rapporti della tabella della slide 58. Per la retromarcia la tabella (presa dal video di origine) dà 4,41, mentre con questi numeri di denti il calcolo dà ${(() => { const r = solve(S.gears[0].on); return r.status === 'ok' ? fmt(Math.abs(r.ratio), 2) : '–'; })()} (in verso opposto).` : '';
+}
+
+/* ===================== stato e velocità ===================== */
+function statusHTML(res){
+  const shafts = [...new Set([res.rIN, res.rOUT, ...res.used])].filter(r => r !== res.rTEL || res.used.has(r));
+  let tb = `<table style="margin-top:10px"><tr><th>Albero</th><th>Elementi</th><th style="text-align:right">Velocità</th></tr>`;
+  for (const r of shafts){
+    const mem = groupMembers(res, r), v = res.speed[r];
+    const els = []; S.sets.forEach(s => EL.forEach(e => { if (res.find(s[e]) === r) els.push(`${ELN[e]} ${s.name}`); }));
+    if (mem.includes('IN')) els.unshift('motore');
+    if (mem.includes('OUT')) els.push('ruote');
+    tb += `<tr><td style="white-space:nowrap">${mem.map(x => `<span class="chip" style="background:${SHC[x]}"></span>${x === 'TEL' ? 'telaio' : x}`).join(' = ')}</td><td>${els.join(', ') || '–'}</td><td class="num">${v === null || v === undefined ? '<span class="note">indeterminata</span>' : `<b>${fmt(v, 1)}</b> rpm`}</td></tr>`;
+  }
+  tb += `</table>`;
+  if (res.status === 'blocked') return `<div class="status err"><b>✖ Il cambio si blocca</b>: ${res.msg}</div>`;
+  if (res.status === 'noout') return `<div class="status err"><b>✖ Uscita non collegata</b>: ${res.msg}</div>`;
+  if (res.status === 'neutral') return `<div class="status neu"><b>Folle</b>: con queste frizioni la velocità dell'uscita non è determinata (le equazioni sono meno delle incognite), quindi le ruote non sono trascinate.</div>` + tb;
+  if (res.status === 'outfixed') return `<div class="status neu"><b>Uscita bloccata</b>: l'uscita è ferma qualunque sia la velocità del motore.</div>` + tb;
+  const lav = S.sets.filter((s, i) => res.active[i]).map(s => s.name);
+  return `<div class="status ok"><span class="note">Rapporto di trasmissione</span><br><span class="big">${M(`i = \\frac{n_{IN}}{n_{OUT}} = \\frac{${fmt(S.nin, 1)}}{${fmt(S.nin / res.ratio, 1)}} = ${fmt(res.ratio, 3)}`)}</span><br>` +
+    (res.ratio < 0 ? `<b>Retromarcia</b>: l'uscita gira in verso opposto al motore. ` : Math.abs(res.ratio - 1) < 1e-9 ? `<b>Presa diretta</b>: tutto gira in blocco. ` : res.ratio > 1 ? `<b>Riduzione</b>: l'uscita gira più piano del motore. ` : `<b>Moltiplica (overdrive)</b>: l'uscita gira più veloce del motore. `) +
+    `Lavorano: <b>${lav.join(', ') || 'nessuno'}</b>.</div>` + tb;
+}
+
+function clutchButtons(){
+  $('clBtns').innerHTML = S.clutches.map((k, i) => {
+    const col = CLC[i % CLC.length], on = S.closed[i];
+    return `<button class="clbtn" data-i="${i}" style="border-color:${col};${on ? `background:${col};color:#fff` : `color:${col}`}" title="${k.a} ↔ ${k.b === 'TEL' ? 'telaio' : k.b}">${k.name} ${on ? 'chiusa' : 'aperta'}</button>`;
+  }).join('');
+  $('clBtns').querySelectorAll('button').forEach(b => b.onclick = () => {
+    S.closed[+b.dataset.i] = !S.closed[+b.dataset.i];
+    const nm = S.clutches[+b.dataset.i].name, r = solve(S.closed);
+    $('shiftMsg').innerHTML = `${S.closed[+b.dataset.i] ? 'Chiusa' : 'Aperta'} a mano <b>${nm}</b>: ` + (r.status === 'ok' ? `marcia con ${M('i = ' + fmt(r.ratio, 3))}.` : r.status === 'neutral' ? 'folle.' : r.status === 'blocked' ? '⚠ il cambio si blocca (non consentito).' : 'uscita ferma.');
+    $('shiftMsg').classList.toggle('bad', r.status === 'blocked');
+    S.gear = S.gears.findIndex(g => g.on.every((v, i) => v === S.closed[i]));
+    update(); });
+}
+
+/* ===================== equazioni ===================== */
+function eqHTML(res){
+  let h = '';
+  const nm = r => groupSym(res, r);
+  const clo = res.closedList.map(k => `<b>${k.name}</b> (${k.b === 'TEL' || k.a === 'TEL' ? `freno: ${k.a === 'TEL' ? k.b : k.a} = telaio` : `${k.a} = ${k.b}`})`);
+  h += `<div class="note">Frizioni chiuse: ${clo.join(', ') || 'nessuna'}. Le velocità note sono ${M(`n_{IN} = ${fmt(S.nin, 1)}`)} rpm e quella del telaio, ${M('0')}.</div>`;
+  if (res.status === 'blocked') return h + `<div class="status err" style="margin-top:8px">${res.msg}</div>`;
+  h += `<div class="eqbox"><h4>Equazioni di Willis</h4>`;
+  const term = (z, r) => r === res.rIN ? `${z} \\cdot ${tn(S.nin, 1)}` : r === res.rTEL ? `${z} \\cdot 0` : `${z} \\, n_{${nm(r)}}`;
+  S.sets.forEach(s => {
+    const f = e => res.find(s[e]);
+    h += MD(`${s.name}: \\quad ${term(s.zs, f('sol'))} + ${term(s.zc, f('cor'))} = ${term(s.zs + s.zc, f('pt'))}`);
+  });
+  const unkSym = res.unk.map(r => `n_{${nm(r)}}`);
+  h += `<div class="note">Incognite: ${unkSym.length ? unkSym.map(x => M(x)).join(', ') : 'nessuna'} (${res.nUnk}); equazioni: ${res.nEq}; equazioni indipendenti: ${res.rank}. ` +
+       (res.status === 'neutral' ? `Restano ${res.nUnk - res.rank} gradi di libertà: <b>folle</b>.` : res.nUnk === res.rank ? `Soluzione unica.` : `Alcune velocità restano libere, ma l'uscita è determinata.`) + `</div></div>`;
+  const sol = res.unk.filter(r => res.speed[r] !== null);
+  if (sol.length){
+    h += `<div class="eqbox"><h4>Soluzione</h4>` + MD(sol.map(r => `n_{${nm(r)}} = ${fmt(res.speed[r], 1)}`).join(' \\qquad ')) + `</div>`;
+  }
+  if (res.status === 'ok')
+    h += `<div class="eqbox">` + MD(`i = \\frac{n_{IN}}{n_{OUT}} = \\frac{${fmt(S.nin, 1)}}{${tn(S.nin / res.ratio, 1)}} = ${fmt(res.ratio, 3)}`) + `</div>`;
+  return h;
+}
+
+/* ===================== nomogrammi ===================== */
+const fi = v => Math.round(v).toString().replace('-', '−');
+function drawNomo(res){
+  const svg = $('nomo'), W = 1000, H = 480, top = 70, bot = 372;
+  const n = S.sets.length, order = S.sets.map((s, i) => i).reverse();
+  const d = S.sets.map(s => ({d1: s.zp / s.zs, d2: s.zp / s.zc}));
+  const ok = res.status !== 'blocked';
+  const vals = [0, S.nin];
+  if (ok) S.sets.forEach(s => EL.forEach(e => { const v = spd(res, s, e); if (v !== null) vals.push(v); }));
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.07 || 1; lo -= pad; hi += pad;
+  const y = v => bot - (v - lo) / (hi - lo) * (bot - top);
+  const gap = n === 1 ? 0 : 120, left = 80, right = 30;
+  const tot = d.reduce((a, b) => a + b.d1 + b.d2, 0);
+  const K = Math.min((W - left - right - gap * (n - 1)) / tot, 330);
+  const used = K * tot + gap * (n - 1);
+  let x = left + (W - left - right - used) / 2;
+  const X = [];
+  for (const i of order){ X[i] = {sol: x, pt: x + K * d[i].d1, cor: x + K * (d[i].d1 + d[i].d2)}; x = X[i].cor + gap; }
+  const step = niceStep(hi - lo);
+  let g = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#666" stroke-width="1.4"/></pattern></defs>`;
+  // griglia orizzontale e scala a sinistra
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step){
+    g += `<line x1="${left - 6}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v) < 1e-9 ? '#9a927f' : '#efe9dc'}" stroke-width="${Math.abs(v) < 1e-9 ? 1.3 : 1}"/>`;
+    g += `<text x="${left - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7a7466">${fi(v)}</text>`;
+  }
+  g += `<text x="${left - 10}" y="${top - 30}" text-anchor="end" font-size="11" fill="#7a7466">rpm</text>`;
+  // linee di collegamento tra rotismi (stesso albero)
+  if (ok){
+    const groups = {};
+    S.sets.forEach((s, i) => EL.forEach(e => { const r = res.find(s[e]); (groups[r] = groups[r] || []).push({i, x: X[i][e]}); }));
+    for (const r in groups){
+      const L = groups[r], v = res.speed[r];
+      if (new Set(L.map(o => o.i)).size < 2 || v === null || v === undefined) continue;
+      const xs = L.map(o => o.x);
+      g += `<line x1="${Math.min(...xs)}" x2="${Math.max(...xs)}" y1="${y(v)}" y2="${y(v)}" stroke="${groupColor(res, r)}" stroke-width="3.2" stroke-opacity=".45"/>`;
+    }
+  }
+  // pannelli
+  for (const i of order){
+    const s = S.sets[i], P = X[i];
+    const act = res.status === 'ok' ? res.active[i] : true;
+    g += `<g opacity="${act ? 1 : 0.42}">`;
+    g += `<text x="${(P.sol + P.cor) / 2}" y="20" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="20" font-weight="600" fill="#1d2433">${s.name}${act ? '' : ' <tspan font-size="12" font-weight="400" fill="#636a75">(non lavora)</tspan>'}</text>`;
+    for (const e of EL){
+      const col = SHC[s[e]];
+      g += `<line x1="${P[e]}" x2="${P[e]}" y1="${top - 6}" y2="${bot + 6}" stroke="#3c3c3c" stroke-width="1.3"/>`;
+      for (let v = Math.ceil(lo / (step / 5)) * (step / 5); v <= hi; v += step / 5){
+        const big = Math.abs(v / step - Math.round(v / step)) < 1e-6;
+        g += `<line x1="${P[e] - (big ? 6 : 3)}" x2="${P[e] + (big ? 6 : 3)}" y1="${y(v)}" y2="${y(v)}" stroke="#3c3c3c" stroke-width="${big ? 1.1 : .7}"/>`;
+      }
+      const lab = {sol: 'SOL', pt: 'PT', cor: 'COR'}[e];
+      const z = {sol: s.zs, pt: null, cor: s.zc}[e];
+      g += `<text x="${P[e]}" y="${top - 30}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${lab}</text>`;
+      g += `<text x="${P[e]}" y="${top - 17}" text-anchor="middle" font-size="12" fill="#555">${z ? 'Z ' + z : s[e] === 'TEL' ? 'telaio' : s[e]}</text>`;
+      if (z) g += `<text x="${P[e]}" y="${top - 6 - 2}" text-anchor="middle" font-size="9.5" fill="#888">${s[e] === 'TEL' ? 'telaio' : s[e]}</text>`;
+    }
+    // quote
+    const qy = bot + 24;
+    const quota = (x1, x2, num, den) => `<line x1="${x1}" x2="${x2}" y1="${qy}" y2="${qy}" stroke="#555" stroke-width="1" marker-start="url(#)"/>` +
+      `<line x1="${x1}" x2="${x1}" y1="${qy - 5}" y2="${qy + 5}" stroke="#555"/><line x1="${x2}" x2="${x2}" y1="${qy - 5}" y2="${qy + 5}" stroke="#555"/>` +
+      `<text x="${(x1 + x2) / 2}" y="${qy + 18}" text-anchor="middle" font-size="11" fill="#333">${fmt(num / den, 4)}</text>` +
+      `<text x="${(x1 + x2) / 2}" y="${qy + 33}" text-anchor="middle" font-size="10.5" fill="#555">Z<tspan font-size="8" dy="3">sat</tspan><tspan dy="-3">/Z</tspan><tspan font-size="8" dy="3">${den === s.zs ? 'sol' : 'cor'}</tspan><tspan dy="-3"> = ${num}/${den}</tspan></text>`;
+    g += quota(P.sol, P.pt, s.zp, s.zs) + quota(P.pt, P.cor, s.zp, s.zc);
+    // retta e punti
+    if (ok){
+      const pts = EL.map(e => ({e, x: P[e], v: spd(res, s, e)})).filter(o => o.v !== null);
+      if (pts.length >= 2){
+        const [a, b] = [pts[0], pts[pts.length - 1]];
+        const slope = (b.v - a.v) / (b.x - a.x), x1 = P.sol - 14, x2 = P.cor + 14;
+        g += `<line x1="${x1}" x2="${x2}" y1="${y(a.v + slope * (x1 - a.x))}" y2="${y(a.v + slope * (x2 - a.x))}" stroke="#1d2433" stroke-width="1.6"/>`;
+      } else {
+        g += `<text x="${(P.sol + P.cor) / 2}" y="${(top + bot) / 2}" text-anchor="middle" font-size="12" fill="#86170f">velocità indeterminate</text>`;
+      }
+      for (const o of pts){
+        const r = res.find(s[o.e]), col = groupColor(res, r), yy = y(o.v);
+        if (r === res.rTEL) g += `<rect x="${o.x - 9}" y="${yy + 5}" width="18" height="7" fill="url(#hatch)"/><line x1="${o.x - 9}" x2="${o.x + 9}" y1="${yy + 5}" y2="${yy + 5}" stroke="#555"/>`;
+        g += `<circle cx="${o.x}" cy="${yy}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+        const tag = r === res.rIN ? ' IN' : r === res.rOUT ? ' OUT' : '';
+        const right = o.e !== 'cor';
+        g += `<text x="${o.x + (right ? 9 : -9)}" y="${yy - 7}" text-anchor="${right ? 'start' : 'end'}" font-size="12.5" font-weight="600" fill="${col}" stroke="#fffdf9" stroke-width="3" paint-order="stroke">${fi(o.v)}${tag}</text>`;
+      }
+    }
+    g += `</g>`;
+  }
+  if (!ok) g += `<text x="${W / 2}" y="${(top + bot) / 2}" text-anchor="middle" font-size="15" fill="#86170f" stroke="#fffdf9" stroke-width="4" paint-order="stroke">Il cambio si blocca: nessuna velocità compatibile</text>`;
+  svg.innerHTML = g;
+}
+
+/* ===================== animazione ===================== */
+const AN = {playing: false, th: [], last: 0, res: null};
+function resetAnim(){ AN.th = S ? S.sets.map(() => ({sol: 0, pt: 0, cor: 0})) : []; if (typeof V3 !== 'undefined') V3.th = {}; }
+$('playBtn').onclick = () => { AN.playing = !AN.playing; $('playBtn').textContent = AN.playing ? '❚❚ Pausa' : '▶ Avvia'; };
+$('resetBtn').onclick = () => resetAnim();
+
+function gearPath(c, cx, cy, Z, m, rot, internal){
+  const r = m * Z / 2, p = 2 * Math.PI / Z;
+  const rt = internal ? r - m : r + m, rr = internal ? r + 1.25 * m : r - 1.25 * m;
+  const P = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  for (let j = 0; j < Z; j++){
+    const a = rot + j * p;
+    const pts = [P(rr, a - 0.30 * p), P(rt, a - 0.14 * p), P(rt, a + 0.14 * p), P(rr, a + 0.30 * p)];
+    pts.forEach((q, k) => (j === 0 && k === 0) ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]));
+  }
+  c.closePath();
+}
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = v => Math.round(v + (255 - v) * (1 - a)); return `rgb(${t(r)},${t(g)},${t(b)})`; };
+
+function drawAnim(){
+  const cv = $('anim'), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const res = AN.res; if (!res) return;
+  const n = S.sets.length, order = S.sets.map((s, i) => i).reverse();
+  const pw = w / n;
+  const m = Math.min(...S.sets.map(s => Math.min((pw - 20) / (s.zc + 6), (h - 80) / (s.zc + 6))));
+  order.forEach((i, k) => {
+    const s = S.sets[i], cx = pw * (k + 0.5), cy = (h - 40) / 2 + 6;
+    c.font = '600 16px Cambria, Georgia, serif'; c.fillStyle = '#1d2433'; c.textAlign = 'center';
+    const act0 = res.status === 'ok' ? res.active[i] : true;
+    c.fillText(s.name + (act0 ? '' : '  (non lavora)'), cx, 20);
+    if (!setOK(s)){
+      c.font = '13px Segoe UI, sans-serif'; c.fillStyle = '#86170f';
+      c.fillText('⚠ rotismo non realizzabile', cx, cy - 8); c.fillStyle = '#636a75';
+      c.fillText('(vedi le verifiche nel riquadro 1)', cx, cy + 12);
+      return;
+    }
+    const th = AN.th[i], a = m * (s.zs + s.zp) / 2;
+    const act = res.status === 'ok' ? res.active[i] : true;
+    c.globalAlpha = act ? 1 : 0.5;
+    // corona
+    const Ro = m * (s.zc / 2 + 2.6);
+    const off = (s.zp * (Math.PI - Math.PI / s.zp) - Math.PI) / s.zc;
+    c.beginPath(); c.arc(cx, cy, Ro, 0, 2 * Math.PI); gearPath(c, cx, cy, s.zc, m, th.cor + off, true);
+    c.fillStyle = tint(SHC[s.cor], .55); c.fill('evenodd'); c.strokeStyle = SHC[s.cor]; c.lineWidth = 1; c.stroke();
+    // portatreno
+    c.beginPath();
+    for (let j = 0; j < s.N; j++){ const ang = th.pt + 2 * Math.PI * j / s.N; const px = cx + a * Math.cos(ang), py = cy + a * Math.sin(ang); j ? c.lineTo(px, py) : c.moveTo(px, py); }
+    if (s.N >= 3) c.closePath();
+    c.strokeStyle = tint(SHC[s.pt], .7); c.lineWidth = Math.max(6, m * 3.2); c.lineJoin = 'round'; c.stroke();
+    // satelliti
+    for (let j = 0; j < s.N; j++){
+      const psi = th.pt + 2 * Math.PI * j / s.N, px = cx + a * Math.cos(psi), py = cy + a * Math.sin(psi);
+      const phi = psi + Math.PI + (s.zs * (psi - th.sol) - Math.PI) / s.zp;
+      c.beginPath(); gearPath(c, px, py, s.zp, m, phi, false);
+      c.fillStyle = '#e3e1dc'; c.fill(); c.strokeStyle = '#8a867c'; c.lineWidth = 1; c.stroke();
+      c.beginPath(); c.arc(px, py, Math.max(2.5, m * 1.6), 0, 2 * Math.PI); c.fillStyle = SHC[s.pt]; c.fill();
+    }
+    // solare
+    c.beginPath(); gearPath(c, cx, cy, s.zs, m, th.sol, false);
+    c.fillStyle = tint(SHC[s.sol], .55); c.fill(); c.strokeStyle = SHC[s.sol]; c.stroke();
+    c.beginPath(); c.arc(cx, cy, m * 2, 0, 2 * Math.PI); c.fillStyle = SHC[s.sol]; c.fill();
+    c.globalAlpha = 1;
+    // velocità
+    c.font = '12px Segoe UI, sans-serif'; c.textAlign = 'center';
+    const txt = EL.map(e => { const v = res.status === 'blocked' ? null : spd(res, s, e); return `${{sol:'sol', pt:'pt', cor:'cor'}[e]} ${v === null ? '?' : fi(v)}`; }).join('   ·   ');
+    c.fillStyle = '#3b4250'; c.fillText(txt + ' rpm', cx, h - 14);
+  });
+}
+function frame(t){
+  const dt = Math.min(0.05, (t - (AN.last || t)) / 1000); AN.last = t;
+  const res = AN.res;
+  if (AN.playing && res && res.status !== 'blocked'){
+    const k = 2 * Math.PI * 0.12 / Math.abs(S.nin);   // l'ingresso fa 0,12 giri al secondo
+    S.sets.forEach((s, i) => EL.forEach(e => { const v = spd(res, s, e); if (v !== null) AN.th[i][e] += k * v * dt; }));
+    for (const sh of SHAFTS){ const v = res.speed[res.find(sh)]; if (v !== null && v !== undefined) V3.th[sh] = (V3.th[sh] || 0) + k * v * dt; }
+  }
+  if (VIEW === '3d'){
+    const bad = S.sets.filter(s => !setOK(s));
+    $('warn3d').classList.toggle('on', bad.length > 0);
+    if (bad.length) $('warn3d').innerHTML = `<div class="warnBox"><div class="wt">⚠ Modello non realizzabile</div>Il rotismo ${bad.map(s => s.name).join(', ')} non si può costruire con questi numeri di denti (vedi le verifiche nel riquadro 1), quindi il modello 3D non viene disegnato. Le velocità, il nomogramma e le equazioni restano validi come relazioni teoriche.</div>`;
+    else {
+      if (!gl){ $('warn3d').classList.add('on'); $('warn3d').innerHTML = `<div class="warnBox"><div class="wt">WebGL non disponibile</div>Questo browser non permette la grafica 3D: usa la vista frontale.</div>`; }
+      else {
+        // la disposizione si ricalcola solo quando si smette di scrivere (costa qualche decimo di secondo)
+        const kk = key3d();
+        if (kk !== V3key){
+          if (V3.seenKey !== kk){ V3.seenKey = kk; V3.changeT = t; }
+          const structChanged = JSON.stringify([S.sets, S.clutches]) !== V3.planKey;
+          if (!structChanged || !V3.plan || t - V3.changeT > 400){ V3key = kk; build3d(); }
+        }
+        draw3d();
+      }
+    }
+  } else { $('warn3d').classList.remove('on'); drawAnim(); }
+  requestAnimationFrame(frame);
+}
+
+/* ===================== modello 3D a spaccato ===================== */
+const c3 = $('c3d');
+const gl = c3.getContext('webgl', { antialias: true });
+const M4 = {
+  id(){ const o = new Float32Array(16); o[0]=o[5]=o[10]=o[15]=1; return o; },
+  mul(a, b){ const o = new Float32Array(16);
+    for (let i=0;i<4;i++) for (let j=0;j<4;j++){ let s=0; for (let k=0;k<4;k++) s += a[k*4+j]*b[i*4+k]; o[i*4+j]=s; } return o; },
+  persp(fy, as, n, f){ const t = 1/Math.tan(fy/2), o = new Float32Array(16);
+    o[0]=t/as; o[5]=t; o[10]=(f+n)/(n-f); o[11]=-1; o[14]=2*f*n/(n-f); return o; },
+  look(e, c, u){
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},
+          cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = nrm(sub(e, c)), x = nrm(cr(u, z)), y = cr(z, x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dt(x,e),-dt(y,e),-dt(z,e),1]);
+  },
+  rz(a, tx=0, ty=0){ const o = M4.id(), c = Math.cos(a), s = Math.sin(a);
+    o[0]=c; o[1]=s; o[4]=-s; o[5]=c; o[12]=tx; o[13]=ty; return o; },
+  xf(m, p){ const [x,y,z]=p, w=m[3]*x+m[7]*y+m[11]*z+m[15];
+    return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w,(m[1]*x+m[5]*y+m[9]*z+m[13])/w,(m[2]*x+m[6]*y+m[10]*z+m[14])/w, w]; }
+};
+function Mesh(){ this.v = []; }
+Mesh.prototype.tri = function(a, b, c){
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]; const l=Math.hypot(...n)||1; n=n.map(x=>x/l);
+  for (const p of [a,b,c]) this.v.push(p[0],p[1],p[2],n[0],n[1],n[2]);
+};
+Mesh.prototype.quad = function(a, b, c, d){ this.tri(a,b,c); this.tri(a,c,d); };
+/* solido tra un profilo interno e uno esterno (stesso numero di punti), da z0 a z1, centrato in (cx, cy) */
+Mesh.prototype.band = function(inner, outer, z0, z1, cx = 0, cy = 0){
+  const n = inner.length, P = (p, z) => [cx+p[0], cy+p[1], z];
+  for (let i = 0; i < n; i++){
+    const j = (i+1) % n, p = inner[i], q = inner[j], A = outer[i], B = outer[j];
+    this.quad(P(p,z1), P(A,z1), P(B,z1), P(q,z1));
+    this.quad(P(p,z0), P(q,z0), P(B,z0), P(A,z0));
+    this.quad(P(p,z0), P(p,z1), P(q,z1), P(q,z0));
+    this.quad(P(A,z0), P(B,z0), P(B,z1), P(A,z1));
+  }
+  return this;
+};
+const circ = (r, n = 72) => Array.from({length: n}, (_, i) => [r*Math.cos(2*Math.PI*i/n), r*Math.sin(2*Math.PI*i/n)]);
+Mesh.prototype.tube = function(r1, r2, z0, z1, n = 72, cx = 0, cy = 0){ if (z1 - z0 < 1e-6 || r2 - r1 < 1e-6) return this; return this.band(circ(Math.max(r1, 0.001), n), circ(r2, n), z0, z1, cx, cy); };
+/* piccolo blocchetto radiale (per vedere la rotazione di alberi e tamburi) */
+Mesh.prototype.lug = function(r1, r2, z0, z1, ang, wd){
+  const c = Math.cos(ang), s = Math.sin(ang), t = [-s, c];
+  const pt = (r, k, z) => [r*c + k*t[0], r*s + k*t[1], z];
+  const a=pt(r1,-wd,z0), b=pt(r1,wd,z0), cc=pt(r2,wd,z0), d=pt(r2,-wd,z0), e=pt(r1,-wd,z1), f=pt(r1,wd,z1), g=pt(r2,wd,z1), h=pt(r2,-wd,z1);
+  this.quad(a,d,cc,b); this.quad(e,f,g,h); this.quad(a,b,f,e); this.quad(d,h,g,cc); this.quad(a,e,h,d); this.quad(b,cc,g,f);
+  return this;
+};
+function toothPts(Z, internal){
+  const r = Z/2, p = 2*Math.PI/Z, rt = internal ? r - 1 : r + 1, rr = internal ? r + 1.25 : r - 1.25, out = [];
+  const P = (rad, a) => [rad*Math.cos(a), rad*Math.sin(a)];
+  for (let j = 0; j < Z; j++){ const a = j*p; out.push(P(rr, a-0.30*p), P(rt, a-0.14*p), P(rt, a+0.14*p), P(rr, a+0.30*p)); }
+  return out;
+}
+const sameAngles = (pts, R) => pts.map(([x, y]) => { const a = Math.atan2(y, x); return [R*Math.cos(a), R*Math.sin(a)]; });
+
+/* ---------- disposizione: ricerca automatica di un percorso senza sovrapposizioni ----------
+   Ogni albero è un tubo centrale ("i") o un tamburo esterno ("o"); ogni elemento si collega
+   al suo albero con una flangia a sinistra (L) o a destra (R) del rotismo; gli alberi interni ed
+   esterni sono annidati in un certo ordine. Si cerca la combinazione con meno incroci. */
+function layout3d(){
+  const T = 10, G = 24, CL = 12;
+  const order = S.sets.map((s, i) => i).reverse();            // a sinistra (lato motore) l'ultimo rotismo, come nelle slide
+  const geo = [];
+  order.forEach((i, j) => { const s = S.sets[i], zc = j*(T+G);
+    geo[i] = {zc, a: (s.zs+s.zp)/2, w: Math.max(1.6, s.zp*0.26), rp: s.zp/2, rs: s.zs/2, rc: s.zc/2, ro: s.zc/2 + 3.2,
+              zl: zc - T/2 - 2.2, zr: zc + T/2 + 2.2}; });
+  const RmaxRing = Math.max(...geo.map(g => g.ro));
+  const minRoot = Math.min(...S.sets.map(s => s.zs/2 - 1.25));
+  const used = new Set(['IN', 'OUT']);
+  S.sets.forEach(s => EL.forEach(e => used.add(s[e])));
+  S.clutches.forEach(k => { if (k.a !== k.b){ used.add(k.a); used.add(k.b); } });
+  used.delete('TEL');
+  const zFirst = Math.min(...geo.map(g => g.zl));
+  const zone = [];
+  S.clutches.forEach((k, i) => { if (k.a !== k.b) zone.push({k, i}); });
+  const cand = ['zone'];
+  for (let j = 0; j + 1 < order.length; j++) cand.push((geo[order[j]].zr + geo[order[j+1]].zl)/2);
+  order.forEach(i => cand.push('c' + i));
+  return {T, G, CL, order, geo, RmaxRing, minRoot, shafts: [...used], zone, zFirst, cand,
+          zRight: Math.max(...geo.map(g => g.zr)) + 16};
+}
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* collegamenti di ogni albero: flange degli elementi, lati delle frizioni, ingresso, uscita */
+function connList(L){
+  const C = [];
+  S.sets.forEach((st, i) => EL.forEach(e => { if (st[e] !== 'TEL') C.push({s: st[e], kind: 'el', set: i, e}); }));
+  L.zone.forEach(o => { for (const sd of ['a', 'b']) if (o.k[sd] !== 'TEL') C.push({s: o.k[sd], kind: 'cl', i: o.i, sd}); });
+  C.push({s: 'IN', kind: 'in'}, {s: 'OUT', kind: 'out'});
+  C.forEach((c, j) => c.id = j);
+  return C;
+}
+/* Ogni collegamento si attacca al tubo centrale (i) o al tamburo esterno (o) del suo albero;
+   se un albero ha entrambi, una flangia li unisce. */
+function evalPlan(L, X){
+  const C = L.conns, att = id => X.att[id];
+  const hasI = new Set(), hasO = new Set();
+  C.forEach(c => (att(c.id) === 'i' ? hasI : hasO).add(c.s));
+  const inn = X.inOrd.filter(s => hasI.has(s)), out = X.outOrd.filter(s => hasO.has(s));
+  const R = {};
+  const sp = Math.min(1.8, (L.minRoot - 2.4) / (inn.length + 0.4));
+  inn.forEach((s, k) => R[s + ':i'] = 1.2 + sp*k);
+  R.bore = 1.2 + sp*Math.max(0, inn.length - 1) + 1.3;
+  out.forEach((s, k) => R[s + ':o'] = L.RmaxRing + 2.6 + 2.8*k);
+  R.case = L.RmaxRing + 2.6 + 2.8*out.length + 1.6;
+  const Rl = (s, l) => R[s + ':' + l];
+  const segs = [], plates = [], zOf = {};
+  // own = albero; lv = 'i' / 'o' / null (nessuna estensione); toDrum = la flangia arriva al tamburo esterno
+  const add = (own, lv, z, ra, rb, kind = 'web', toDrum = false) => segs.push({own, lv, z, r1: Math.min(ra, rb), r2: Math.max(ra, rb), kind, toDrum});
+  S.sets.forEach((s, i) => { const g = L.geo[i];
+    for (const e of EL){
+      const sh = s[e], z = X.side[i + e] === 'L' ? g.zl : g.zr;
+      if (sh === 'TEL'){
+        if (e === 'sol') add('TEL', null, z, g.rs*0.55, R.case);
+        if (e === 'cor') add('TEL', null, z, g.ro, R.case);
+        if (e === 'pt'){ add('TEL', null, z, g.a - g.w, g.a + g.w, 'plate'); add('TEL', null, z, g.a + g.w, R.case); }
+        continue;
+      }
+      const c = C.find(q => q.kind === 'el' && q.set === i && q.e === e), a = att(c.id), Rs = Rl(sh, a);
+      zOf[c.id] = z;
+      if (e === 'sol') add(sh, a, z, a === 'i' ? Rs : g.rs*0.55, a === 'i' ? R.bore : Rs, 'web', a === 'o');
+      if (e === 'cor') add(sh, a, z, a === 'i' ? Rs : g.ro, a === 'i' ? g.rc + 1.6 : Rs, 'web', a === 'o');
+      if (e === 'pt'){ add(sh, null, z, g.a - g.w, g.a + g.w, 'plate'); add(sh, a, z, a === 'i' ? Rs : g.a + g.w, a === 'i' ? g.a - g.w : Rs, 'web', a === 'o'); }
+    }
+  });
+  // frizioni e freni
+  const sideOf = (o, sd) => { const s = o.k[sd]; if (s === 'TEL') return null; const c = C.find(q => q.kind === 'cl' && q.i === o.i && q.sd === sd); return {s, lv: att(c.id), R: Rl(s, att(c.id)), id: c.id}; };
+  const posOf = o => { const c = L.cand[X.cpos[o.i]], A = sideOf(o, 'a'), B = sideOf(o, 'b');
+    const tel = !A || !B, anyIn = [A, B].some(x => x && x.lv === 'i');
+    if (typeof c === 'string' && c[0] === 'c') return anyIn ? 'zone' : L.geo[+c.slice(1)].zc;
+    if (c === 'zone' && tel && !anyIn && !X.brakeZone[o.i]) return 'web';
+    return c; };
+  let zz = L.zFirst - 10;
+  const zoneZ = {}, zoneList = L.zone.filter(o => posOf(o) === 'zone');
+  for (let j = zoneList.length - 1; j >= 0; j--){ zoneZ[zoneList[j].i] = zz; zz -= L.CL; }
+  const zLeft = zz + L.CL - 15;
+  const webBrakes = [];
+  for (const o of L.zone){
+    const A = sideOf(o, 'a'), B = sideOf(o, 'b'), pz = posOf(o);
+    if (pz === 'web'){ webBrakes.push({o, s: (A || B)}); continue; }
+    const z = pz === 'zone' ? zoneZ[o.i] : pz;
+    if (!A || !B){
+      const s = A || B; zOf[s.id] = z;
+      if (s.lv === 'i'){ const Pin = R.case - 4.5; add(s.s, 'i', z + 3, s.R, Pin + 0.8); plates.push({i: o.i, z, Pin, Pout: R.case, si: s.s, so: 'TEL', li: 'i'}); }
+      else { add(s.s, 'o', z, s.R, s.R, 'mark'); plates.push({i: o.i, z, Pin: s.R + 0.8, Pout: R.case, si: s.s, so: 'TEL', li: 'o'}); }
+      continue;
+    }
+    zOf[A.id] = zOf[B.id] = z;
+    const [p, q] = A.R <= B.R ? [A, B] : [B, A];
+    let Pin, Pout;
+    if (q.lv === 'i'){ Pin = R.bore + 3; Pout = R.bore + 8; add(q.s, 'i', z - 3, q.R, Pout + 0.8); add(p.s, 'i', z + 3, p.R, Pin); }
+    else if (p.lv === 'i'){ Pout = q.R; Pin = q.R - 5; add(q.s, 'o', z, Pout, Pout, 'mark'); add(p.s, 'i', z + 3, p.R, Pin); }
+    else { Pin = p.R + 0.8; Pout = q.R; add(p.s, 'o', z, Pin, Pin, 'mark'); add(q.s, 'o', z, Pout, Pout, 'mark'); }
+    plates.push({i: o.i, z, Pin, Pout, si: p.s, so: q.s, li: p.lv, lo: q.lv});
+  }
+  for (const {o, s} of webBrakes){   // freno sopra una flangia esterna del suo albero
+    const own = segs.filter(q => q.own === s.s && q.kind === 'web' && q.toDrum);
+    const best = own.length ? own.reduce((u, v) => v.r2 > u.r2 ? v : u) : {z: L.geo[0].zl};
+    zOf[s.id] = best.z;
+    if (s.lv === 'i') add(s.s, 'i', best.z, s.R, R.case - 4.5);
+    plates.push({i: o.i, z: best.z, Pin: s.lv === 'i' ? R.case - 4.5 : s.R + 0.8, Pout: R.case, si: s.s, so: 'TEL', li: s.lv});
+  }
+  // ingresso e uscita
+  const cIN = C.find(q => q.kind === 'in'), cOUT = C.find(q => q.kind === 'out');
+  if (att(cIN.id) === 'i') add('IN', 'i', zLeft, Rl('IN', 'i'), Rl('IN', 'i'), 'mark'); else add('IN', 'o', zLeft + 2, 0.6, Rl('IN', 'o'), 'web', true);
+  zOf[cIN.id] = zLeft;
+  const outZ = segs.filter(q => q.own === 'OUT').map(q => q.z);
+  if (att(cOUT.id) === 'i') add('OUT', 'i', L.zRight, Rl('OUT', 'i'), Rl('OUT', 'i'), 'mark');
+  else add('OUT', 'o', (outZ.length ? Math.max(...outZ) : L.zRight - 12) + 2.6, 0.6, Rl('OUT', 'o'), 'web', true);
+  zOf[cOUT.id] = L.zRight;
+  // flange che uniscono tubo e tamburo dello stesso albero
+  for (const s of inn) if (hasO.has(s)){
+    const zs = C.filter(c => c.s === s && zOf[c.id] !== undefined).map(c => zOf[c.id]).sort((a, b) => a - b);
+    const z = zs[(X.link[s] || 0) % zs.length] + ((X.link[s] || 0) % 2 ? 1.6 : -1.6);
+    add(s, 'i', z, Rl(s, 'i'), Rl(s, 'o'), 'web', true); add(s, 'o', z, Rl(s, 'o'), Rl(s, 'o'), 'mark');
+  }
+  // estensione di tubi e tamburi
+  const drums = {};
+  const ext = (k, z0, z1) => { const d = drums[k] = drums[k] || {z0, z1}; d.z0 = Math.min(d.z0, z0); d.z1 = Math.max(d.z1, z1); };
+  for (const q of segs) if (q.lv && q.own !== 'TEL') ext(q.own + ':' + q.lv, q.z, q.z);
+  for (const p of plates){ if (p.si !== 'TEL') ext(p.si + ':' + p.li, p.z - 4, p.z + 4); if (p.so !== 'TEL') ext(p.so + ':' + p.lo, p.z - 4, p.z + 4); }
+  for (const k in drums){ drums[k].R = R[k]; drums[k].inner = k.endsWith(':i'); drums[k].s = k.split(':')[0]; }
+  // conteggio degli incroci
+  let bad = 0; const why = [];
+  const obst = segs.filter(q => q.kind !== 'mark').map(q => ({own: [q.own], z: q.z, r1: q.r1, r2: q.r2}))
+    .concat(plates.map(p => ({own: [p.si, p.so], z: p.z, r1: p.Pin, r2: p.Pout, w: 3.5})));
+  for (const q of obst) for (const k in drums){
+    const d = drums[k]; if (q.own.includes(d.s)) continue;
+    if (q.z > d.z0 - 0.5 && q.z < d.z1 + 0.5 && d.R > q.r1 - 0.6 && d.R < q.r2 + 0.6){ bad++; why.push(`${q.own} z${q.z.toFixed(0)} [${q.r1.toFixed(0)},${q.r2.toFixed(0)}] x ${k}`); }
+  }
+  for (let u = 0; u < obst.length; u++) for (let v = u + 1; v < obst.length; v++){
+    const p = obst[u], q = obst[v];
+    if (p.own.some(x => q.own.includes(x))) continue;
+    if (Math.abs(p.z - q.z) < 1.6 + (p.w || 0) + (q.w || 0) && Math.min(p.r2, q.r2) - Math.max(p.r1, q.r1) > -0.4){ bad++; why.push(`${p.own} z${p.z.toFixed(0)} x ${q.own} z${q.z.toFixed(0)}`); }
+  }
+  let pref = 0;
+  S.sets.forEach((s, i) => { if (X.side[i + 'sol'] !== 'L') pref++; if (X.side[i + 'cor'] !== 'L') pref++; if (X.side[i + 'pt'] !== 'R') pref++; });
+  C.forEach(c => { if (att(c.id) !== X.att0[c.id]) pref++; });
+  pref += Object.values(X.brakeZone).filter(Boolean).length + Object.values(X.cpos).filter(v => v > 0).length*0.5;
+  return {cost: bad*100 + pref, bad, why, R, segs, plates, drums, zLeft, X, outI: att(cOUT.id) === 'i'};
+}
+function plan3d(){
+  const L = layout3d();
+  L.conns = connList(L);
+  const isSunShaft = s => s === 'IN' || S.sets.some(st => st.sol === s);
+  const att0 = {};
+  L.conns.forEach(c => att0[c.id] = isSunShaft(c.s) && !(c.kind === 'el' && c.e !== 'sol' && false) ? 'i' : 'o');
+  const X0 = {att: {...att0}, att0, side: {}, brakeZone: {}, cpos: {}, link: {}, inOrd: [], outOrd: []};
+  S.sets.forEach((s, i) => { X0.side[i + 'sol'] = 'L'; X0.side[i + 'cor'] = 'L'; X0.side[i + 'pt'] = 'R'; });
+  L.zone.forEach(o => { X0.brakeZone[o.i] = false; X0.cpos[o.i] = 0; });
+  const zmin = s => { let z = Infinity; S.sets.forEach((st, i) => EL.forEach(e => { if (st[e] === s) z = Math.min(z, L.geo[i].zc); })); return s === 'IN' ? -1e9 : z; };
+  X0.inOrd = L.shafts.slice().sort((a, b) => zmin(a) - zmin(b));
+  X0.outOrd = L.shafts.slice().sort((a, b) => zmin(b) - zmin(a));
+  const clone = X => ({att: {...X.att}, att0, side: {...X.side}, brakeZone: {...X.brakeZone}, cpos: {...X.cpos}, link: {...X.link}, inOrd: X.inOrd.slice(), outOrd: X.outOrd.slice()});
+  let cur = evalPlan(L, X0), best = cur;
+  const rnd = rng(12345 + S.sets.length*7 + S.clutches.length*131);
+  const sideKeys = Object.keys(X0.side), zoneKeys = Object.keys(X0.brakeZone), ids = L.conns.map(c => c.id);
+  const NIT = 20000;
+  for (let it = 0; it < NIT && best.bad > 0; it++){
+    const temp = 250 * Math.pow(0.004, it / NIT);       // ricottura simulata
+    const X = clone(cur.X), m = rnd();
+    if (m < 0.22){ const k = sideKeys[Math.floor(rnd()*sideKeys.length)]; X.side[k] = X.side[k] === 'L' ? 'R' : 'L'; }
+    else if (m < 0.45){ const k = ids[Math.floor(rnd()*ids.length)]; X.att[k] = X.att[k] === 'i' ? 'o' : 'i'; }
+    else if (m < 0.68){ const A = rnd() < 0.5 ? X.inOrd : X.outOrd; if (A.length > 1){ const p = Math.floor(rnd()*A.length), q = Math.floor(rnd()*A.length); [A[p], A[q]] = [A[q], A[p]]; } }
+    else if (m < 0.75){ const s = L.shafts[Math.floor(rnd()*L.shafts.length)]; X.link[s] = Math.floor(rnd()*12); }
+    else if (zoneKeys.length){ const k = zoneKeys[Math.floor(rnd()*zoneKeys.length)];
+      if (rnd() < 0.3) X.brakeZone[k] = !X.brakeZone[k]; else X.cpos[k] = Math.floor(rnd()*L.cand.length); }
+    const E = evalPlan(L, X);
+    if (E.cost <= cur.cost || rnd() < Math.exp((cur.cost - E.cost) / temp)) cur = E;
+    if (E.cost < best.cost) best = E;
+  }
+  return {L, R: best.R, Q: {segs: best.segs, plates: best.plates, drums: best.drums}, X: best.X, zLeft: best.zLeft, outI: best.outI, crossings: best.bad, why: best.why};
+}
+
+/* ---------- WebGL ---------- */
+let glProg = null, glParts = [], V3key = '';
+window.dbg3d = () => V3;
+const V3 = {hl: '', showLab: true, dragMode: 'hand', cut: 1, cam: {yaw: -1.3, pitch: -0.32, dist: 0}, target: [0, 0, 0], th: {}, plan: null, labels: []};
+function initGL(){
+  if (!gl) return;
+  const vs = `attribute vec3 p; attribute vec3 n; uniform mat4 vp, mo; varying vec3 vn; varying vec3 wp;
+    void main(){ vec4 w = mo*vec4(p,1.0); wp = w.xyz; vn = mat3(mo)*n; gl_Position = vp*w; }`;
+  const fs = `precision mediump float; varying vec3 vn; varying vec3 wp; uniform vec3 col; uniform float cut; uniform float fade; uniform float al; uniform vec3 eye;
+    void main(){
+      if (cut > 0.5 && wp.y > 0.0 && (cut > 1.5 || wp.x < 0.0)) discard;
+      vec3 N = normalize(vn); vec3 V = normalize(eye - wp); if (dot(N, V) < 0.0) N = -N;
+      vec3 L1 = normalize(vec3(-0.45, 0.75, 0.5)), L2 = normalize(vec3(0.6, -0.2, -0.5));
+      float hemi = 0.5 + 0.5*N.y, d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
+      float sp = pow(max(dot(N, normalize(L1 + V)), 0.0), 36.0);
+      vec3 c = col*(0.36 + 0.14*hemi + 0.52*d1 + 0.14*d2) + vec3(0.25)*sp;
+      float rim = smoothstep(0.0, 0.32, abs(dot(N, V)));   // bordi più scuri = contorno
+      c *= mix(0.55, 1.0, rim);
+      c = mix(c, vec3(0.965, 0.96, 0.945), fade);
+      gl_FragColor = vec4(c, al); }`;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(glProg, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(glProg);
+}
+const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [(n >> 16)/255, ((n >> 8) & 255)/255, (n & 255)/255]; };
+const light = (c, a) => c.map(x => x + (1 - x)*a);
+function upload(mesh){
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.v), gl.STATIC_DRAW);
+  return {b, count: mesh.v.length/6};
+}
+/* ogni parte: {buf, col, clip, pose(): matrice del modello} */
+function build3d(){
+  if (!gl) return;
+  for (const p of glParts) gl.deleteBuffer(p.buf.b);
+  glParts = []; V3.labels = [];
+  const pk = JSON.stringify([S.sets, S.clutches]);
+  if (!V3.plan || V3.planKey !== pk){ V3.plan = plan3d(); V3.planKey = pk; }
+  const P = V3.plan;
+  const {L, R, Q} = P, zLeft = P.zLeft;
+  const part = (mesh, col, pose, clip = true, sh = null) => { if (mesh.v.length) glParts.push({buf: upload(mesh), col, pose, clip, sh}); };
+  const STEEL = [0.80, 0.80, 0.82];
+  const mixc = (a, b, t) => a.map((x, k) => x*(1 - t) + b[k]*t);
+  const vivid = c => { const m = (c[0] + c[1] + c[2])/3; return c.map(x => Math.min(1, m + (x - m)*1.25 + 0.04)); };
+  const shCol = s => s === 'TEL' ? [0.86, 0.85, 0.82] : vivid(rgb(SHC[s]));
+  const shaftAngle = s => () => s === 'TEL' ? 0 : (V3.th[s] || 0);
+  // alberi: tubi / tamburi, flange, blocchetti
+  const shaftMesh = {};
+  const M = s => shaftMesh[s] = shaftMesh[s] || new Mesh();
+  for (const k in Q.drums){
+    const d = Q.drums[k], s = d.s, inn = d.inner;
+    const r1 = inn ? (d.R < 1.5 ? 0 : d.R - 0.9) : d.R, r2 = inn ? d.R : d.R + 0.8;
+    M(s).tube(r1, r2, d.z0 - 0.6, d.z1 + 0.6);
+    for (let k = 0; k < 3; k++) M(s).lug(r2 - 0.1, r2 + 0.7, (d.z0 + d.z1)/2 - 1.5, (d.z0 + d.z1)/2 + 1.5, 2*Math.PI*k/3 + 0.4, 0.6);
+  }
+  for (const q of Q.segs){
+    if (q.kind === 'mark') continue;
+    M(q.own).tube(q.r1, q.r2 + (q.toDrum ? 0.8 : 0), q.z - (q.kind === 'plate' ? 0.9 : 0.7), q.z + (q.kind === 'plate' ? 0.9 : 0.7));
+  }
+  // ingresso (convertitore) e uscita
+  M('IN').tube(0, 12, zLeft - 6, zLeft - 2.5).tube(0, 1.4, zLeft - 3, zLeft + 2.5);
+  if (P.outI) M('OUT').tube(0, 9, L.zRight - 1, L.zRight + 2);
+  else { const zs = Q.segs.filter(q => q.own === 'OUT').map(q => q.z); const z0 = zs.length ? Math.max(...zs) : L.zRight - 10;
+    M('OUT').tube(0, 1.8, z0, L.zRight).tube(0, 9, L.zRight - 1, L.zRight + 2); }
+  // carcassa (telaio)
+  const tel = M('TEL');
+  const zc0 = Math.min(zLeft + 3, ...Q.plates.map(p => p.z - 6)), zc1 = L.zRight - 4;
+  tel.tube(R.case, R.case + 1.2, zc0, zc1, 96);
+  tel.tube(4, R.case + 1.2, zc0 - 1.2, zc0, 96).tube(3, R.case + 1.2, zc1, zc1 + 1.2, 96);
+  // frizioni: pacchi di dischi
+  const clutchMesh = [];
+  for (const p of Q.plates){
+    const closed = S.closed[p.i], np = 6, th = 0.7, gapz = closed ? 0.12 : 0.75;
+    const tot = np*th + (np - 1)*gapz;
+    const mi = new Mesh(), mo = new Mesh();
+    for (let j = 0; j < np; j++){
+      const z0 = p.z - tot/2 + j*(th + gapz);
+      if (j % 2 === 0) mi.tube(p.Pin, p.Pout - 1.0, z0, z0 + th);
+      else mo.tube(p.Pin + 1.0, p.Pout, z0, z0 + th);
+    }
+    // mozzi che portano i dischi
+    if (p.si !== 'TEL') M(p.si).tube(p.Pin - 0.8, p.Pin, p.z - 4, p.z + 4);
+    if (p.so !== 'TEL') M(p.so).tube(p.Pout, p.Pout + 0.8, p.z - 4, p.z + 4);
+    // pistone (in rosso se la frizione è chiusa, come le frecce delle slide)
+    const pist = new Mesh().tube(p.Pin + 0.3, p.Pout - 0.3, p.z + tot/2 + 0.3, p.z + tot/2 + 1.3);
+    const cc = rgb(CLC[p.i % CLC.length]);
+    part(mi, closed ? cc : mixc(cc, [1, 1, 1], 0.65), shaftAngle(p.si), true, p.si);
+    part(mo, p.so === 'TEL' ? [0.62, 0.62, 0.6] : mixc(shCol(p.so), STEEL, 0.35), shaftAngle(p.so), true, p.so);
+    part(pist, closed ? [0.86, 0.12, 0.1] : [0.82, 0.8, 0.76], () => 0, true, '·');
+    const kk = S.clutches[p.i];
+    V3.labels.push({txt: `${kk.name} ${closed ? 'chiusa' : 'aperta'}`, pos: [0, p.Pout + 4, p.z], col: CLC[p.i % CLC.length], fill: closed, sh: [p.si, p.so]});
+  }
+  for (const s in shaftMesh) part(shaftMesh[s], shCol(s), shaftAngle(s), true, s);
+  // etichette degli alberi sui tamburi esterni
+  for (const k in Q.drums){ const d = Q.drums[k]; if (d.inner || d.s === 'TEL') continue;
+    V3.labels.push({txt: d.s, pos: [-(d.R + 0.4)*0.72, (d.R + 0.4)*0.72, (d.z0 + d.z1)/2], col: SHC[d.s], fill: true, sh: [d.s]}); }
+  // rotismi
+  S.sets.forEach((s, i) => {
+    const g = L.geo[i], T = L.T;
+    const sunPts = toothPts(s.zs, false);
+    const sun = new Mesh().band(sameAngles(sunPts, R.bore), sunPts, g.zc - T/2, g.zc + T/2);
+    const ringPts = toothPts(s.zc, true);
+    const ring = new Mesh().band(ringPts, sameAngles(ringPts, g.ro), g.zc - T/2, g.zc + T/2);
+    const pl = toothPts(s.zp, false);
+    const planet = new Mesh().band(sameAngles(pl, g.rp*0.28), pl, g.zc - T*0.46, g.zc + T*0.46);
+    const car = new Mesh(), zp = P.X.side[i + 'pt'] === 'L' ? g.zl : g.zr;
+    for (let j = 0; j < s.N; j++){ const ang = 2*Math.PI*j/s.N; car.tube(0, g.rp*0.26, Math.min(zp, g.zc - T/2) - 0.9, Math.max(zp, g.zc + T/2) + 0.9, 16, g.a*Math.cos(ang), g.a*Math.sin(ang)); }
+    const off = (s.zp*(Math.PI - Math.PI/s.zp) - Math.PI)/s.zc;
+    const th = () => AN.th[i] || {sol: 0, pt: 0, cor: 0};
+    const gearCol = sh => mixc(shCol(sh), STEEL, 0.22);
+    part(ring, gearCol(s.cor), () => th().cor + off, true, s.cor);
+    part(sun, gearCol(s.sol), () => th().sol, false, s.sol);
+    part(car, mixc(shCol(s.pt), STEEL, 0.2), () => th().pt, true, s.pt);
+    const plBuf = new Mesh(); plBuf.v = planet.v;
+    for (let j = 0; j < s.N; j++){
+      glParts.push({buf: null, shared: planet, col: STEEL, clip: false, sh: s.pt, mat: () => {
+        const t = th(), psi = t.pt + 2*Math.PI*j/s.N;
+        const phi = psi + Math.PI + (s.zs*(psi - t.sol) - Math.PI)/s.zp;
+        return M4.rz(phi, g.a*Math.cos(psi), g.a*Math.sin(psi)); }});
+    }
+    V3.labels.push({txt: s.name, pos: [0, R.case + 9, g.zc], col: '#1d2433', cls: 'set'});
+  });
+  // buffer condiviso dei satelliti (uno per rotismo)
+  const cache = new Map();
+  for (const p of glParts) if (p.shared){ if (!cache.has(p.shared)) cache.set(p.shared, upload(p.shared)); p.buf = cache.get(p.shared); }
+  V3.labels.push({txt: 'IN · dal motore', pos: [0, 17, zLeft - 5], col: SHC.IN, fill: true, sh: ['IN']});
+  V3.labels.push({txt: 'OUT · alle ruote', pos: [0, 13, L.zRight + 2], col: SHC.OUT, fill: true, sh: ['OUT']});
+  pathList(P);
+  V3.target = [0, R.case*0.12, (zLeft + L.zRight)/2];
+  const size = Math.max(R.case*2.2, L.zRight - zLeft);
+  if (!V3.cam.dist || V3.lastSize !== size){ V3.cam.dist = size*1.9; V3.lastSize = size; }
+}
+function camMatrices(){
+  const w = c3.clientWidth, h = c3.clientHeight, c = V3.cam, t = V3.target;
+  const e = [t[0] + c.dist*Math.sin(c.yaw)*Math.cos(c.pitch), t[1] - c.dist*Math.sin(c.pitch), t[2] + c.dist*Math.cos(c.yaw)*Math.cos(c.pitch)];
+  const view = M4.look(e, t, [0, 1, 0]);
+  const proj = M4.persp(0.62, w/h, c.dist*0.05, c.dist*5);
+  return {vp: M4.mul(proj, view), w, h, e};
+}
+function draw3d(){
+  if (!gl || !glProg) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.round(c3.clientWidth*dpr), H = Math.round(c3.clientHeight*dpr);
+  if (!W || !H) return;
+  if (c3.width !== W || c3.height !== H){ c3.width = W; c3.height = H; }
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0.984, 0.98, 0.965, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(glProg);
+  const {vp, w, h, e} = camMatrices();
+  gl.uniformMatrix4fv(gl.getUniformLocation(glProg, 'vp'), false, vp);
+  gl.uniform3fv(gl.getUniformLocation(glProg, 'eye'), e);
+  const uFade = gl.getUniformLocation(glProg, 'fade');
+  const uMo = gl.getUniformLocation(glProg, 'mo'), uCol = gl.getUniformLocation(glProg, 'col'), uCut = gl.getUniformLocation(glProg, 'cut');
+  const aP = gl.getAttribLocation(glProg, 'p'), aN = gl.getAttribLocation(glProg, 'n');
+  const uAl = gl.getUniformLocation(glProg, 'al');
+  // con un albero evidenziato: prima le sue parti (opache), poi le altre trasparenti
+  const hl = V3.hl, list = hl ? glParts.filter(p => p.sh === hl).concat(glParts.filter(p => p.sh !== hl)) : glParts;
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  for (const p of list){
+    const ghost = hl && p.sh !== hl;
+    if (ghost && !gl.isEnabled(gl.BLEND)){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
+    gl.uniform1f(uAl, ghost ? 0.045 : 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, p.buf.b);
+    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    gl.uniformMatrix4fv(uMo, false, p.mat ? p.mat() : M4.rz(p.pose()));
+    gl.uniform3fv(uCol, p.col); gl.uniform1f(uCut, p.clip ? V3.cut : 0);
+    gl.uniform1f(uFade, ghost ? 0.6 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, p.buf.count);
+  }
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  // etichette
+  let html = '';
+  // posizione sullo schermo, poi si spostano in alto le etichette che si sovrappongono
+  const placed = [];
+  const items = V3.labels.map(l => { const q = M4.xf(vp, l.pos); return {l, q, x: (q[0]*0.5 + 0.5)*w, y: (1 - (q[1]*0.5 + 0.5))*h,
+    wd: l.txt.length*(l.cls === 'set' ? 9 : 6.6) + 20, ht: l.cls === 'set' ? 26 : 21}; })
+    .filter(o => o.q[3] > 0 && V3.showLab && (!V3.hl || o.l.cls === 'set' || (o.l.sh && o.l.sh.includes(V3.hl)))).sort((a, b) => (a.l.cls === 'set' ? 0 : 1) - (b.l.cls === 'set' ? 0 : 1) || b.y - a.y);
+  for (const o of items){
+    for (let k = 0; k < 40; k++){
+      const hit = placed.find(p => Math.abs(p.x - o.x) < (p.wd + o.wd)/2 && Math.abs(p.y - o.y) < (p.ht + o.ht)/2);
+      if (!hit) break;
+      o.y = hit.y - (hit.ht + o.ht)/2 - 1;
+    }
+    placed.push(o);
+  }
+  for (const o of placed){
+    const l = o.l, x = o.x, y = o.y;
+    if (x < -40 || x > w + 40 || y < -10 || y > h + 10) continue;
+    const dim = '';
+    const st = l.fill ? `background:${l.col};color:#fff;border-color:${l.col}` : `color:${l.col};border-color:${l.col}`;
+    html += `<span class="${l.cls || ''}${dim}" style="left:${x}px;top:${y}px;${l.cls === 'set' ? '' : st}">${l.txt}</span>`;
+  }
+  $('lab3d').innerHTML = html;
+}
+function key3d(){ return JSON.stringify([S.sets, S.clutches, S.closed]); }
+/* comandi della vista */
+(() => {
+  let drag = null;
+  c3.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, lx: e.clientX, yaw: V3.cam.yaw, pitch: V3.cam.pitch, hand: V3.dragMode === 'hand' && !e.shiftKey}; c3.setPointerCapture(e.pointerId); c3.style.cursor = 'grabbing'; });
+  c3.addEventListener('pointermove', e => { if (!drag) return;
+    if (drag.hand){ turnByHand((e.clientX - drag.lx)*0.012); drag.lx = e.clientX; return; }
+    V3.cam.yaw = drag.yaw - (e.clientX - drag.x)*0.008;
+    V3.cam.pitch = Math.max(-1.45, Math.min(1.45, drag.pitch + (e.clientY - drag.y)*0.008)); });
+  const end = () => { drag = null; c3.style.cursor = ''; };
+  c3.addEventListener('pointerup', end); c3.addEventListener('pointercancel', end);
+  // vista frontale: il trascinamento gira sempre "a mano"
+  const a2 = $('anim'); let d2 = null;
+  a2.style.cursor = 'ew-resize'; a2.style.touchAction = 'none';
+  a2.addEventListener('pointerdown', e => { d2 = e.clientX; a2.setPointerCapture(e.pointerId); });
+  a2.addEventListener('pointermove', e => { if (d2 === null) return; turnByHand((e.clientX - d2)*0.012); d2 = e.clientX; });
+  a2.addEventListener('pointerup', () => d2 = null); a2.addEventListener('pointercancel', () => d2 = null);
+  c3.addEventListener('wheel', e => { e.preventDefault(); V3.cam.dist *= Math.exp(e.deltaY*0.001); }, {passive: false});
+})();
+initGL();
+/* movimento "a mano": si gira l'albero evidenziato (o l'ingresso) e tutto il resto segue i rapporti */
+let handT = 0;
+function handMsg(t){ const m = $('handMsg'); m.innerHTML = t; m.style.opacity = 1; clearTimeout(handT); handT = setTimeout(() => m.style.opacity = 0, 1800); }
+function turnByHand(delta){
+  const res = AN.res; if (!res || !delta) return;
+  if (res.status === 'blocked'){ handMsg('Il cambio è bloccato: non si può girare'); return; }
+  const drv = (VIEW === '3d' && V3.hl) ? V3.hl : 'IN';
+  const vd = res.speed[res.find(drv)];
+  const nm = drv === 'IN' ? "l'ingresso" : drv === 'OUT' ? "l'uscita" : "l'albero " + drv;
+  if (vd === null || vd === undefined){ handMsg(`La velocità di ${nm} non è determinata (folle)`); return; }
+  if (Math.abs(vd) < 1e-9){ handMsg(`${nm[0].toUpperCase() + nm.slice(1)} è fermo (frenato): non si può girare`); return; }
+  const k = delta / vd;
+  S.sets.forEach((s, i) => EL.forEach(e => { const v = spd(res, s, e); if (v !== null) AN.th[i][e] += k*v; }));
+  for (const sh of SHAFTS){ const v = res.speed[res.find(sh)]; if (v !== null && v !== undefined) V3.th[sh] = (V3.th[sh] || 0) + k*v; }
+  handMsg(`Stai girando ${nm} a mano; le altre parti seguono i rapporti della marcia`);
+}
+$('labBtn').onclick = () => { V3.showLab = !V3.showLab; $('labBtn').textContent = 'Etichette: ' + (V3.showLab ? 'sì' : 'no'); };
+document.querySelectorAll('#dragSeg button').forEach(b => b.onclick = () => {
+  V3.dragMode = b.dataset.d;
+  document.querySelectorAll('#dragSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('stage3d').classList.toggle('hand', V3.dragMode === 'hand' && VIEW === '3d');
+});
+
+/* ===================== spiegazioni: frizione, percorsi, regole, combinazioni ===================== */
+function drawClutchSketch(){
+  const g = document.getElementById('frz'); if (!g) return;
+  let s = '';
+  const pack = (x0, closed) => {
+    const gap = closed ? 7 : 15, n = 6, w = 5;
+    const tot = n*w + (n - 1)*gap, xs = x0 + 75 - tot/2;
+    s += `<rect x="${x0}" y="22" width="150" height="7" rx="2" fill="#7cb342"/><text x="${x0}" y="20" font-size="9.5" fill="#557a2b">albero 2</text>`;
+    s += `<rect x="${x0}" y="92" width="150" height="7" rx="2" fill="#1e5bd8"/><text x="${x0}" y="110" font-size="9.5" fill="#1e5bd8">albero 1</text>`;
+    for (let j = 0; j < n; j++){
+      const x = xs + j*(w + gap);
+      if (j % 2 === 0) s += `<rect x="${x}" y="44" width="${w}" height="48" fill="#6f93e6"/>`;
+      else s += `<rect x="${x}" y="29" width="${w}" height="48" fill="#a8cf7a"/>`;
+    }
+    s += `<rect x="${xs - 16}" y="36" width="9" height="50" rx="2" fill="${closed ? '#d9261c' : '#bdb8ad'}"/>`;
+    if (closed) s += `<path d="M ${xs - 40} 61 L ${xs - 20} 61 M ${xs - 26} 55 L ${xs - 19} 61 L ${xs - 26} 67" stroke="#d9261c" stroke-width="3" fill="none"/><text x="${xs - 30}" y="50" text-anchor="middle" font-size="9.5" fill="#d9261c">olio</text>`;
+    s += `<text x="${x0 + 75}" y="127" text-anchor="middle" font-size="10" fill="#636a75">${closed ? 'dischi stretti: un pezzo solo' : 'dischi liberi: velocità diverse'}</text>`;
+  };
+  pack(30, false); pack(240, true);
+  g.innerHTML = s;
+}
+function zDesc(L, z){
+  const T = L.T;
+  let best = null;
+  L.order.forEach(i => { const g = L.geo[i], d = Math.abs(z - g.zc); if (!best || d < best.d) best = {i, d, g}; });
+  const nm = S.sets[best.i].name;
+  if (z < Math.min(...L.order.map(i => L.geo[i].zl)) - 4) return 'zona frizioni (lato motore)';
+  if (z > Math.max(...L.order.map(i => L.geo[i].zr)) + 4) return 'uscita';
+  if (best.d <= T/2) return 'sopra ' + nm;
+  return (z < best.g.zc ? 'a sinistra di ' : 'a destra di ') + nm;
+}
+function pathList(P){
+  const {L, R, Q} = P;
+  const shafts = [...new Set(Object.values(Q.drums).map(d => d.s))].filter(s => s !== 'TEL');
+  shafts.sort((a, b) => SHAFTS.indexOf(a) - SHAFTS.indexOf(b));
+  let h = '';
+  for (const s of shafts){
+    const what = [];
+    S.sets.forEach(st => EL.forEach(e => { if (st[e] === s) what.push(`${ELN[e]} ${st.name}`); }));
+    S.clutches.forEach(k => { if (k.a === s || k.b === s) what.push(`${(k.a === 'TEL' || k.b === 'TEL') ? 'freno' : 'frizione'} ${k.name}`); });
+    const lev = [];
+    for (const lv of ['i', 'o']){ const d = Q.drums[s + ':' + lv]; if (!d) continue;
+      lev.push(`${lv === 'i' ? 'al <b>centro</b> (tubo)' : "all'<b>esterno</b> (tamburo)"} da ${zDesc(L, d.z0)} a ${zDesc(L, d.z1)}`); }
+    const links = Q.segs.filter(q => q.own === s && q.lv === 'i' && q.toDrum && Q.drums[s + ':o'] && Math.abs(q.r2 - R[s + ':o']) < 0.01 && Math.abs(q.r1 - R[s + ':i']) < 0.01);
+    const lk = links.length ? `; passa dal centro all'esterno con una flangia ${zDesc(L, links[0].z)}` : '';
+    h += `<li><span class="chip" style="background:${SHC[s]}"></span><b>${s === 'IN' ? 'IN (ingresso)' : s === 'OUT' ? 'OUT (uscita)' : 'albero ' + s}</b>: ${what.join(', ') || '—'}. Corre ${lev.join(' e ')}${lk}.</li>`;
+  }
+  $('pathList').innerHTML = h;
+  const cur = V3.hl;
+  $('hlSel').innerHTML = `<option value="">tutti gli alberi</option>` + shafts.map(s => `<option value="${s}" ${s === cur ? 'selected' : ''}>${s === 'IN' ? 'IN' : s === 'OUT' ? 'OUT' : 'albero ' + s}</option>`).join('');
+  if (!shafts.includes(cur)) V3.hl = '';
+}
+
+/* gradi di libertà con tutte le frizioni aperte = frizioni da chiudere per una marcia */
+function freeDOF(){ const r = solve(S.clutches.map(() => false)); return r.status === 'blocked' ? 0 : r.nUnk - r.rank; }
+function transition(a, b){
+  const opened = [], closedL = [];
+  S.clutches.forEach((k, i) => { if (a[i] && !b[i]) opened.push(k.name); if (!a[i] && b[i]) closedL.push(k.name); });
+  return {opened, closedL, n: Math.max(opened.length, closedL.length)};
+}
+function shiftTo(gi, fromOn, fromName){
+  if (gi < 0 || gi >= S.gears.length) return;
+  const g = S.gears[gi], t = transition(fromOn, g.on), r = solve(g.on);
+  S.gear = gi; S.closed = g.on.slice();
+  const parts = [];
+  if (t.opened.length) parts.push('si apre ' + t.opened.join(' e '));
+  if (t.closedL.length) parts.push('si chiude ' + t.closedL.join(' e '));
+  let msg = `<b>${fromName} → ${g.name}</b>: ${parts.join(', ') || 'nessuna frizione cambia'}. `;
+  let bad = false;
+  if (r.status === 'blocked'){ msg += '⚠ Questa combinazione blocca il cambio: non è consentita.'; bad = true; }
+  else if (r.status === 'neutral') msg += 'Uscita libera: folle.';
+  else if (t.n <= 1) msg += 'Si scambia <b>una sola frizione</b> (cambio frizione-frizione): passaggio consentito e senza interruzione di coppia.';
+  else { msg += `⚠ Bisogna scambiare <b>${t.n} frizioni</b> insieme: nel cambio reale non si fa direttamente, si passa per una marcia intermedia.`; bad = true; }
+  $('shiftMsg').innerHTML = msg; $('shiftMsg').classList.toggle('bad', bad);
+  update();
+}
+$('upBtn').onclick = () => { const from = S.gear >= 0 ? S.gears[S.gear] : {name: 'stato attuale', on: S.closed};
+  shiftTo(S.gear < 0 ? 0 : S.gear + 1, from.on.slice(), from.name); };
+$('downBtn').onclick = () => { const from = S.gear >= 0 ? S.gears[S.gear] : {name: 'stato attuale', on: S.closed};
+  shiftTo(S.gear < 0 ? 0 : S.gear - 1, from.on.slice(), from.name); };
+
+function rulesHTML(){
+  const g = freeDOF(), r0 = solve(S.clutches.map(() => false));
+  const n = S.sets.length;
+  return `<b>Cosa è consentito.</b> Con tutte le frizioni aperte questo cambio ha <b>${g}</b> grad${g === 1 ? 'o' : 'i'} di libertà (incognite ${r0.nUnk} − equazioni indipendenti ${r0.rank}): l'uscita è libera. Ogni frizione chiusa fissa una relazione in più e toglie un grado di libertà, quindi <b>una marcia si ottiene chiudendo esattamente ${g} frizion${g === 1 ? 'e' : 'i'}</b>${n === 3 && S.clutches.length === 5 ? ' (come nella slide 58: 2 frizioni su 5)' : ''}.
+  <ul><li>meno di ${g} frizioni chiuse → <b>folle</b> (l'uscita non è trascinata);</li>
+  <li>più di ${g} → di solito il cambio si <b>blocca</b>, perché si impongono velocità incompatibili: è vietato;</li>
+  <li>anche con ${g} frizioni non tutte le combinazioni funzionano: alcune bloccano, altre lasciano l'uscita libera (elenco completo qui sotto);</li>
+  <li><b>passare di marcia</b>: la centralina apre una frizione mentre chiude l'altra ("cambio frizione-frizione"), così la coppia non si interrompe. Per questo marce vicine differiscono per <b>una sola</b> frizione (colonna "Passaggio"); se ne servono di più si passa per le marce intermedie.</li></ul>`;
+}
+function comboHTML(){
+  const k = S.clutches.length, g = freeDOF();
+  if (k > 10) return '<p class="note">Troppe frizioni per elencare tutte le combinazioni.</p>';
+  const rows = [], bySize = {};
+  const ratios = new Map();
+  for (let mask = 0; mask < (1 << k); mask++){
+    const on = S.clutches.map((c, i) => !!(mask & (1 << i)));
+    const size = on.filter(Boolean).length, r = solve(on);
+    const b = bySize[size] = bySize[size] || {ok: 0, neu: 0, blk: 0, tot: 0};
+    b.tot++; if (r.status === 'ok') b.ok++; else if (r.status === 'blocked') b.blk++; else b.neu++;
+    if (r.status === 'ok'){ const key = r.ratio.toFixed(6); if (!ratios.has(key)) ratios.set(key, {ratio: r.ratio, on}); }
+    if (size === g) rows.push({on, r});
+  }
+  let h = `<p class="note" style="margin-top:8px">Con ${k} frizioni ci sono ${1 << k} modi di aprirle e chiuderle. Riassunto per numero di frizioni chiuse:</p>
+    <table style="max-width:560px"><tr><th>Frizioni chiuse</th><th>Combinazioni</th><th>Marcia</th><th>Folle</th><th>Blocco</th></tr>` +
+    Object.keys(bySize).map(s => { const b = bySize[s]; return `<tr${+s === g ? ' style="font-weight:600"' : ''}><td>${s}</td><td class="num">${b.tot}</td><td class="num">${b.ok}</td><td class="num">${b.neu}</td><td class="num">${b.blk}</td></tr>`; }).join('') + `</table>`;
+  h += `<p class="note" style="margin-top:10px">Tutte le combinazioni con <b>${g}</b> frizioni chiuse (in verde quelle già presenti nella tabella delle marce):</p><div class="tablewrap"><table id="comboTable"><tr><th>Frizioni chiuse</th><th>Esito</th><th>${M('i')}</th><th>Lavorano</th><th></th></tr>`;
+  rows.forEach(({on, r}, j) => {
+    const names = S.clutches.filter((c, i) => on[i]).map(c => c.name).join(' + ') || '—';
+    const used = S.gears.some(gg => gg.on.every((v, i) => v === on[i]));
+    const esito = r.status === 'ok' ? (Math.abs(r.ratio - 1) < 1e-9 ? 'presa diretta' : r.ratio < 0 ? 'retromarcia' : r.ratio > 1 ? 'riduzione' : 'overdrive') : r.status === 'neutral' ? 'folle' : r.status === 'blocked' ? '<span style="color:#b3261e">blocco</span>' : 'uscita ferma';
+    h += `<tr class="${used ? 'used' : ''}"><td>${names}</td><td>${esito}</td><td class="num">${r.status === 'ok' ? fmt(r.ratio, 3) : '–'}</td><td>${r.status === 'ok' ? S.sets.filter((s, i) => r.active[i]).map(s => s.name).join(', ') : ''}</td><td>${r.status === 'ok' && !used ? `<button class="btn" data-addc="${j}" style="padding:2px 8px">+ aggiungi</button>` : ''}</td></tr>`;
+  });
+  h += `</table></div>`;
+  const all = [...ratios.values()];
+  const fw = all.filter(x => x.ratio > 0 && Math.abs(x.ratio - 1) > 1e-9).length, dir = all.some(x => Math.abs(x.ratio - 1) < 1e-9) ? 1 : 0, rv = all.filter(x => x.ratio < 0).length;
+  const n = S.sets.length;
+  h += `<div class="explain" style="margin-top:12px"><b>Quante marce si possono ottenere?</b> Con questa struttura (rotismi, collegamenti e frizioni attuali), provando tutte le combinazioni, si ottengono <b>${all.length} rapporti diversi</b>: ${fw} avanti ${dir ? '+ la presa diretta ' : ''}e ${rv} in retromarcia. Non tutti sono utili: in un cambio si scelgono quelli ben distanziati e si scartano quelli troppo vicini o troppo estremi.
+  <br><b>Massimo teorico per numero di rotismi.</b> Si pensa al nomogramma come a una <b>leva</b>: ogni albero è un punto della leva. Un rotismo ha 3 punti; ogni rotismo in più, collegato con due alberi a quelli che ci sono già, aggiunge un punto. Con ${M('n')} rotismi la leva ha ${M('n + 2')} punti. L'uscita sta su un punto fisso; una marcia si ottiene portando l'ingresso su uno degli altri ${M('n + 1')} punti e frenandone uno dei restanti ${M('n')}, oppure bloccando tutto in presa diretta:
+  ${MD('\\text{marce}_{max} = (n + 1) \\cdot n + 1')}
+  <table style="max-width:520px;margin:4px 0"><tr><th>Rotismi</th><th>Punti della leva</th><th>Rapporti diversi al massimo</th></tr>
+  <tr${n === 1 ? ' style="font-weight:600"' : ''}><td>1</td><td class="num">3</td><td class="num">2 + diretta = 3</td></tr>
+  <tr${n === 2 ? ' style="font-weight:600"' : ''}><td>2</td><td class="num">4</td><td class="num">6 + diretta = 7</td></tr>
+  <tr${n === 3 ? ' style="font-weight:600"' : ''}><td>3</td><td class="num">5</td><td class="num">12 + diretta = 13</td></tr></table>
+  Il conteggio comprende anche le retromarce. Servono però abbastanza frizioni per portare l'ingresso su ogni punto e frenare ogni punto, e molti rapporti risultano inutili; per questo i cambi reali ne usano meno (il cambio delle slide: 6 avanti + 1 retro con 5 frizioni). Un rotismo a sé, se si potessero scambiare liberamente ingresso, uscita ed elemento fermo, darebbe 6 rapporti più la diretta (vedi il riquadro 4 di <i>nomogramma_epicicloidale.html</i>).</div>`;
+  return h;
+}
+function rulesAndCombos(){
+  $('rules').innerHTML = rulesHTML();
+  if ($('comboBox').open || !$('combo').dataset.ready){
+    $('combo').innerHTML = comboHTML(); $('combo').dataset.ready = '1';
+    const rowsOn = [];
+    const k = S.clutches.length, g = freeDOF();
+    for (let mask = 0; mask < (1 << k); mask++){ const on = S.clutches.map((c, i) => !!(mask & (1 << i))); if (on.filter(Boolean).length === g) rowsOn.push(on); }
+    $('combo').querySelectorAll('[data-addc]').forEach(b => b.onclick = () => {
+      S.gears.push({name: 'M' + (S.gears.length + 1), on: rowsOn[+b.dataset.addc].slice()}); S.gear = S.gears.length - 1; S.closed = S.gears[S.gear].on.slice(); update(); });
+  }
+}
+$('comboBox').addEventListener('toggle', () => { if ($('comboBox').open){ $('combo').dataset.ready = ''; rulesAndCombos(); } });
+
+/* ===================== aggiornamento ===================== */
+function update(){
+  // verifiche dei rotismi
+  S.sets.forEach((s, i) => {
+    const L = setChecks(s);
+    $('setChk' + i).innerHTML = L.filter(c => c.lv !== 'ok' || L.length === 1).map(c => `<li class="${c.lv}">${c.t}</li>`).join('') || `<li class="ok">Costruibile: coassialità, satelliti e montaggio verificati.</li>`;
+  });
+  S.clutches.forEach((k, i) => { const el = $('clType' + i); if (el) el.textContent = (k.a === 'TEL' || k.b === 'TEL') ? 'freno' : k.a === k.b ? '(inutile)' : 'frizione'; });
+  const res = solve(S.closed);
+  AN.res = res;
+  gearTable();
+  clutchButtons();
+  $('status').innerHTML = statusHTML(res);
+  drawNomo(res);
+  $('eqs').innerHTML = eqHTML(res);
+  rulesAndCombos();
+}
+
+let VIEW = '2d';
+function setView(v){
+  VIEW = v;
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('c3d').style.display = $('lab3d').style.display = v === '3d' ? '' : 'none';
+  $('anim').style.display = v === '2d' ? '' : 'none';
+  $('cutLab').style.display = $('hlLab').style.display = $('viewBtn').style.display = $('note3d').style.display = $('labBtn').style.display = $('dragSeg').style.display = v === '3d' ? '' : 'none';
+  $('stage3d').classList.toggle('hand', V3.dragMode === 'hand' && v === '3d');
+  $('lab3d').innerHTML = '';
+  $('stage3d').style.height = v === '3d' ? '520px' : '360px';
+}
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+$('cutSel').onchange = () => { V3.cut = +$('cutSel').value; };
+$('hlSel').onchange = () => { V3.hl = $('hlSel').value; };
+$('viewBtn').onclick = () => { V3.cam.yaw = -1.3; V3.cam.pitch = -0.32; V3.cam.dist = 0; V3.lastSize = 0; V3key = ''; };
+renderStaticMath();
+drawClutchSketch();
+loadPreset(3);
+setView('2d');
+requestAnimationFrame(frame);
+</script>
+<!-- TheOfficina:nav --><style>@media (max-width:640px){.tof-nav{font-size:11px!important;padding:4px 9px!important;right:6px!important;bottom:6px!important;opacity:.88}}</style><a class="tof-nav" href="index.html" title="Torna a TheOfficina" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 12px/1 'Segoe UI',system-ui,sans-serif;color:#1f3a68;background:rgba(255,253,249,.92);border:1px solid #e2ddd0;border-radius:20px;padding:6px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(40,30,10,.12)">&larr; TheOfficina</a>
+</body>
+</html>

@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camma 3D</title>
+<style>
+:root{
+  --bg:#0f1318; --panel:#171c23; --panel2:#1d232c; --line:#2a323d; --txt:#d7dde5; --dim:#8591a0;
+  --amber:#f0a830; --cyan:#4cc9f0; --pink:#ef6f9c; --green:#9ad06b; --violet:#c39bff;
+  --err:#ff5d5d; --warn:#f0c040; --ok:#6fd08c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.35 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.3px}
+header h1 span{color:var(--amber)}
+header .sp{flex:1}
+button,select,input[type=number]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:4px;font:inherit;padding:4px 8px}
+button{cursor:pointer}
+button:hover{border-color:var(--amber)}
+#app{display:grid;grid-template-columns:300px 1fr;height:calc(100% - 45px)}
+#side{overflow-y:auto;padding:10px 12px 20px;border-right:1px solid var(--line);background:var(--panel)}
+#side h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.row{margin:6px 0}
+.row .lab{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.row .lab label{color:var(--txt)}
+.row .lab input[type=number]{width:74px;padding:2px 4px;text-align:right}
+.row .lab .u{color:var(--dim);font-size:11px;width:34px}
+.row input[type=range]{width:100%;accent-color:var(--amber);margin:2px 0 0}
+.row select{width:100%}
+.row.chk label{display:flex;gap:6px;align-items:center}
+.info{color:var(--dim);font-size:11.5px;margin:4px 0}
+#main{display:grid;grid-template-rows:minmax(300px,48%) auto 1fr;overflow:hidden}
+#views{display:grid;grid-template-columns:1.35fr 1fr;min-height:0}
+.view{position:relative;min-height:0;border-bottom:1px solid var(--line)}
+.view+.view{border-left:1px solid var(--line)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtitle{position:absolute;left:10px;top:7px;display:flex;align-items:center;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;pointer-events:none}
+.vhint{position:absolute;right:10px;bottom:7px;font-size:11px;color:var(--dim);pointer-events:none}
+#gl{cursor:grab;background:radial-gradient(ellipse at 50% 40%,#232b36,#0d1015)}
+#strip{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:4px 12px}
+.st{display:flex;flex-direction:column}
+.st b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.st small{color:var(--dim);font-size:10.5px}
+#warn{font-size:12px;max-height:112px;overflow-y:auto}
+#warn div{padding:2px 0 2px 16px;position:relative}
+#warn div:before{content:"";position:absolute;left:3px;top:7px;width:7px;height:7px;border-radius:50%}
+#warn .blk{background:rgba(255,93,93,.12);border-left:3px solid var(--err);padding:4px 8px;margin-bottom:4px;border-radius:3px}
+#warn .blk:before{display:none}
+#warn .e:before{background:var(--err)} #warn .w:before{background:var(--warn)} #warn .o:before{background:var(--ok)} #warn .i:before{background:var(--cyan)}
+#charts{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);min-height:0}
+.ch{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:0}
+.ch canvas{position:absolute;inset:0;width:100%;height:100%}
+#bar{display:flex;align-items:center;gap:8px}
+#bar input[type=range]{width:220px;accent-color:var(--cyan)}
+#thv{font-variant-numeric:tabular-nums;width:48px;text-align:right}
+.q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #5b6674;color:#8591a0;font-size:10px;font-weight:700;cursor:help;margin-left:5px;vertical-align:middle;flex:none;pointer-events:auto;background:var(--panel2);text-transform:none;letter-spacing:0}
+.q:hover{color:var(--amber);border-color:var(--amber)}
+#tip{position:fixed;z-index:60;max-width:320px;background:#222a35;color:var(--txt);border:1px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none;display:none}
+#tip b{color:var(--amber)}
+.ch .q{position:absolute;left:6px;top:4px;z-index:2}
+.st small .q{width:13px;height:13px;font-size:9px;margin-left:3px}
+#expwrap{position:relative;display:inline-block}
+#expmenu{position:absolute;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:80;display:none;min-width:250px;padding:4px}
+#expmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:4px}
+#expmenu button:hover{background:var(--panel2)}
+#expmenu small{display:block;color:var(--dim);font-size:11px}
+#tav{position:fixed;inset:0;background:rgba(5,8,12,.8);z-index:75;display:none;align-items:center;justify-content:center}
+#tav .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:min(1180px,96vw);max-height:94vh;display:flex;flex-direction:column;padding:12px 14px;gap:10px}
+#tav .bar{display:flex;gap:8px;align-items:center} #tav .sp{flex:1}
+#tav .sheet{overflow:auto;background:#fff;border-radius:4px;flex:1;min-height:0}
+#tav .sheet svg{display:block;width:100%;height:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a1f22;border:1px solid var(--err);color:var(--txt);padding:10px 14px;border-radius:6px;z-index:90;max-width:640px;display:none;font-size:13px}
+#help{position:fixed;inset:0;background:rgba(5,8,12,.72);z-index:70;display:none;align-items:center;justify-content:center}
+#help .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;max-width:760px;max-height:86vh;overflow-y:auto;padding:18px 24px;line-height:1.5}
+#help h2{margin:0 0 6px;font-size:17px;color:var(--amber)} #help h4{margin:14px 0 4px;color:var(--cyan)} #help p,#help li{color:#c3cad3}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;height:auto}
+  #main{grid-template-rows:auto auto auto}
+  #views{grid-template-columns:1fr;grid-template-rows:340px 300px}
+  #charts{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,180px)}
+  #strip{grid-template-columns:1fr}
+  #bar input[type=range]{width:120px}
+}
+.row.warnbox{background:rgba(255,93,93,.08);border:1px solid rgba(255,93,93,.35);border-radius:6px;padding:6px 8px}
+/* l'intestazione può andare a capo: l'area di lavoro prende lo spazio che resta */
+body{display:flex;flex-direction:column}
+header{flex:none;flex-wrap:wrap;row-gap:6px}
+#app{flex:1;min-height:0;height:auto}
+@media (max-width:1100px){#bar input[type=range]{width:140px}}
+@media (max-width:900px){body{display:block}}
+/* trascinare col dito ruota la vista 3D, invece di scorrere la pagina */
+#gl{touch-action:none}
+/* ---- Smartphone ---- */
+@media (max-width:640px){
+  header{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  header h1 small{display:none}
+  header .sp{display:none}
+  #preset{flex:1 1 150px;min-width:0;max-width:100%}
+  #bar{flex:1 1 100%;flex-wrap:wrap;row-gap:6px}
+  #bar #th{flex:1 1 120px;width:auto}
+  #expmenu{right:auto;left:0;min-width:0;width:min(280px,calc(100vw - 24px))}
+  #main{order:-1}
+  #views{grid-template-rows:320px 260px}
+  .view+.view{border-left:0}
+  #charts{grid-template-columns:1fr;grid-template-rows:repeat(6,170px)}
+  #side{border-right:0;border-top:1px solid var(--line)}
+  #tip,#toast{max-width:calc(100vw - 20px)}
+  #help .box,#tav .box{padding:14px;max-width:calc(100vw - 16px)}
+}
+</style>
+<!-- TheOfficina:icone --><link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="manifest" href="../../site.webmanifest"><meta name="theme-color" content="#2b3036">
+</head>
+<body>
+<header>
+  <h1><span>◐</span> Camma 3D <small style="color:var(--dim);font-weight:400">· simulatore di profilo</small></h1>
+  <a id="toOther" href="camma_2D.html" style="color:var(--cyan);font-size:12px" title="Apre la versione 2D con la stessa camma: poi puoi modificarla lì">2D</a>
+  <select id="preset" title="Configurazioni di esempio: puoi modificarle liberamente, l'esempio resta come base"></select>
+  <button id="bRestore" title="Riporta l'esempio ai suoi valori iniziali" disabled>↺</button>
+  <div class="sp"></div>
+  <div id="bar">
+    <button id="play">❚❚ Pausa</button>
+    <label>θ</label><input type="range" id="th" min="0" max="360" step="0.5" value="0"><span id="thv">0°</span>
+    <label title="Velocità dell'animazione (solo visiva)">anim.</label><input type="range" id="aspd" min="0.05" max="2" step="0.05" value="0.5" style="width:70px">
+  </div>
+  <span id="expwrap"><button id="expbtn">⤓ Esporta ▾</button>
+    <div id="expmenu">
+      <button data-exp="stl">STL — stampa 3D<small>solido chiuso con foro per l'albero (binario, mm)</small></button>
+      <button data-exp="step">STEP — Inventor e altri CAD<small>solido B-rep: profilo B-spline estruso, foro cilindrico</small></button>
+      <button data-exp="dxf">DXF — profilo<small>schizzo 2D da estrudere nel CAD</small></button>
+      <button data-exp="tav">Tavola di progetto…<small>viste quotate, diagramma, coordinate: PDF A3 e DXF</small></button>
+      <button data-exp="csv">CSV — tabella completa<small>profilo e grandezze grado per grado</small></button>
+    </div></span>
+  <button id="helpbtn">? Guida</button>
+</header>
+<div id="help"><div class="box">
+  <h2>Guida rapida al simulatore</h2>
+  <p>Il simulatore disegna il profilo di una <b>camma piana</b> a partire dal moto che si vuole imporre alla punteria. Ogni volta che cambi un parametro il profilo, le velocità, le accelerazioni e le forze vengono ricalcolati. Passa con il mouse sulle icone <span class="q">?</span> per la spiegazione di ogni voce.</p>
+  <h4>1 · Il flusso logico</h4>
+  <ol>
+    <li><b>Legge di moto</b>: scegli come deve salire e scendere la punteria, s(θ): alzata h, angoli di salita, sosta e discesa, forma della curva.</li>
+    <li><b>Geometria</b>: tipo di punteria e raggio base. Da questi e da s(θ) nasce il profilo, mostrato in 3D e in sezione.</li>
+    <li><b>Velocità e forze</b>: il regime non cambia la forma ma moltiplica le velocità per ω e le accelerazioni per ω²; la molla deve trattenere la punteria.</li>
+    <li><b>Verifiche</b>: nel riquadro a destra dei numeri compaiono i controlli (pallino verde = ok, giallo = attenzione, rosso = camma non realizzabile o punteria che si stacca).</li>
+  </ol>
+  <h4>2 · Le viste</h4>
+  <ul>
+    <li><b>Vista 3D</b>: trascina per ruotare, rotella per lo zoom, doppio clic per tornare alla vista iniziale.</li>
+    <li><b>Sezione</b>: la camma vista di fronte. Arancio = profilo, grigio tratteggiato = cerchio base, azzurro tratteggiato = profilo primitivo (centro della rotella), rosso = punto di contatto e normale; i puntini rossi sul profilo segnalano tratti non realizzabili.</li>
+    <li><b>Grafici</b>: tutto in funzione dell'angolo θ della camma. Le fasce colorate indicano salita (arancio) e discesa (azzurro); le fasce rosse nel grafico delle forze indicano il distacco. <b>Clicca su un grafico</b> per portare la camma a quell'angolo.</li>
+  </ul>
+  <h4>3 · Comandi in alto</h4>
+  <ul>
+    <li><b>esempi</b>: configurazioni pronte (distribuzione auto, a rullo, industriale, un caso critico).</li>
+    <li><b>Pausa/Avvia</b>, cursore <b>θ</b> (angolo della camma) e <b>anim.</b> (velocità dell'animazione, solo visiva).</li>
+    <li><b>Esporta</b>:
+      <b>STL</b> per la stampa 3D (solido chiuso con il foro per l'albero);
+      <b>STEP</b> per Inventor e gli altri CAD (solido vero, modificabile: profilo come curva B-spline, foro cilindrico);
+      <b>DXF</b> del profilo da importare in uno schizzo ed estrudere;
+      <b>Tavola di progetto</b> A3 in PDF o DXF (vista frontale e laterale quotate, diagramma delle alzate, coordinate del profilo, cartiglio);
+      <b>CSV</b> con tutte le grandezze grado per grado. L'esportazione è bloccata se il profilo non è realizzabile. Unità: mm.</li>
+  </ul>
+  <h4>4 · Convenzioni</h4>
+  <p>La camma ruota in senso orario e θ = 0 è l'inizio della salita. Unità: mm, gradi, N, giri/min. Il sistema di riferimento x-y è solidale alla camma, con l'origine nel centro di rotazione.</p>
+  <p style="text-align:right"><button id="helpclose">Chiudi</button></p>
+</div></div>
+<div id="tip"></div>
+<div id="toast"></div>
+<div id="tav"><div class="box">
+  <div class="bar"><b>Tavola di progetto</b><span class="sp"></span>
+    <button id="tavpdf">⤓ PDF (A3)</button><button id="tavdxf">⤓ DXF</button><button id="tavclose">Chiudi</button></div>
+  <div class="sheet" id="tavsheet"></div>
+</div></div>
+<div id="app">
+  <aside id="side"></aside>
+  <main id="main">
+    <div id="views">
+      <div class="view"><canvas id="gl"></canvas><div class="vtitle">Vista 3D<span class="q" data-tip="Modello 3D della camma (arancio) montata sull'albero, con la punteria (azzurro), la molla e la guida fissa. La camma è il profilo calcolato, estruso per lo spessore b.<br>Trascina per ruotare la vista, usa la rotella per lo zoom, doppio clic per il reset.">?</span></div><div class="vhint">trascina: ruota · rotella: zoom · doppio clic: reset</div></div>
+      <div class="view"><canvas id="sec"></canvas><div class="vtitle">Sezione nel piano della camma<span class="q" data-tip="La camma vista di fronte, ruotata dell'angolo θ attuale.<br>• <b>Arancio</b>: profilo della camma (la tacca indica l'asse x solidale).<br>• <b>Grigio tratteggiato</b>: cerchio base r<sub>b</sub>.<br>• <b>Azzurro tratteggiato</b>: cerchio e profilo primitivo (percorso del centro della rotella).<br>• <b>Rosso</b>: punto di contatto e normale: l'angolo fra la normale e l'asse della punteria è l'angolo di pressione α.<br>• I <b>puntini rossi</b> sul profilo indicano tratti non realizzabili (cuspide o sottotaglio).">?</span></div></div>
+    </div>
+    <div id="strip"><div id="stats"></div><div id="warn"></div></div>
+    <div id="charts"></div>
+  </main>
+</div>
+
+<script src="camma_core.js"></script>
+<script src="camma_export.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DEG = Math.PI / 180, TAU = 2 * Math.PI;
+const NP = 720;                                   // campioni del profilo (0.5°)
+
+/* ====================================================================
+   PARAMETRI E PANNELLO DI CONTROLLO
+   ==================================================================== */
+const LAWOPTS = Object.entries(CamCore.LAWS).map(([k, v]) => [k, v.nome]);
+const CONTROLS = [
+  { g: 'Geometrie impossibili', items: [
+    { id: 'lock', t: 'check', inv: true, lab: 'Permetti geometrie impossibili' },
+  ]},
+  { g: 'Punteria (cedente)', items: [
+    { id: 'type', t: 'select', lab: 'Tipo di punteria', opts: [['piattello', 'Piattello (a bicchiere)'], ['rotella', 'Rotella (a rullo)'], ['coltello', 'Coltello']] },
+    { id: 'rb', lab: 'Raggio base r<sub>b</sub>', u: 'mm', min: 5, max: 120, step: 0.5 },
+    { id: 'rr', lab: 'Raggio rotella r<sub>r</sub>', u: 'mm', min: 1, max: 50, step: 0.5, show: p => p.type === 'rotella' },
+    { id: 'e', lab: 'Eccentricità e', u: 'mm', min: -30, max: 30, step: 0.5, show: p => p.type !== 'piattello' },
+    { id: 'b', lab: 'Spessore camma b', u: 'mm', min: 4, max: 60, step: 1 },
+    { id: 'bore', lab: 'Foro albero Ø', u: 'mm', min: 2, max: 100, step: 0.5 },
+  ]},
+  { g: 'Legge di moto', items: [
+    { id: 'law', t: 'select', lab: 'Legge di alzata', opts: LAWOPTS },
+    { id: 'p', lab: 'esponente p', u: '', min: 2, max: 8, step: 1, show: p => p.law === 'pqr' },
+    { id: 'q', lab: 'esponente q', u: '', min: 3, max: 20, step: 1, show: p => p.law === 'pqr' },
+    { id: 'r', lab: 'esponente r', u: '', min: 4, max: 24, step: 1, show: p => p.law === 'pqr' },
+    { id: 'h', lab: 'Alzata h', u: 'mm', min: 1, max: 120, step: 0.5 },
+    { id: 'thH', lab: 'Angolo di salita θ<sub>h</sub>', u: '°', min: 10, max: 240, step: 1 },
+    { id: 'thA', lab: 'Sosta in alto θ<sub>a</sub>', u: '°', min: 0, max: 180, step: 1 },
+    { id: 'thD', lab: 'Angolo di discesa θ<sub>d</sub>', u: '°', min: 10, max: 240, step: 1 },
+    { id: 'thRinfo', t: 'info' },
+  ]},
+  { g: 'Velocità e forze', items: [
+    { id: 'four', t: 'check', lab: 'Camma di distribuzione (gira a metà dei giri motore)' },
+    { id: 'rpm', lab: 'Regime', u: 'giri/min', min: 20, max: 12000, step: 10 },
+    { id: 'M', lab: 'Massa equivalente M', u: 'g', min: 10, max: 5000, step: 5 },
+    { id: 'K', lab: 'Rigidezza molla K', u: 'N/mm', min: 0.5, max: 200, step: 0.5 },
+    { id: 'F0', lab: 'Precarico molla F<sub>0</sub>', u: 'N', min: 0, max: 2000, step: 5 },
+    { id: 'dyninfo', t: 'info' },
+  ]},
+];
+
+const TIPS = {
+  type: "<b>Tipo di punteria</b> (il cedente a contatto con la camma).<br>• <b>Piattello</b>: faccia piana, è la punteria a bicchiere dei motori. Angolo di pressione sempre nullo, ma serve un raggio base abbastanza grande.<br>• <b>Rotella</b>: rullo che rotola, poco attrito. Il suo centro descrive il <i>profilo primitivo</i>.<br>• <b>Coltello</b>: una punta. Il profilo coincide con la traiettoria della punta; è il caso didattico.",
+  rb: "<b>Raggio del cerchio base</b>: il cerchio più grande, centrato sull'asse, tutto contenuto nella camma. Quando la punteria vi appoggia è a riposo (s = 0).<br>Aumentandolo si riducono l'angolo di pressione e il rischio di cuspidi, ma la camma diventa più ingombrante.",
+  rr: "<b>Raggio della rotella</b>. Il profilo della camma è la curva parallela al profilo primitivo, spostata verso l'interno di r<sub>r</sub>.<br>Se nei tratti convessi r<sub>r</sub> supera il raggio di curvatura del profilo primitivo si ha <b>sottotaglio</b>: la rotella non riesce a seguire la camma.",
+  e: "<b>Eccentricità</b>: distanza fra l'asse della punteria e il centro della camma (0 = punteria centrata).<br>Con il segno giusto riduce l'angolo di pressione in salita, ma lo aumenta in discesa. Con il piattello non ha effetto.",
+  b: "<b>Spessore della camma</b> lungo l'albero. Non cambia la forma del profilo, ma distribuisce la forza di contatto: più è largo, più bassa è la pressione di Hertz.",
+  law: "<b>Legge di alzata s(θ)</b>: come sale e scende la punteria. A parità di alzata, la forma della curva decide velocità e accelerazioni.<br>Le leggi 'dolci' (cicloidale, 3-4-5, p-q-r) partono e arrivano con accelerazione nulla: meno urti e vibrazioni. La velocità costante produce urti.<br>Formule (x = θ/θ<sub>h</sub> da 0 a 1; la discesa è la stessa curva al contrario):<br>• cicloidale: s = h·[x − sin(2πx)/(2π)]<br>• <b>polinomiale 3-4-5</b>: s = h·(10x<sup>3</sup> − 15x<sup>4</sup> + 6x<sup>5</sup>): esponenti 3, 4, 5 e coefficienti 10, −15, 6.<br>• <b>polinomiale p-q-r (motori)</b>: s = h·(1 + C<sub>p</sub>u<sup>p</sup> + C<sub>q</sub>u<sup>q</sup> + C<sub>r</sub>u<sup>r</sup>), con u = 1 − x. Con p-q-r = 2-10-12: s = h·(1 − 1.5u<sup>2</sup> + 1.5u<sup>10</sup> − u<sup>12</sup>).<br>Coefficienti: C<sub>p</sub> = −qr/[(q−p)(r−p)], &nbsp;C<sub>q</sub> = pr/[(q−p)(r−q)], &nbsp;C<sub>r</sub> = −pq/[(r−p)(r−q)].",
+  p: "<b>Esponente p</b> del polinomio y = s/h = 1 + C<sub>p</sub>u<sup>p</sup> + C<sub>q</sub>u<sup>q</sup> + C<sub>r</sub>u<sup>r</sup>, u = 1 − θ/θ<sub>h</sub> (u = 0 in cima). I coefficienti si ricavano da y(1) = 0, y′(1) = 0, y″(1) = 0 (partenza da ferma, senza scatti):<br>C<sub>p</sub> = −qr/[(q−p)(r−p)], &nbsp;C<sub>q</sub> = pr/[(q−p)(r−q)], &nbsp;C<sub>r</sub> = −pq/[(r−p)(r−q)].<br>Vicino alla cima domina C<sub>p</sub>u<sup>p</sup>: con p = 2 la decelerazione in cima vale 2C<sub>p</sub>·h/θ<sub>h</sub>². Il polinomio attuale è scritto sotto gli angoli.",
+  q: "<b>Esponente q</b> del polinomio (q &gt; p). Con q ed r alti l'accelerazione positiva si concentra vicino all'apertura. Coefficienti: C<sub>p</sub> = −qr/[(q−p)(r−p)], &nbsp;C<sub>q</sub> = pr/[(q−p)(r−q)], &nbsp;C<sub>r</sub> = −pq/[(r−p)(r−q)].",
+  r: "<b>Esponente r</b> del polinomio (r &gt; q). Classico per le valvole: 2-10-12, cioè y = 1 − 1.5u<sup>2</sup> + 1.5u<sup>10</sup> − u<sup>12</sup>.",
+  h: "<b>Alzata</b>: di quanto sale al massimo la punteria. Per una valvola di automobile vale tipicamente 8–12 mm.",
+  thH: "<b>Angolo di salita θ<sub>h</sub></b>: di quanto ruota la camma mentre la punteria sale da 0 ad h.<br>Più è ampio, più la salita è lenta: la velocità cala in proporzione, l'accelerazione con il quadrato.",
+  thA: "<b>Sosta in alto θ<sub>a</sub></b>: angolo in cui la punteria resta ferma alla massima alzata. Nelle camme di distribuzione di solito è zero.",
+  thD: "<b>Angolo di discesa θ<sub>d</sub></b>: rotazione in cui la punteria torna da h a 0. Il resto del giro, θ<sub>r</sub>, è riposo sul cerchio base.",
+  four: "Se è attivo, il regime inserito è quello dell'<b>albero motore</b> e la camma gira a metà dei suoi giri (motore a 4 tempi).<br>Se è disattivo, il regime è direttamente quello della camma.",
+  rpm: "<b>Regime di rotazione</b>. Non cambia la forma della camma, ma la velocità della punteria cresce con ω e l'accelerazione con ω²: a regime doppio le forze d'inerzia diventano quattro volte più grandi.",
+  M: "<b>Massa equivalente</b> che si muove con la punteria: valvola + punteria + circa 1/3 della molla. Moltiplicata per l'accelerazione dà la forza d'inerzia.",
+  K: "<b>Rigidezza della molla</b>: quanti newton in più per ogni mm di compressione. Forza della molla F = F<sub>0</sub> + K·s.",
+  bore: "<b>Diametro del foro per l'albero</b>, usato nel modello 3D e in tutti gli export (STL, STEP, DXF, tavola). Resta sempre almeno 2 mm di materiale fra il foro e il cerchio base: il massimo è 2·(r<sub>b</sub> − 2).",
+  lock: "Se <b>non</b> è spuntato, i cursori si fermano sull'ultimo valore che dà un profilo realizzabile e il motivo compare nel riquadro delle verifiche.<br>Sono bloccati: |e| ≥ r<sub>0</sub>, profilo autointersecante, cuspide del piattello (r<sub>b</sub> + s + s″ ≤ 0), sottotaglio della rotella (ρ<sub>0</sub> < r<sub>r</sub>), angolo di pressione ≥ 60°.<br>Se cambi tipo di punteria o legge e il profilo diventa impossibile, r<sub>b</sub> viene portato al minimo che funziona. Spuntalo per andare oltre il limite: il profilo impossibile viene mostrato lo stesso (camma reale lavorabile + curva teorica tratteggiata in rosso) e segnalato in rosso nelle verifiche.<br>Il distacco dinamico non è mai bloccato: dipende dal regime, non dalla geometria.",
+  F0: "<b>Precarico</b>: forza della molla con la punteria a riposo (s = 0). Serve a garantire il contatto anche alle alzate piccole."
+};
+const qI = t => t ? `<span class="q" data-tip="${t.replace(/"/g, '&quot;')}">?</span>` : '';
+const PRESETS = {
+  'Distribuzione auto · punteria a bicchiere': { type: 'piattello', rb: 20, rr: 8, e: 0, b: 14, law: 'pqr', p: 2, q: 10, r: 12, h: 9, thH: 60, thA: 0, thD: 60, four: true, rpm: 6000, M: 120, K: 40, F0: 250, bore: 16 },
+  'Distribuzione a rullo': { type: 'rotella', rb: 18, rr: 9, e: 0, b: 14, law: 'poly345', p: 2, q: 10, r: 12, h: 9, thH: 70, thA: 0, thD: 70, four: true, rpm: 6000, M: 150, K: 45, F0: 280, bore: 14 },
+  'Camma industriale a rullo': { type: 'rotella', rb: 50, rr: 30, e: 0, b: 25, law: 'armonico', p: 2, q: 10, r: 12, h: 100, thH: 120, thA: 60, thD: 90, four: false, rpm: 60, M: 3000, K: 2, F0: 150, bore: 30 },
+  'Caso critico: cicloidale su piattello': { type: 'piattello', rb: 16, rr: 8, e: 0, b: 14, law: 'cicloidale', p: 2, q: 10, r: 12, h: 9, thH: 55, thA: 0, thD: 55, four: true, rpm: 7000, M: 120, K: 30, F0: 150, bore: 12 },
+  'Coltello eccentrico': { type: 'coltello', rb: 30, rr: 8, e: -8, b: 12, law: 'cicloidale', p: 2, q: 10, r: 12, h: 20, thH: 100, thA: 30, thD: 100, four: false, rpm: 300, M: 400, K: 5, F0: 40, bore: 20 },
+};
+const prm = Object.assign({ lock: true }, PRESETS['Distribuzione auto · punteria a bicchiere']);
+
+function buildPanel() {
+  const side = $('side');
+  for (const grp of CONTROLS) {
+    const h = document.createElement('h3'); h.textContent = grp.g; side.appendChild(h);
+    for (const c of grp.items) {
+      const row = document.createElement('div'); row.className = 'row' + (c.id === 'lock' ? ' warnbox' : ''); row.id = 'row_' + c.id;
+      if (c.t === 'select') {
+        row.innerHTML = `<div class="lab"><label>${c.lab}${qI(TIPS[c.id])}</label></div><select id="in_${c.id}">${c.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+      } else if (c.t === 'check') {
+        row.className += ' chk';
+        row.innerHTML = `<label><input type="checkbox" id="in_${c.id}">${c.lab}${qI(TIPS[c.id])}</label>`;
+      } else if (c.t === 'info') {
+        row.innerHTML = `<div class="info" id="in_${c.id}"></div>`;
+      } else {
+        row.innerHTML = `<div class="lab"><label>${c.lab}${qI(TIPS[c.id])}</label><span><input type="number" id="num_${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"> <span class="u">${c.u}</span></span></div>
+          <input type="range" id="in_${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">`;
+      }
+      side.appendChild(row);
+      const inp = $('in_' + c.id);
+      CTRL[c.id] = c;
+      if (c.t === 'select') inp.onchange = () => { const prev = Object.assign({}, prm); prm[c.id] = inp.value; changed(c.id, prev); };
+      else if (c.t === 'check') inp.onchange = () => { prm[c.id] = c.inv ? !inp.checked : inp.checked; changed(c.id); };
+      else if (c.t !== 'info') {
+        const num = $('num_' + c.id);
+        inp.oninput = () => { const prev = Object.assign({}, prm); prm[c.id] = +inp.value; num.value = inp.value; changed(c.id, prev); };
+        num.onchange = () => { let v = +num.value; if (!isFinite(v)) return; v = Math.min(c.max, Math.max(c.min, v)); const prev = Object.assign({}, prm); prm[c.id] = v; changed(c.id, prev); };
+      }
+    }
+  }
+  const ps = $('preset');
+  ps.innerHTML = '<option value="">— esempi —</option>' + Object.keys(PRESETS).map(k => `<option value="${k}">${k}</option>`).join('');
+  ps.onchange = () => { if (ps.value) { curPreset = ps.value; Object.assign(prm, PRESETS[ps.value]); changed('preset'); } };
+  $('bRestore').onclick = () => { if (curPreset) { Object.assign(prm, PRESETS[curPreset]); changed('preset'); } };
+}
+
+function syncPanel() {
+  for (const grp of CONTROLS) for (const c of grp.items) {
+    const row = $('row_' + c.id);
+    if (c.show) row.style.display = c.show(prm) ? '' : 'none';
+    if (c.t === 'info') continue;
+    const inp = $('in_' + c.id);
+    if (c.t === 'check') inp.checked = c.inv ? !prm[c.id] : !!prm[c.id];
+    else { inp.value = prm[c.id]; if ($('num_' + c.id)) $('num_' + c.id).value = prm[c.id]; }
+  }
+}
+
+/* vincoli tra parametri: somma degli angoli ≤ 360°, esponenti p<q<r */
+function enforce(src, q = prm) {
+  const others = { thH: ['thA', 'thD'], thA: ['thD', 'thH'], thD: ['thA', 'thH'] }[src] || ['thA', 'thD'];
+  for (const k of others) {
+    const over = q.thH + q.thA + q.thD - 360;
+    if (over <= 0) break;
+    const lo = k === 'thA' ? 0 : 10;
+    q[k] = Math.max(lo, q[k] - over);
+  }
+  if (q.q <= q.p) q.q = q.p + 1;
+  if (q.r <= q.q) q.r = q.q + 1;
+  const boreMax = Math.max(2, 2 * (q.rb - 2));                       // almeno 2 mm di materiale attorno al foro
+  if (!(q.bore > 0)) q.bore = Math.min(16, boreMax);
+  if (q.bore > boreMax) q.bore = boreMax;
+}
+
+/* vincoli geometrici: un cursore si ferma sull'ultimo valore che dà un profilo realizzabile */
+const CTRL = {};
+let blockMsg = null;
+function geomOf(q) {
+  const P = { h: q.h, thH: q.thH * DEG, thA: q.thA * DEG, thD: q.thD * DEG, law: q.law, p: q.p, q: q.q, r: q.r };
+  const G = { type: q.type, rb: q.rb, rr: q.rr, e: q.type === 'piattello' ? 0 : q.e };
+  return { an: CamCore.analyze(CamCore.computeProfile(P, G, 360), G), G };
+}
+const okOf = q => geomOf(q).an.buildable;
+const plainLab = h => h.replace(/<sub>(.*?)<\/sub>/g, '$1').replace(/<[^>]+>/g, '');
+const techWhy = g => CamCore.reasons(g.an, g.G).map(w => w.tech).join(' ');
+function applyLock(src, prev) {
+  if (src !== 'lock') blockMsg = null;
+  if (!prm.lock || !prev || !CTRL[src] || !okOf(prev) || okOf(prm)) return;
+  const c = CTRL[src];
+  if (c.t !== 'select') {
+    const test = v => { const q = Object.assign({}, prev, { [src]: v }); enforce(src, q); return okOf(q); };
+    const req = prm[src], v = CamCore.searchLimit(test, prev[src], req, c.step, c.min);
+    const past = Object.assign({}, prev, { [src]: v + Math.sign(req - v) * c.step }); enforce(src, past);
+    const gp = geomOf(past), why = gp.an.buildable ? techWhy(geomOf(prm)) : techWhy(gp);
+    const q = Object.assign({}, prev, { [src]: v }); enforce(src, q); Object.assign(prm, q);
+    blockMsg = `🔒 <b>${plainLab(c.lab)}</b> fermato a <b>${v} ${c.u}</b>. Oltre: ${why}`;
+  } else {
+    const why = techWhy(geomOf(prm)), opt = plainLab((c.opts.find(o => o[0] === String(prm[src])) || ['', prm[src]])[1]);
+    const test = rb => okOf(Object.assign({}, prm, { rb }));
+    if (test(120)) {
+      const rb = CamCore.searchLimit(test, 120, prm.rb, 0.5, 5), old = prm.rb; prm.rb = rb;
+      blockMsg = `🔒 Con “${opt}” il profilo precedente non era realizzabile (${why}) r<sub>b</sub> portato da ${old} a <b>${rb} mm</b> (minimo ammissibile).`;
+    } else {
+      Object.assign(prm, prev);
+      blockMsg = `🔒 Scelta “${opt}” annullata: ${why} Nemmeno aumentando r<sub>b</sub> il profilo diventa realizzabile.`;
+    }
+  }
+}
+
+/* ====================================================================
+   CALCOLO
+   ==================================================================== */
+let S = null;          // stato calcolato
+function compute() {
+  const P = { h: prm.h, thH: prm.thH * DEG, thA: prm.thA * DEG, thD: prm.thD * DEG, law: prm.law, p: prm.p, q: prm.q, r: prm.r };
+  const G = { type: prm.type, rb: prm.rb, rr: prm.rr, e: prm.type === 'piattello' ? 0 : prm.e };
+  const prof = CamCore.computeProfile(P, G, NP);
+  const D = { rpmMotore: prm.four ? prm.rpm : 2 * prm.rpm, M: prm.M / 1000, K: prm.K, F0: prm.F0, Fe: 0,
+              b: prm.b, E: 210000, nu: 0.3, l1: Math.max(10, prm.rb * 0.5), l2: Math.max(25, prm.rb), mu: 0.08 };
+  const dyn = CamCore.dynamics(prof, G, D);
+  const coef = CamCore.lawCoefficients(P);
+  const motion = CamCore.makeMotion(P);
+  const r0 = G.rb + (G.type === 'rotella' ? G.rr : 0);
+  const rE = Math.sqrt(Math.max(r0 * r0 - G.e * G.e, 0));
+  const an0 = CamCore.analyze(prof, G);
+  const real = an0.buildable ? null : CamCore.realCam(prof, G);   // camma che si otterrebbe davvero lavorandola
+  S = { P, G, D, prof, dyn, coef, motion, r0, rE, real };
+  S.stats = computeStats();
+  buildCamMesh();
+  buildFollowerStatic();
+  renderStats();
+  buildCharts();
+}
+
+function computeStats() {
+  const { prof, dyn, G, P } = S;
+  const st = {};
+  st.vmax = Math.max(...dyn.res.map(r => Math.abs(r.v)));
+  st.apos = Math.max(...dyn.res.map(r => r.a));
+  st.aneg = Math.min(...dyn.res.map(r => r.a));
+  st.amax = Math.max(...prof.map(q => Math.abs(q.alpha))) / DEG;
+  // raggio di curvatura minimo sui tratti convessi (rho0>0)
+  const conv = prof.filter(q => q.rho0 > 0);
+  st.rhoMin = Math.min(...prof.map(q => q.rho));
+  st.rhoConvMin = conv.length ? Math.min(...conv.map(q => q.rho)) : NaN;
+  st.rho0ConvMin = conv.length ? Math.min(...conv.map(q => q.rho0)) : NaN;
+  st.concave = prof.some(q => q.rho0 < 0);
+  st.Fnmax = Math.max(...dyn.res.map(r => isFinite(r.Fn) ? r.Fn : 0));
+  st.Fnmin = Math.min(...dyn.res.map(r => r.Fn));
+  st.pH = Math.max(...dyn.res.map(r => isFinite(r.pH) ? r.pH : 0));
+  st.Rmax = Math.max(...prof.map(q => Math.hypot(q.x, q.y)));
+  st.s1max = Math.max(...prof.map(q => Math.abs(q.s1)));
+  // raggio base minimo per il piattello: rb + s + s'' > 0
+  st.rbMinFlat = Math.max(...prof.map(q => -(q.s + q.s2)));
+  // salti di accelerazione (jerk infinito)
+  // un salto vero è un gradino isolato, molto più grande delle variazioni vicine
+  const s2max = Math.max(...prof.map(q => Math.abs(q.s2))) || 1, n = prof.length;
+  const dj = prof.map((q, i) => Math.abs(prof[(i + 1) % n].s2 - q.s2));
+  st.jerkJump = dj.some((d, i) => d > 0.1 * s2max && d > 4 * Math.max(dj[(i - 1 + n) % n], dj[(i + 1) % n]));
+  // intervalli di distacco
+  st.detach = [];
+  let inD = false, start = 0;
+  dyn.res.forEach((r, i) => {
+    const bad = r.FP < 0;
+    if (bad && !inD) { inD = true; start = prof[i].th; }
+    if (!bad && inD) { inD = false; st.detach.push([start, prof[i].th]); }
+  });
+  if (inD) st.detach.push([start, TAU]);
+  st.opening = prm.thH + prm.thA + prm.thD;
+  return st;
+}
+
+const fmt = (v, d = 1) => !isFinite(v) ? '—' : Math.abs(v) >= 1e4 ? v.toExponential(2) : v.toFixed(d);
+
+function renderStats() {
+  const st = S.stats, dyn = S.dyn, c = S.coef;
+  const cams = dyn.omega * 60 / TAU;
+  const items = [
+    [fmt(st.opening, 0) + '°' + (prm.four ? ` <small>(${fmt(2 * st.opening, 0)}° albero)</small>` : ''), 'durata alzata (camma)', 'Angolo di camma in cui la punteria è sollevata: θ<sub>h</sub> + θ<sub>a</sub> + θ<sub>d</sub>. Tra parentesi il valore sull\'albero motore, che è il doppio.'],
+    [fmt(cams, 0) + ' <small>giri/min</small>', 'velocità camma ω=' + fmt(dyn.omega, 1) + ' rad/s', 'Velocità di rotazione della camma, in giri/min e in rad/s (ω = 2π·giri/60).'],
+    [fmt(st.vmax, 2) + ' <small>m/s</small>', 'velocità max punteria', 'Massima velocità della punteria: v = ω·s′, dove s′ = ds/dθ è la pendenza del diagramma delle alzate.'],
+    [fmt(st.apos, 0) + ' / ' + fmt(st.aneg, 0), 'accel. max / min [m/s²]', 'Accelerazione della punteria: a = ω²·s″.<br><b>Positiva</b>: la camma spinge la punteria verso l\'alto.<br><b>Negativa</b>: la punteria decelera e tende a staccarsi; deve trattenerla la molla.'],
+    [fmt(st.aneg / 9.81, 0) + ' g', 'decelerazione max', 'La decelerazione massima espressa in multipli di g = 9.81 m/s². Nelle valvole si arriva a centinaia di g.'],
+    [`${fmt(c.Cv, 2)} · ${fmt(c.CaPlus, 2)} · ${fmt(c.CaMinus, 2)}`, 'C<sub>v</sub> · C<sub>a+</sub> · C<sub>a−</sub> (legge)', 'Coefficienti adimensionali della legge, che dipendono solo dalla forma della curva:<br>v<sub>max</sub> = C<sub>v</sub>·h·ω/θ<sub>h</sub><br>a<sub>max</sub> = C<sub>a+</sub>·h·ω²/θ<sub>h</sub>²<br>a<sub>min</sub> = C<sub>a−</sub>·h·ω²/θ<sub>h</sub>²<br>Valori più piccoli significano forze d\'inerzia minori.'],
+    [fmt(st.amax, 1) + '°', 'angolo di pressione max', 'Angolo fra la forza di contatto (perpendicolare al profilo) e l\'asse della punteria.<br>Oltre circa 30° la spinta laterale sulla guida causa attrito, usura e rischio di impuntamento. Per il piattello vale sempre 0.'],
+    [fmt(S.G.type === 'piattello' ? st.rhoMin : st.rhoConvMin, 1) + ' <small>mm</small>', S.G.type === 'piattello' ? 'raggio di curvatura min' : 'ρ<sub>c</sub> min (tratti convessi)', 'Raggio del cerchio che meglio approssima il profilo nel punto di contatto.<br>Se è piccolo la pressione di contatto è alta. È negativo nei tratti concavi. Con il piattello deve restare sempre > 0 (ρ<sub>c</sub> = r<sub>b</sub> + s + s″), altrimenti il profilo ha una cuspide.'],
+    [fmt(st.Fnmax, 0) + ' <small>N</small>', 'forza di contatto max', 'Forza scambiata fra camma e punteria, perpendicolare al profilo. Comprende molla, inerzia e attrito nella guida: F<sub>n</sub> ≈ (F<sub>0</sub> + K·s + M·a)/cos α.'],
+    [fmt(st.pH, 0) + ' <small>MPa</small>', 'pressione di Hertz max', 'Pressione massima nella piccola zona di contatto, secondo la teoria di Hertz (acciaio su acciaio, larghezza b).<br>Per camme temprate conviene restare sotto circa 1200–1500 MPa.'],
+    [fmt(prm.four ? dyn.rpmCritico : dyn.rpmCritico / 2, 0) + ' <small>giri/min</small>', 'regime di distacco', 'Regime oltre il quale la molla non riesce più a trattenere la punteria nelle fasi di decelerazione (<b>sfarfallamento</b> della valvola):<br>F<sub>0</sub> + K·s = M·ω²·|s″|.'],
+  ];
+  $('stats').innerHTML = items.map(([v, l, t]) => `<div class="st"><b>${v}</b><small>${l}${qI(t)}</small></div>`).join('');
+
+  // --- diagnostica ---
+  const W = [];
+  const G = S.G;
+  if (blockMsg) W.push(['blk', blockMsg]);
+  const AN = CamCore.analyze(S.prof, G);
+  if (S.real) W.push(['e', `Camma reale: lavorando il pezzo con ${G.type === 'rotella' ? 'una mola grande come la rotella' : 'un utensile piano'} il cappio sparisce e la punteria sale solo <b>${fmt(S.real.peak, 2)} mm</b> invece di ${fmt(prm.h, 2)} mm` + (S.real.zone ? ` (fino a ${fmt(S.real.loss, 2)} mm in meno fra ${fmt(S.real.zone[0] / DEG, 0)}° e ${fmt(S.real.zone[1] / DEG, 0)}°, su uno spigolo della camma)` : '') + '. La vista mostra la camma reale; il tratteggio rosso è la curva teorica.']);
+  for (const w of CamCore.reasons(AN, G)) if (w.code === 'e' || w.code === 'cross' || w.code === 'jam') W.push(['e', 'Profilo NON realizzabile: ' + w.tech]);
+  if (G.type === 'piattello') {
+    if (st.rhoMin <= 0) W.push(['e', `Profilo NON realizzabile: r<sub>b</sub>+s+s″ &lt; 0 (cuspide). Serve r<sub>b</sub> &gt; ${fmt(st.rbMinFlat + 1, 1)} mm, oppure θ<sub>h</sub> più ampio o una legge più dolce.`]);
+    else W.push(['o', `Profilo convesso: ρ<sub>c</sub> min = ${fmt(st.rhoMin, 1)} mm (r<sub>b</sub> minimo teorico ${fmt(Math.max(0, st.rbMinFlat), 1)} mm).`]);
+    W.push(['i', `Diametro minimo del piattello ≈ ${fmt(2 * (st.s1max + 1), 1)} mm (il contatto si sposta fino a |s′| = ${fmt(st.s1max, 1)} mm dall'asse).`]);
+  } else {
+    if (G.type === 'rotella' && st.rho0ConvMin < G.rr) W.push(['e', `Sottotaglio: il profilo primitivo ha ρ<sub>0</sub> = ${fmt(st.rho0ConvMin, 1)} mm &lt; r<sub>r</sub>. Riduci la rotella o aumenta r<sub>b</sub>.`]);
+    else if (G.type === 'rotella') W.push(['o', `Nessun sottotaglio: ρ<sub>0</sub> min (convesso) = ${fmt(st.rho0ConvMin, 1)} mm &gt; r<sub>r</sub>.`]);
+    if (st.concave) W.push(['i', 'Il profilo ha tratti concavi: la mola/fresa deve avere raggio minore della concavità.']);
+    if (st.amax > 30) W.push(['w', `Angolo di pressione ${fmt(st.amax, 1)}° &gt; 30°: forti spinte laterali sulla guida. Aumenta r<sub>b</sub> o θ<sub>h</sub>, o usa l'eccentricità.`]);
+    else W.push(['o', `Angolo di pressione accettabile (${fmt(st.amax, 1)}° ≤ 30°).`]);
+    if (G.e !== 0 && G.type !== 'piattello') W.push(['i', `Eccentricità: con la camma che gira in senso orario, in salita α si riduce se e &lt; 0 (asse spostato a sinistra); qui e ${G.e > 0 ? '&gt;' : '&lt;'} 0.`]);
+  }
+  if (st.detach.length) {
+    const iv = st.detach.map(([a, b]) => `${fmt(a / DEG, 0)}°–${fmt(b / DEG, 0)}°`).join(', ');
+    W.push(['e', `Distacco della punteria (la molla non trattiene l'inerzia) per θ ≈ ${iv}. Aumenta K o F<sub>0</sub>, o riduci il regime.`]);
+  } else if (isFinite(S.dyn.rpmCritico)) {
+    const cur = prm.four ? prm.rpm : prm.rpm, crit = prm.four ? S.dyn.rpmCritico : S.dyn.rpmCritico / 2;
+    W.push(['o', `Contatto sempre garantito; margine sul regime: ${fmt((crit / cur - 1) * 100, 0)}%.`]);
+  }
+  if (st.pH > 1400) W.push(['w', `Pressione di Hertz ${fmt(st.pH, 0)} MPa elevata per acciaio temprato (≈1200–1500 MPa): aumenta b o la curvatura.`]);
+  if (prm.law === 'costante') W.push(['e', 'Velocità costante: la velocità salta a inizio/fine salita → accelerazione teoricamente infinita (urti).']);
+  else if (st.jerkJump) W.push(['w', "L'accelerazione ha salti (jerk infinito): vibrazioni e rumore ad alta velocità. Preferire cicloidale o polinomiale."]);
+  $('warn').innerHTML = W.map(([k, t]) => `<div class="${k}">${t}</div>`).join('');
+
+  const thR = 360 - prm.thH - prm.thA - prm.thD;
+  $('in_thRinfo').innerHTML = `Riposo sul cerchio base θ<sub>r</sub> = ${thR.toFixed(0)}°<br>Legge in salita: ${CamCore.lawFormulaHTML(prm.law, prm.p, prm.q, prm.r)}`;
+  $('in_dyninfo').innerHTML = `ω camma = ${fmt(S.dyn.omega, 1)} rad/s. Forza molla: F = F<sub>0</sub> + K·s; M include valvola, punteria e ⅓ della molla.`;
+}
+
+/* ====================================================================
+   WEBGL — renderer minimale senza dipendenze
+   ==================================================================== */
+const glc = $('gl');
+const gl = glc.getContext('webgl', { antialias: true });
+const VS = `attribute vec3 aP; attribute vec3 aN; uniform mat4 uVP; uniform mat4 uM; varying vec3 vN; varying vec3 vW;
+void main(){ vec4 w = uM*vec4(aP,1.0); vW = w.xyz; vN = (uM*vec4(aN,0.0)).xyz; gl_Position = uVP*w; }`;
+const FS = `precision mediump float; varying vec3 vN; varying vec3 vW; uniform vec3 uC; uniform vec3 uEye; uniform float uS;
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(uEye - vW); if (dot(n,v) < 0.0) n = -n;
+ vec3 L1 = normalize(vec3(0.45,0.85,0.55)); vec3 L2 = normalize(vec3(-0.7,0.15,-0.5));
+ float d = max(dot(n,L1),0.0)*0.78 + max(dot(n,L2),0.0)*0.32 + 0.16;
+ float sp = pow(max(dot(n, normalize(L1+v)),0.0), 48.0)*uS;
+ float rim = pow(1.0 - max(dot(n,v),0.0), 3.0)*0.22;
+ gl_FragColor = vec4(uC*d + vec3(sp) + rim*vec3(0.45,0.65,0.9), 1.0); }`;
+function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+const loc = { aP: gl.getAttribLocation(prog, 'aP'), aN: gl.getAttribLocation(prog, 'aN'),
+  uVP: gl.getUniformLocation(prog, 'uVP'), uM: gl.getUniformLocation(prog, 'uM'), uC: gl.getUniformLocation(prog, 'uC'),
+  uEye: gl.getUniformLocation(prog, 'uEye'), uS: gl.getUniformLocation(prog, 'uS') };
+
+/* --- matrici 4x4 (colonna-maggiore) --- */
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
+  persp(f, asp, n, fa) { const t = 1 / Math.tan(f / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]); },
+  look(e, c, u) {
+    let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]]; let l = Math.hypot(...z); z = z.map(v => v / l);
+    let x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]]; l = Math.hypot(...x); x = x.map(v => v / l);
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+      -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+  },
+  rotZ(a, tx = 0, ty = 0) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, tx, ty, 0, 1]); },
+  tr(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); },
+};
+
+/* --- costruzione mesh (triangoli non indicizzati, [px,py,pz,nx,ny,nz]) --- */
+class MB {
+  constructor() { this.a = []; this.tris = []; }
+  v(p, n) { this.a.push(p[0], p[1], p[2], n[0], n[1], n[2]); }
+  tri(p1, p2, p3, n1, n2, n3) { this.v(p1, n1); this.v(p2, n2 || n1); this.v(p3, n3 || n1); this.tris.push([p1, p2, p3]); }
+  quad(p1, p2, p3, p4, n1, n2, n3, n4) { this.tri(p1, p2, p3, n1, n2, n3); this.tri(p1, p3, p4, n1, n3 || n2, n4 || n1); }
+  // cilindro lungo 'x'|'y'|'z', centrato in c
+  cyl(ax, c, R, L, seg = 40) {
+    const map = ax === 'z' ? (a, b, w) => [a, b, w] : ax === 'y' ? (a, b, w) => [a, w, b] : (a, b, w) => [w, a, b];
+    const P = (a, b, w) => { const m = map(a, b, w); return [m[0] + c[0], m[1] + c[1], m[2] + c[2]]; };
+    for (let i = 0; i < seg; i++) {
+      const a0 = TAU * i / seg, a1 = TAU * (i + 1) / seg;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      this.quad(P(R * c0, R * s0, -L / 2), P(R * c1, R * s1, -L / 2), P(R * c1, R * s1, L / 2), P(R * c0, R * s0, L / 2),
+        map(c0, s0, 0), map(c1, s1, 0), map(c1, s1, 0), map(c0, s0, 0));
+      for (const w of [-L / 2, L / 2]) this.tri(P(0, 0, w), P(R * c0, R * s0, w), P(R * c1, R * s1, w), map(0, 0, Math.sign(w)));
+    }
+  }
+  box(x0, x1, y0, y1, z0, z1) {
+    const q = (a, b, c, d, n) => this.quad(a, b, c, d, n);
+    q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1]); q([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [0, 0, -1]);
+    q([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0]); q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0]);
+    q([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [1, 0, 0]); q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]);
+  }
+  // prisma da poligono convesso (x,y) estruso in z∈[z0,z1]
+  prism(poly, z0, z1) {
+    const n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % n], t = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...t);
+      const nn = [t[1] / l, -t[0] / l, 0];
+      this.quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1], nn);
+    }
+    for (let i = 1; i < n - 1; i++) {
+      this.tri([poly[0][0], poly[0][1], z1], [poly[i][0], poly[i][1], z1], [poly[i + 1][0], poly[i + 1][1], z1], [0, 0, 1]);
+      this.tri([poly[0][0], poly[0][1], z0], [poly[i + 1][0], poly[i + 1][1], z0], [poly[i][0], poly[i][1], z0], [0, 0, -1]);
+    }
+  }
+  // tubo lungo una polilinea (molla)
+  tube(pts, r, seg = 8) {
+    const rings = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let T = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; let l = Math.hypot(...T); T = T.map(v => v / l);
+      let N = [T[1] * 0 - T[2] * 1, T[2] * 0 - T[0] * 0, T[0] * 1 - T[1] * 0]; l = Math.hypot(...N) || 1; N = N.map(v => v / l);
+      const B = [T[1] * N[2] - T[2] * N[1], T[2] * N[0] - T[0] * N[2], T[0] * N[1] - T[1] * N[0]];
+      const ring = [];
+      for (let k = 0; k <= seg; k++) {
+        const an = TAU * k / seg, c = Math.cos(an), s = Math.sin(an);
+        const n = [N[0] * c + B[0] * s, N[1] * c + B[1] * s, N[2] * c + B[2] * s];
+        ring.push([[pts[i][0] + r * n[0], pts[i][1] + r * n[1], pts[i][2] + r * n[2]], n]);
+      }
+      rings.push(ring);
+    }
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) {
+      const A = rings[i][k], B2 = rings[i][k + 1], C2 = rings[i + 1][k + 1], D2 = rings[i + 1][k];
+      this.quad(A[0], B2[0], C2[0], D2[0], A[1], B2[1], C2[1], D2[1]);
+    }
+  }
+}
+class Mesh {
+  constructor() { this.buf = gl.createBuffer(); this.n = 0; this.tris = []; }
+  set(mb) { gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.a), gl.DYNAMIC_DRAW); this.n = mb.a.length / 6; this.tris = mb.tris; return this; }
+  draw(model, col, spec = 0.5) {
+    if (!this.n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 24, 12);
+    gl.uniformMatrix4fv(loc.uM, false, model); gl.uniform3fv(loc.uC, col); gl.uniform1f(loc.uS, spec);
+    gl.drawArrays(gl.TRIANGLES, 0, this.n);
+  }
+}
+const meshCam = new Mesh(), meshShaft = new Mesh(), meshFol = new Mesh(), meshGuide = new Mesh(), meshSpring = new Mesh();
+const COL = { cam: [0.80, 0.70, 0.52], shaft: [0.46, 0.49, 0.54], fol: [0.52, 0.68, 0.80], guide: [0.30, 0.33, 0.38], spring: [0.86, 0.52, 0.22] };
+
+/* --- camma: estrusione del profilo --- */
+// alzata effettiva all'angolo th: sulla camma reale se quella teorica è impossibile
+function sAt(th) {
+  if (!S.real) return S.motion(th)[0];
+  const f = (((th % TAU) + TAU) % TAU) / TAU * NP, i = Math.floor(f) % NP, j = (i + 1) % NP, u = f - Math.floor(f);
+  return S.real.sReal[i] * (1 - u) + S.real.sReal[j] * u;
+}
+function shaftRadius() { return Math.max(1, (prm.bore || 16) / 2); }
+function buildCamMesh() {
+  const pts = S.real ? S.real.poly.map(q => [q[0], q[1]]) : S.prof.map(q => [q.x, q.y]), n = pts.length, b = prm.b;
+  let area = 0; for (let i = 0; i < n; i++) { const a = pts[i], c = pts[(i + 1) % n]; area += a[0] * c[1] - c[0] * a[1]; }
+  const sg = area > 0 ? 1 : -1;
+  const nor = pts.map((p, i) => { const a = pts[(i - 1 + n) % n], c = pts[(i + 1) % n]; const t = [c[0] - a[0], c[1] - a[1]]; const l = Math.hypot(...t) || 1; return [sg * t[1] / l, -sg * t[0] / l, 0]; });
+  const mb = new MB();
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = pts[i], c = pts[j];
+    mb.quad([a[0], a[1], -b / 2], [c[0], c[1], -b / 2], [c[0], c[1], b / 2], [a[0], a[1], b / 2], nor[i], nor[j], nor[j], nor[i]);
+    mb.tri([0, 0, b / 2], [a[0], a[1], b / 2], [c[0], c[1], b / 2], [0, 0, 1]);
+    mb.tri([0, 0, -b / 2], [c[0], c[1], -b / 2], [a[0], a[1], -b / 2], [0, 0, -1]);
+  }
+  meshCam.set(mb);
+  const ms = new MB(); ms.cyl('z', [0, 0, 0], shaftRadius(), b + 2 * Math.max(18, 0.9 * S.G.rb), 48);
+  // mozzo leggermente più grande del foro, per leggere il montaggio
+  meshShaft.set(ms);
+}
+
+/* --- punteria: geometria locale (origine nel punto tracciatore / faccia del piattello) --- */
+let FOL = null;
+function buildFollowerStatic() {
+  const G = S.G, st = S.stats, b = prm.b, sz = S.r0 + prm.h;
+  const mb = new MB(); let top, stemR, sprR;
+  if (G.type === 'piattello') {
+    const Rt = Math.max(Math.hypot(st.s1max, b / 2) + 1.5, 0.5 * G.rb);
+    const hb = Math.max(6, 0.45 * Rt);
+    mb.cyl('y', [0, hb / 2, 0], Rt, hb, 56);
+    stemR = Math.max(2.5, 0.14 * Rt); top = hb; sprR = 0.72 * Rt;
+    FOL = { x: 0, ref: s => G.rb + s };
+  } else if (G.type === 'rotella') {
+    const L = Math.max(4, 0.8 * b), rr = G.rr, t = Math.max(1.5, 0.15 * rr), hw = Math.max(rr * 0.75, 3);
+    mb.cyl('z', [0, 0, 0], rr, L, 48);
+    mb.cyl('z', [0, 0, 0], Math.max(1, 0.28 * rr), L + 2 * t + 2, 20);
+    const yT = rr + Math.max(3, 0.35 * rr);
+    for (const sgn of [-1, 1]) mb.box(-hw, hw, -0.3 * rr, yT, sgn > 0 ? L / 2 + 0.6 : -L / 2 - 0.6 - t, sgn > 0 ? L / 2 + 0.6 + t : -L / 2 - 0.6);
+    const yB = yT + Math.max(4, 0.4 * rr);
+    mb.box(-hw, hw, yT, yB, -L / 2 - 0.6 - t, L / 2 + 0.6 + t);
+    stemR = Math.max(2.5, 0.35 * hw); top = yB; sprR = Math.max(stemR * 2.4, 0.9 * hw);
+    FOL = { x: G.e, ref: s => S.rE + s };
+  } else {
+    const w = Math.max(4, 0.22 * G.rb), H1 = 1.6 * w, H = H1 + Math.max(8, 0.3 * sz);
+    mb.prism([[0, 0], [w / 2, H1], [w / 2, H], [-w / 2, H], [-w / 2, H1]], -0.45 * b, 0.45 * b);
+    stemR = Math.max(2.5, 0.3 * w); top = H; sprR = Math.max(stemR * 2.4, 0.8 * w);
+    FOL = { x: G.e, ref: s => S.rE + s };
+  }
+  const gap = Math.max(14, 0.45 * sz), gH = Math.max(10, 0.3 * sz);
+  const yG = FOL.ref(prm.h) + top + gap;             // la guida è fissa
+  const stemTop = (yG + gH + 6) - FOL.ref(0);        // lunghezza stelo (in coord. locali)
+  mb.cyl('y', [0, (top + stemTop) / 2, 0], stemR, stemTop - top, 24);
+  meshFol.set(mb);
+  const mg = new MB(); mg.cyl('y', [FOL.x, yG + gH / 2, 0], stemR * 2.1, gH, 36); mg.box(FOL.x - stemR * 4, FOL.x + stemR * 4, yG + gH, yG + gH + 2.5, -stemR * 4, stemR * 4);
+  meshGuide.set(mg);
+  Object.assign(FOL, { top, stemR, sprR, yG, gH, stemTop, wire: Math.max(0.7, 0.1 * sprR) });
+}
+function buildSpring(yBot) {
+  const coils = 6, nPer = 36, y0 = yBot + FOL.wire, y1 = FOL.yG - FOL.wire, pts = [];
+  for (let i = 0; i <= coils * nPer; i++) {
+    const a = TAU * i / nPer, f = i / (coils * nPer);
+    pts.push([FOL.x + FOL.sprR * Math.cos(a), y0 + (y1 - y0) * f, FOL.sprR * Math.sin(a)]);
+  }
+  const mb = new MB(); mb.tube(pts, FOL.wire, 8); meshSpring.set(mb);
+}
+
+/* --- camera orbitale --- */
+const cam = { yaw: 0.65, pitch: 0.28, zoom: 1 };
+function resetCam() { cam.yaw = 0.65; cam.pitch = 0.28; cam.zoom = 1; }
+(function orbit() {
+  let drag = null;
+  glc.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; glc.setPointerCapture(e.pointerId); glc.style.cursor = 'grabbing'; });
+  glc.addEventListener('pointermove', e => { if (!drag) return; cam.yaw -= (e.clientX - drag[0]) * 0.008; cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (e.clientY - drag[1]) * 0.008)); drag = [e.clientX, e.clientY]; });
+  glc.addEventListener('pointerup', () => { drag = null; glc.style.cursor = 'grab'; });
+  glc.addEventListener('wheel', e => { e.preventDefault(); cam.zoom *= Math.exp(e.deltaY * 0.001); cam.zoom = Math.max(0.25, Math.min(4, cam.zoom)); }, { passive: false });
+  glc.addEventListener('dblclick', resetCam);
+})();
+
+function fitCanvas(c) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
+  return false;
+}
+
+function draw3D(th, s) {
+  fitCanvas(glc);
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(prog); gl.enableVertexAttribArray(loc.aP); gl.enableVertexAttribArray(loc.aN);
+  const yTop = FOL.yG + FOL.gH + 6, yBot = -S.stats.Rmax;
+  const tgt = [0, (yTop + yBot) / 2, 0];
+  const ext = Math.max((yTop - yBot) / 2, S.stats.Rmax + prm.b);
+  const dist = 3.7 * ext * cam.zoom;
+  const eye = [tgt[0] + dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), tgt[1] + dist * Math.sin(cam.pitch), tgt[2] + dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
+  const VP = M4.mul(M4.persp(0.62, glc.width / glc.height, dist * 0.05, dist * 4), M4.look(eye, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(loc.uVP, false, VP); gl.uniform3fv(loc.uEye, eye);
+  meshCam.draw(M4.rotZ(-th), COL.cam, 0.55);
+  meshShaft.draw(M4.rotZ(-th), COL.shaft, 0.4);
+  const yRef = FOL.ref(s);
+  meshFol.draw(M4.tr(FOL.x, yRef, 0), COL.fol, 0.6);
+  meshGuide.draw(M4.tr(0, 0, 0), COL.guide, 0.3);
+  buildSpring(yRef + FOL.top);
+  meshSpring.draw(M4.tr(0, 0, 0), COL.spring, 0.5);
+}
+
+/* ====================================================================
+   SEZIONE 2D
+   ==================================================================== */
+const sec = $('sec'), sx = sec.getContext('2d');
+function drawSection(th, idx) {
+  fitCanvas(sec);
+  const W = sec.width, H = sec.height, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, W, H);
+  const G = S.G, st = S.stats, q = S.prof[idx];
+  const s = sAt(th), sIdeal = S.motion(th)[0];
+  const Rm = st.Rmax, top = FOL.ref(prm.h) + FOL.top + 0.5 * Rm;
+  const ymin = -Rm * 1.08, ymax = top, xr = Rm * 1.15;
+  const k = Math.min(W / (2 * xr), (H - 30 * dpr) / (ymax - ymin));
+  const ox = W / 2, oy = H - 12 * dpr + ymin * k;
+  const T = (x, y) => [ox + x * k, oy - y * k];
+  const c = Math.cos(th), sn = Math.sin(th);
+  const rot = (x, y) => [x * c + y * sn, -x * sn + y * c];          // la camma gira in senso orario
+  sx.lineWidth = 1 * dpr;
+  // assi
+  sx.strokeStyle = '#2a323d'; sx.setLineDash([4 * dpr, 4 * dpr]);
+  sx.beginPath(); sx.moveTo(...T(-xr, 0)); sx.lineTo(...T(xr, 0)); sx.moveTo(...T(FOL.x, ymin)); sx.lineTo(...T(FOL.x, ymax)); sx.stroke();
+  // cerchi base / primitivo
+  const circ = (r, col) => { sx.strokeStyle = col; sx.beginPath(); sx.arc(ox, oy, r * k, 0, TAU); sx.stroke(); };
+  circ(G.rb, '#56616f');
+  if (G.type === 'rotella') circ(S.r0, '#3d6f86');
+  sx.setLineDash([]);
+  // camma (se quella teorica è impossibile: camma reale piena + curva teorica tratteggiata in rosso)
+  sx.beginPath();
+  if (S.real) S.real.poly.forEach((p, i) => { const [X, Y] = T(...rot(p[0], p[1])); i ? sx.lineTo(X, Y) : sx.moveTo(X, Y); });
+  else S.prof.forEach((p, i) => { const [X, Y] = T(...rot(p.x, p.y)); i ? sx.lineTo(X, Y) : sx.moveTo(X, Y); });
+  sx.closePath();
+  sx.fillStyle = 'rgba(240,168,48,0.16)'; sx.fill();
+  sx.strokeStyle = '#f0a830'; sx.lineWidth = 2 * dpr; sx.stroke();
+  if (S.real) {
+    sx.beginPath(); S.prof.forEach((p, i) => { const [X, Y] = T(...rot(p.x, p.y)); i ? sx.lineTo(X, Y) : sx.moveTo(X, Y); }); sx.closePath();
+    sx.setLineDash([5 * dpr, 4 * dpr]); sx.strokeStyle = '#ff5d5d'; sx.lineWidth = 1.2 * dpr; sx.stroke(); sx.setLineDash([]);
+  }
+  // tratti con curvatura problematica
+  sx.fillStyle = '#ff5d5d';
+  S.prof.forEach(p => {
+    const bad = G.type === 'piattello' ? p.rho <= 0 : (G.type === 'rotella' && p.rho0 > 0 && p.rho0 < G.rr);
+    if (bad) { const [X, Y] = T(...rot(p.x, p.y)); sx.fillRect(X - 1.5 * dpr, Y - 1.5 * dpr, 3 * dpr, 3 * dpr); }
+  });
+  // profilo primitivo (rotella)
+  if (G.type === 'rotella') {
+    sx.setLineDash([5 * dpr, 4 * dpr]); sx.strokeStyle = '#4cc9f0'; sx.lineWidth = 1 * dpr; sx.beginPath();
+    S.prof.forEach((p, i) => { const [X, Y] = T(...rot(p.cx, p.cy)); i ? sx.lineTo(X, Y) : sx.moveTo(X, Y); });
+    sx.closePath(); sx.stroke(); sx.setLineDash([]);
+  }
+  // albero e tacca di riferimento (asse x della camma)
+  sx.fillStyle = '#0f1318'; sx.strokeStyle = '#76818f'; sx.lineWidth = 1.2 * dpr;
+  sx.beginPath(); sx.arc(ox, oy, shaftRadius() * k, 0, TAU); sx.fill(); sx.stroke();
+  const [kx, ky] = T(...rot(G.rb * 0.8, 0)); sx.beginPath(); sx.moveTo(ox, oy); sx.lineTo(kx, ky); sx.strokeStyle = '#f0a830'; sx.stroke();
+  // punteria
+  sx.strokeStyle = '#4cc9f0'; sx.fillStyle = 'rgba(76,201,240,0.18)'; sx.lineWidth = 1.6 * dpr;
+  const yR = FOL.ref(s), fx = FOL.x;
+  if (G.type === 'piattello') {
+    const Rt = Math.max(Math.hypot(st.s1max, prm.b / 2) + 1.5, 0.5 * G.rb), hb = FOL.top;
+    sx.beginPath(); sx.rect(...T(-Rt, yR + hb), 2 * Rt * k, hb * k); sx.fill(); sx.stroke();
+  } else if (G.type === 'rotella') {
+    sx.beginPath(); sx.arc(...T(fx, yR), G.rr * k, 0, TAU); sx.fill(); sx.stroke();
+    sx.beginPath(); sx.arc(...T(fx, yR), 1.5 * dpr, 0, TAU); sx.fillStyle = '#4cc9f0'; sx.fill();
+  } else {
+    const w = Math.max(4, 0.22 * G.rb), H1 = 1.6 * w, Hh = FOL.top;
+    sx.beginPath(); [[0, 0], [w / 2, H1], [w / 2, Hh], [-w / 2, Hh], [-w / 2, H1]].forEach((p, i) => { const P = T(fx + p[0], yR + p[1]); i ? sx.lineTo(...P) : sx.moveTo(...P); });
+    sx.closePath(); sx.fill(); sx.stroke();
+  }
+  sx.beginPath(); sx.moveTo(...T(fx, yR + FOL.top)); sx.lineTo(...T(fx, FOL.yG + FOL.gH + 6 + (yR - FOL.ref(0)))); sx.lineWidth = 2 * FOL.stemR * k; sx.globalAlpha = 0.35; sx.stroke(); sx.globalAlpha = 1;
+  sx.fillStyle = '#394350'; sx.fillRect(...T(fx - FOL.stemR * 2.1, FOL.yG + FOL.gH), 4.2 * FOL.stemR * k, FOL.gH * k);
+  // camma impossibile: dove DOVREBBE stare la punteria secondo la legge di moto
+  if (S.real && sIdeal - s > 0.02) {
+    const yI = FOL.ref(sIdeal);
+    sx.setLineDash([5 * dpr, 4 * dpr]); sx.strokeStyle = '#ff5d5d'; sx.lineWidth = 1.5 * dpr;
+    if (G.type === 'rotella') { sx.beginPath(); sx.arc(...T(fx, yI), G.rr * k, 0, TAU); sx.stroke(); }
+    else { const Rt = Math.max(Math.hypot(st.s1max, prm.b / 2) + 1.5, 0.5 * G.rb); sx.beginPath(); sx.moveTo(...T(-Rt, yI)); sx.lineTo(...T(Rt, yI)); sx.stroke(); }
+    sx.setLineDash([]);
+  }
+  // punto di contatto e normale (angolo di pressione): solo se la camma è quella teorica
+  if (!S.real) {
+  const Pp = [q.Ro, q.Rp];
+  const u = [S.rE + s, (q.s1 + (G.type === 'piattello' ? 0 : G.e))];            // velocità relativa punteria-camma (componenti ortogonale e parallela all'asse)
+  let nrm = G.type === 'piattello' ? [0, 1] : [u[1], u[0]]; const ln = Math.hypot(...nrm); nrm = nrm.map(v => v / ln);
+  const L = 0.45 * Rm;
+  sx.strokeStyle = '#ef6f9c'; sx.lineWidth = 1.5 * dpr;
+  sx.beginPath(); sx.moveTo(...T(Pp[0] - nrm[0] * L * 0.2, Pp[1] - nrm[1] * L * 0.2)); sx.lineTo(...T(Pp[0] + nrm[0] * L, Pp[1] + nrm[1] * L)); sx.stroke();
+  sx.fillStyle = '#ef6f9c'; sx.beginPath(); sx.arc(...T(...Pp), 3.2 * dpr, 0, TAU); sx.fill();
+  }
+  // etichette
+  // riquadro valori (in alto a sinistra, sotto il titolo) e legenda (in basso a destra)
+  const LH = 19 * dpr, pad = 8 * dpr;
+  sx.font = `${12.5 * dpr}px Segoe UI, sans-serif`; sx.textBaseline = 'middle';
+  const lines = [['θ', `${(th / DEG).toFixed(1)}°`], ['s', `${s.toFixed(2)} mm` + (S.real && sIdeal - s > 0.02 ? ` (−${(sIdeal - s).toFixed(1)})` : '')], ['α', `${(q.alpha / DEG).toFixed(1)}°`], ['ρc', `${fmt(q.rho, 1)} mm`]];
+  const bx = 10 * dpr, by = 32 * dpr, bw = 118 * dpr, bh = lines.length * LH + 2 * pad - 4 * dpr;
+  sx.fillStyle = 'rgba(15,19,24,0.82)'; sx.strokeStyle = '#2a323d'; sx.lineWidth = 1 * dpr;
+  sx.fillRect(bx, by, bw, bh); sx.strokeRect(bx, by, bw, bh);
+  lines.forEach(([k, v], i) => {
+    const y = by + pad + LH * (i + 0.4);
+    sx.fillStyle = '#8591a0'; sx.textAlign = 'left'; sx.fillText(k, bx + pad, y);
+    sx.fillStyle = '#d7dde5'; sx.textAlign = 'right'; sx.fillText(v, bx + bw - pad, y);
+  });
+  const leg = [['#f0a830', 'profilo camma'], ['#56616f', 'cerchio base'], ...(G.type === 'rotella' ? [['#4cc9f0', 'profilo primitivo']] : []), ['#ef6f9c', 'normale di contatto']];
+  sx.font = `${11.5 * dpr}px Segoe UI, sans-serif`;
+  const lw = 150 * dpr, lh = leg.length * (LH - 2 * dpr) + 2 * pad - 4 * dpr, lx = W - lw - 10 * dpr, ly = H - lh - 10 * dpr;
+  sx.fillStyle = 'rgba(15,19,24,0.82)'; sx.fillRect(lx, ly, lw, lh); sx.strokeRect(lx, ly, lw, lh);
+  leg.forEach(([col, t], i) => {
+    const y = ly + pad + (LH - 2 * dpr) * (i + 0.4);
+    sx.fillStyle = col; sx.fillRect(lx + pad, y - 1.5 * dpr, 16 * dpr, 3 * dpr);
+    sx.fillStyle = '#c3cad3'; sx.textAlign = 'left'; sx.fillText(t, lx + pad + 24 * dpr, y);
+  });
+  sx.textAlign = 'left'; sx.textBaseline = 'alphabetic';
+}
+
+/* ====================================================================
+   GRAFICI
+   ==================================================================== */
+const CH = [];
+function chartDefs() {
+  const pr = S.prof, dy = S.dyn.res, G = S.G;
+  const clip = (v, lim) => Math.max(-lim, Math.min(lim, v));
+  const rhoLim = 3 * (S.r0 + prm.h);
+  return [
+    { tip: '<b>Diagramma delle alzate</b> (in rosso tratteggiato, se la camma teorica è impossibile, l\'alzata che si ottiene davvero con la camma lavorabile).  s(θ): di quanto è sollevata la punteria per ogni angolo di camma. È il dato di progetto da cui si ricava tutto il resto. Fasce: arancio = salita, grigia = sosta, azzurra = discesa.', t: 'Alzata s [mm]', ser: [{ d: pr.map(q => q.s), c: '#f0a830' }, ...(S.real ? [{ d: S.real.sReal, c: '#ff5d5d', dash: true }] : [])] },
+    { tip: '<b>Velocità della punteria</b> v = ω·s′. È proporzionale alla pendenza del diagramma delle alzate: positiva in salita, negativa in discesa. Deve essere nulla all\'inizio e alla fine di ogni fase, altrimenti ci sono urti.', t: 'Velocità punteria v [m/s]', ser: [{ d: dy.map(r => r.v), c: '#4cc9f0' }], zero: true },
+    { tip: '<b>Accelerazione</b> a = ω²·s″. I tratti negativi sono quelli in cui la punteria tende a staccarsi. Salti verticali nel grafico (jerk infinito) generano vibrazioni.', t: 'Accelerazione a [m/s²]', ser: [{ d: dy.map(r => r.a), c: '#ef6f9c' }], zero: true },
+    { tip: '<b>Angolo di pressione</b> α: tan α = (s′ + e)/(√(r<sub>0</sub>² − e²) + s). Le linee rosse tratteggiate indicano il limite pratico di ±30°. Per il piattello è sempre nullo.', t: 'Angolo di pressione α [°]', ser: [{ d: pr.map(q => q.alpha / DEG), c: '#9ad06b' }], zero: true, lim: G.type === 'piattello' ? null : [30, -30], yr: G.type === 'piattello' ? [-5, 5] : null },
+    { tip: '<b>Raggio di curvatura</b> del profilo nel punto di contatto (tagliato ai valori estremi per leggibilità). Positivo = tratto convesso, negativo = concavo. Con il piattello vale r<sub>b</sub> + s + s″ e non deve mai scendere a 0. Con la rotella la linea rossa a 0 segnala il sottotaglio.', t: G.type === 'piattello' ? 'Curvatura ρc = rb+s+s″ [mm]' : 'Raggio di curvatura ρc [mm]', ser: [{ d: pr.map(q => clip(q.rho, rhoLim)), c: '#c39bff' }], zero: true, lim: G.type === 'rotella' ? [0] : null },
+    { tip: '<b>Forze sulla punteria</b>:<br>• <span style="color:#9ad06b">verde</span>: forza della molla F<sub>0</sub> + K·s<br>• <span style="color:#ef6f9c">rosa</span>: forza d\'inerzia −M·a (quanto la punteria tira per staccarsi)<br>• <span style="color:#4cc9f0">azzurro</span>: forza di contatto F<sub>n</sub><br>Dove l\'azzurro va sotto zero (fasce rosse) la punteria si stacca.', t: 'Forze [N]: molla · inerzia · contatto', ser: [{ d: dy.map(r => r.Fm), c: '#9ad06b' }, { d: dy.map(r => -r.Fin), c: '#ef6f9c' }, { d: dy.map(r => isFinite(r.Fn) ? r.Fn : NaN), c: '#4cc9f0', w: 2 }], zero: true, bad: S.stats.detach },
+  ];
+}
+function buildCharts() {
+  const box = $('charts');
+  const defs = chartDefs();
+  if (!CH.length) defs.forEach(() => { const d = document.createElement('div'); d.className = 'ch'; const cv = document.createElement('canvas'); d.appendChild(cv); const q = document.createElement('span'); q.className = 'q'; q.textContent = '?'; d.appendChild(q); box.appendChild(d); CH.push({ cv, q, ctx: cv.getContext('2d'), base: document.createElement('canvas') }); });
+  defs.forEach((def, i) => { Object.assign(CH[i], { def }); CH[i].q.dataset.tip = def.tip + '<br><i>Clic sul grafico: porta la camma a quell\'angolo.</i>'; });
+  renderChartBases();
+}
+function renderChartBases() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bands = [[0, prm.thH, 'rgba(240,168,48,0.07)'], [prm.thH, prm.thH + prm.thA, 'rgba(255,255,255,0.03)'], [prm.thH + prm.thA, prm.thH + prm.thA + prm.thD, 'rgba(76,201,240,0.06)']];
+  for (const ch of CH) {
+    fitCanvas(ch.cv);
+    const W = ch.cv.width, H = ch.cv.height; ch.base.width = W; ch.base.height = H;
+    const g = ch.base.getContext('2d'), def = ch.def;
+    const L = 46 * dpr, R = 8 * dpr, Tt = 20 * dpr, B = 18 * dpr;
+    let lo = Infinity, hi = -Infinity;
+    for (const s of def.ser) for (const v of s.d) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if (def.lim) for (const v of def.lim) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if (def.yr) { lo = Math.min(lo, def.yr[0]); hi = Math.max(hi, def.yr[1]); }
+    if (def.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (!(hi > lo)) { hi = lo + 1; }
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const X = th => L + (W - L - R) * th / 360, Y = v => Tt + (H - Tt - B) * (hi - v) / (hi - lo);
+    ch.map = { X, Y, L, R, Tt, B, W, H, lo, hi };
+    g.fillStyle = '#12171d'; g.fillRect(0, 0, W, H);
+    for (const [a, b, c] of bands) { g.fillStyle = c; g.fillRect(X(a), Tt, X(b) - X(a), H - Tt - B); }
+    if (def.bad) for (const [a, b] of def.bad) { g.fillStyle = 'rgba(255,93,93,0.18)'; g.fillRect(X(a / DEG), Tt, X(b / DEG) - X(a / DEG), H - Tt - B); }
+    // griglia
+    g.font = `${10 * dpr}px Segoe UI, sans-serif`; g.fillStyle = '#8591a0'; g.strokeStyle = '#232a33'; g.lineWidth = 1;
+    const step = niceStep((hi - lo) / 4);
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
+      g.textAlign = 'right'; g.fillText(fmtTick(v, step), L - 4 * dpr, Y(v) + 3 * dpr);
+    }
+    g.textAlign = 'center';
+    for (let a = 0; a <= 360; a += 60) { g.beginPath(); g.moveTo(X(a), Tt); g.lineTo(X(a), H - B); g.stroke(); g.fillText(a + '°', X(a), H - 5 * dpr); }
+    if (def.zero) { g.strokeStyle = '#4a5462'; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke(); }
+    if (def.lim) { g.strokeStyle = '#ff5d5d'; g.setLineDash([4 * dpr, 3 * dpr]); for (const v of def.lim) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); } g.setLineDash([]); }
+    for (const s of def.ser) {
+      g.strokeStyle = s.c; g.lineWidth = (s.w || 1.5) * dpr; g.setLineDash(s.dash ? [6 * dpr, 4 * dpr] : []); g.beginPath(); let pen = false;
+      s.d.forEach((v, i) => { if (!isFinite(v)) { pen = false; return; } const x = X(360 * i / s.d.length), y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
+      g.stroke();
+    }
+    g.fillStyle = '#d7dde5'; g.textAlign = 'left'; g.font = `${11 * dpr}px Segoe UI, sans-serif`;
+    g.fillText(def.t, 26 * dpr, 13 * dpr);
+  }
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function fmtTick(v, st) { const d = Math.max(0, -Math.floor(Math.log10(st))); return Math.abs(v) >= 1e4 ? (v / 1000).toFixed(0) + 'k' : v.toFixed(d); }
+function drawChartCursors(th, idx) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const ch of CH) {
+    if (fitCanvas(ch.cv)) { renderChartBases(); }
+    const g = ch.ctx, m = ch.map; g.drawImage(ch.base, 0, 0);
+    const x = m.X(th / DEG);
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, m.Tt); g.lineTo(x, m.H - m.B); g.stroke();
+    ch.def.ser.forEach(s => { const v = s.d[idx]; if (!isFinite(v)) return; g.fillStyle = s.c; g.beginPath(); g.arc(x, m.Y(Math.max(m.lo, Math.min(m.hi, v))), 3 * dpr, 0, TAU); g.fill(); });
+    const v0 = ch.def.ser[ch.def.ser.length - 1].d[idx];
+    g.fillStyle = '#d7dde5'; g.textAlign = 'right'; g.font = `${11 * dpr}px Segoe UI, sans-serif`;
+    g.fillText(isFinite(v0) ? fmt(v0, Math.abs(v0) < 10 ? 2 : 0) : '—', m.W - m.R, 13 * dpr);
+  }
+}
+$('charts').addEventListener('pointerdown', e => {           // clic sul grafico = scegli θ
+  const cv = e.target.closest('canvas'); if (!cv) return;
+  const ch = CH.find(c => c.cv === cv), r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
+  const a = ((e.clientX - r.left) * dpr - ch.map.L) / (ch.map.W - ch.map.L - ch.map.R) * 360;
+  state.theta = Math.max(0, Math.min(359.9, a)) * DEG; setPlaying(false);
+});
+
+/* ====================================================================
+   ESPORTAZIONE
+   ==================================================================== */
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function toast(msg) { const t = $('toast'); t.innerHTML = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 7000); }
+const fname = ext => `camma_${prm.type}_h${prm.h}_rb${prm.rb}.${ext}`;
+const lawLabel = () => CamCore.LAWS[prm.law].nome + (prm.law === 'pqr' ? ` ${prm.p}-${prm.q}-${prm.r}` : '');
+const describe = () => `${prm.type}, ${lawLabel()}, h ${prm.h}, rb ${prm.rb}, b ${prm.b}, foro ${prm.bore}`;
+/* controlli prima di ogni esportazione geometrica */
+function exportData() {
+  const an = CamCore.analyze(S.prof, S.G);
+  const pr = CamExport.prepareProfile(S.prof.map(q => [q.x, q.y]));
+  const why = [];
+  if (!an.buildable) why.push('il profilo non è realizzabile: ' + CamCore.reasons(an, S.G).map(w => w.tech.replace(/\.\s*$/, '')).join('; '));
+  if (!pr.star) why.push('il profilo non è "stellato" rispetto al centro, quindi non si può ricavare il foro coassiale');
+  if (prm.bore / 2 > pr.rmin - 1) why.push(`il foro Ø${prm.bore} lascia meno di 1 mm di materiale (raggio minimo del profilo ${pr.rmin.toFixed(1)} mm)`);
+  if (why.length) { toast('<b>Esportazione non possibile</b>: ' + why.join('; ') + '.'); return null; }
+  return { an, pr };
+}
+function sheetData() {
+  const x = exportData(); if (!x) return null;
+  const lift = []; for (let t = 0; t <= 360; t += 2) lift.push([t, S.motion(t * DEG)[0]]);
+  const table = []; for (let t = 0; t < 360; t += 10) { const q = S.prof[Math.round(t / 360 * NP) % NP]; table.push([t, q.x, q.y]); }
+  return CamExport.makeSheet({
+    pts: x.pr.pts, pitch: S.G.type === 'rotella' ? S.prof.map(q => [q.cx, q.cy]) : null,
+    rb: S.G.rb, rr: S.G.rr, rHole: prm.bore / 2, b: prm.b, h: prm.h, type: S.G.type, e: S.G.e, lawName: lawLabel(),
+    phases: { thH: prm.thH, thA: prm.thA, thD: prm.thD }, lift, table,
+    stats: { alpha: S.stats.amax, rho: S.G.type === 'piattello' ? S.stats.rhoMin : S.stats.rhoConvMin },
+    date: new Date().toLocaleDateString('it-IT'),
+  });
+}
+let SHEET = null;
+const EXPORTS = {
+  csv() {
+    const rows = ['theta_deg;s_mm;s1_mm_rad;s2_mm_rad2;x_mm;y_mm;R_mm;phi_deg;alpha_deg;rho_c_mm;v_m_s;a_m_s2;Fn_N'];
+    S.prof.forEach((q, i) => { const d = S.dyn.res[i]; rows.push([q.th / DEG, q.s, q.s1, q.s2, q.x, q.y, Math.hypot(q.x, q.y), Math.atan2(q.y, q.x) / DEG, q.alpha / DEG, q.rho, d.v, d.a, d.Fn].map(v => (+v).toFixed(5)).join(';')); });
+    download(fname('csv'), rows.join('\n'), 'text/csv');
+  },
+  stl() { const x = exportData(); if (!x) return; download(fname('stl'), CamExport.stlBinary(CamExport.solidTriangles(x.pr.pts, prm.bore / 2, prm.b), describe()), 'model/stl'); },
+  step() { const x = exportData(); if (!x) return; download(fname('stp'), CamExport.stepSolid(x.pr.pts, prm.bore / 2, prm.b, describe().replace(/'/g, '')), 'application/step'); },
+  dxf() { const x = exportData(); if (!x) return; download(fname('dxf'), CamExport.dxfProfile(x.pr.pts, prm.bore / 2, describe()), 'application/dxf'); },
+  tav() {
+    SHEET = sheetData(); if (!SHEET) return;
+    $('tavsheet').innerHTML = CamExport.sheetSVG(SHEET); $('tav').style.display = 'flex';
+  },
+};
+$('expbtn').onclick = e => { e.stopPropagation(); const m = $('expmenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+$('expmenu').onclick = e => { const b = e.target.closest('[data-exp]'); if (!b) return; $('expmenu').style.display = 'none'; EXPORTS[b.dataset.exp](); };
+document.addEventListener('click', e => { if (!e.target.closest('#expwrap')) $('expmenu').style.display = 'none'; });
+$('tavpdf').onclick = () => SHEET && download(fname('pdf').replace('.pdf', '_tavola.pdf'), CamExport.sheetPDF(SHEET), 'application/pdf');
+$('tavdxf').onclick = () => SHEET && download(fname('dxf').replace('.dxf', '_tavola.dxf'), CamExport.sheetDXF(SHEET), 'application/dxf');
+$('tavclose').onclick = () => { $('tav').style.display = 'none'; };
+$('tav').onclick = e => { if (e.target.id === 'tav') $('tav').style.display = 'none'; };
+
+/* ====================================================================
+   CICLO PRINCIPALE
+   ==================================================================== */
+const state = { theta: 0, playing: true, last: 0 };
+function setPlaying(p) { state.playing = p; $('play').textContent = p ? '❚❚ Pausa' : '▶ Avvia'; }
+$('play').onclick = () => setPlaying(!state.playing);
+$('th').oninput = () => { state.theta = +$('th').value * DEG; setPlaying(false); };
+
+let dirty = true;
+function changed(src, prev) { enforce(src); applyLock(src, prev); syncPanel(); dirty = true; markPreset(); }
+// l'esempio scelto resta la base delle modifiche: si segnala solo se è stato cambiato
+let curPreset = 'Distribuzione auto · punteria a bicchiere';
+function markPreset() {
+  const ps = $('preset'), btn = $('bRestore');
+  for (const o of ps.options) if (o.value) o.textContent = o.value;
+  if (!curPreset) { ps.value = ''; btn.disabled = true; return; }
+  const base = PRESETS[curPreset], mod = Object.keys(base).some(k => prm[k] !== base[k]);
+  [...ps.options].find(o => o.value === curPreset).textContent = curPreset + (mod ? '  ✎ modificato' : '');
+  ps.value = curPreset; btn.disabled = !mod;
+}
+
+function frame(t) {
+  const dt = Math.min(0.05, (t - state.last) / 1000 || 0); state.last = t;
+  if (dirty) { compute(); dirty = false; }
+  if (state.playing) state.theta = (state.theta + dt * TAU * 0.25 * +$('aspd').value) % TAU;
+  const th = state.theta, idx = Math.round(th / TAU * NP) % NP;
+  const s = sAt(th);
+  draw3D(th, s);
+  drawSection(th, idx);
+  drawChartCursors(th, idx);
+  $('th').value = (th / DEG).toFixed(1); $('thv').textContent = (th / DEG).toFixed(0) + '°';
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', () => { renderChartBases(); });
+
+/* --- tooltip e guida --- */
+const tipEl = $('tip');
+function showTip(q) {
+  tipEl.innerHTML = q.dataset.tip; tipEl.style.display = 'block';
+  const r = q.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = r.right + 8, y = r.top - 6;
+  if (x + w > innerWidth - 8) x = r.left - w - 8;
+  if (x < 8) { x = Math.max(8, Math.min(innerWidth - w - 8, r.left)); y = r.bottom + 6; }
+  if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+}
+document.addEventListener('mouseover', e => { const q = e.target.closest && e.target.closest('.q[data-tip]'); if (q) showTip(q); else tipEl.style.display = 'none'; });
+document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.q[data-tip]'); if (q) { e.stopPropagation(); showTip(q); } }, true);
+$('helpbtn').onclick = () => { $('help').style.display = 'flex'; };
+$('helpclose').onclick = () => { $('help').style.display = 'none'; };
+$('help').onclick = e => { if (e.target.id === 'help') $('help').style.display = 'none'; };
+
+/* ---- passaggio all'altra versione con lo stesso modello ----
+   i parametri viaggiano nell'indirizzo (#...); quelli che questa pagina non usa
+   vengono conservati e rispediti, così andata e ritorno non perdono nulla */
+let foreign = {};
+function linkHash() {
+  const u = new URLSearchParams(foreign);
+  for (const k of Object.keys(prm)) u.set(k, prm[k]);
+  if (curPreset) u.set('esempio', curPreset);
+  u.set('ang', (state.theta / DEG).toFixed(1)); u.set('anim', true ? 1 : 0); u.set('play', state.playing ? 1 : 0);
+  return '#' + u.toString();
+}
+function readHash() {
+  if (location.hash.length < 2) return null;
+  const u = new URLSearchParams(location.hash.slice(1)), ex = u.get('esempio');
+  if (!u.has('rb')) return null;
+  curPreset = ex && PRESETS[ex] ? ex : null;
+  if (curPreset) Object.assign(prm, PRESETS[curPreset]);               // i parametri propri di questa pagina partono dall'esempio
+  for (const [k, v] of u) {
+    if (k === 'esempio' || k === 'ang' || k === 'anim' || k === 'play') continue;
+    if (!(k in prm)) { foreign[k] = v; continue; }
+    prm[k] = v === 'true' ? true : v === 'false' ? false : isFinite(+v) && v !== '' ? +v : v;
+  }
+  history.replaceState(null, '', location.pathname);                  // l'indirizzo torna pulito
+  return { ang: +u.get('ang') || 0, anim: u.get('anim') === '1', play: u.get('play') !== '0' };
+}
+$('toOther').onclick = e => { e.preventDefault(); location.href = 'camma_2D.html' + linkHash(); };
+$('toOther').onauxclick = $('toOther').oncontextmenu = () => { $('toOther').href = 'camma_2D.html' + linkHash(); };
+buildPanel();
+const arrived = readHash();
+changed('preset');
+if (arrived) { state.theta = arrived.ang * DEG; setPlaying(arrived.play); }
+requestAnimationFrame(frame);
+</script>
+<!-- TheOfficina:nav --><style>@media (max-width:640px){.tof-nav{font-size:11px!important;padding:4px 9px!important;right:6px!important;bottom:6px!important;opacity:.88}}</style><a class="tof-nav" href="../index.html" title="Torna a TheOfficina" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 12px/1 'Segoe UI',system-ui,sans-serif;color:#1f3a68;background:rgba(255,253,249,.92);border:1px solid #e2ddd0;border-radius:20px;padding:6px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(40,30,10,.12)">&larr; TheOfficina</a>
+</body>
+</html>

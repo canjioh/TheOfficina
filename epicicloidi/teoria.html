@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teoria del rotismo epicicloidale · TheOfficina</title>
+<meta name="description" content="Equazione di Willis, nomogramma a tre scale e condizioni di costruibilità del rotismo epicicloidale semplice.">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#2b3036">
+<link rel="stylesheet" href="../assets/officina.css">
+</head>
+<body>
+<div class="wrap teoria">
+
+  <header class="top">
+    <img class="sez-logo" src="../assets/logo_epicicloide.svg" alt="">
+    <div class="kicker"><a href="../index.html">TheOfficina</a> · <a href="index.html">Epicicloidi</a></div>
+    <h1>Teoria del rotismo epicicloidale</h1>
+    <p>Perché il nomogramma a tre scale funziona e quando un rotismo si può costruire davvero.
+       È il riassunto delle note complete, che contengono tutte le dimostrazioni.</p>
+  </header>
+
+  <nav class="indice" aria-label="Indice">
+    <b>Indice</b>
+    <ol>
+      <li><a href="#componenti">I componenti</a></li>
+      <li><a href="#due-ruote">Due ruote in presa</a></li>
+      <li><a href="#willis">L'equazione di Willis</a></li>
+      <li><a href="#nomogramma">Il nomogramma</a></li>
+      <li><a href="#casi">Pendenza e casi notevoli</a></li>
+      <li><a href="#evolvente">Dentatura a evolvente</a></li>
+      <li><a href="#realizzabile">Quando si può costruire</a></li>
+      <li><a href="#terne">Terne realizzabili esattamente</a></li>
+      <li><a href="#riepilogo">Riepilogo</a></li>
+    </ol>
+  </nav>
+
+  <p class="parte">Parte I · Cinematica e nomogramma</p>
+
+  <section id="componenti">
+    <h2><span class="n">1</span>I componenti</h2>
+    <div class="fig-lato">
+      <img src="../assets/logo_epicicloide.svg" alt="Schema: solare al centro, tre satelliti, corona esterna">
+      <ul>
+        <li><b class="c-sol">Solare</b>: ruota a dentatura esterna, al centro, con <math><msub><mi>Z</mi><mtext>sol</mtext></msub></math> denti.</li>
+        <li><b class="c-sat">Satelliti</b>: <i>N</i> ruote uguali con <math><msub><mi>Z</mi><mtext>sat</mtext></msub></math> denti, in presa sia con il solare sia con la corona.</li>
+        <li><b class="c-sat">Corona</b>: ruota a dentatura interna con <math><msub><mi>Z</mi><mtext>cor</mtext></msub></math> denti.</li>
+        <li><b>Portatreno</b>: porta i perni dei satelliti (cerchio tratteggiato) e ruota attorno all'asse comune.</li>
+      </ul>
+    </div>
+    <p>Le velocità <math><msub><mi>n</mi><mtext>sol</mtext></msub></math>, <math><msub><mi>n</mi><mtext>pt</mtext></msub></math>, <math><msub><mi>n</mi><mtext>cor</mtext></msub></math> sono in giri al minuto, misurate rispetto al telaio
+       (la scatola del cambio) e con segno: stesso segno, stesso verso. Tutte le ruote hanno lo stesso modulo <i>m</i>,
+       e il raggio primitivo di una ruota con <i>Z</i> denti è <math><mi>r</mi><mo>=</mo><mi>m</mi><mi>Z</mi><mo>/</mo><mn>2</mn></math>.</p>
+  </section>
+
+  <section id="due-ruote">
+    <h2><span class="n">2</span>Il punto di partenza: due ruote in presa</h2>
+    <p>Due ruote in presa avanzano <b>un dente alla volta, insieme</b>: in un minuto dal punto di contatto passano
+       <math><msub><mi>n</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>Z</mi><mn>1</mn></msub></math> denti di una ruota e altrettanti dell'altra. Con assi fermi:</p>
+    <div class="formula"><math display="block"><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mo>&#x2062;</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow><mspace width='2em'/><mrow><mfrac><mrow><msub><mi>n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mo>∓</mo><mfrac><mrow><msub><mi>Z</mi><mn>1</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow></mfrac></mrow></math></div>
+    <p>Il segno è <b>−</b> per l'ingranaggio esterno (versi opposti, come solare e satellite) e <b>+</b> per quello
+       interno (stesso verso, come satellite e corona). Si arriva allo stesso risultato con i raggi: le primitive
+       rotolano senza strisciare e il raggio è proporzionale al numero di denti.</p>
+  </section>
+
+  <section id="willis">
+    <h2><span class="n">3</span>L'equazione cinematica: Willis</h2>
+    <p>Nel rotismo gli assi dei satelliti si muovono, quindi la regola precedente non si applica direttamente.
+       <b>L'idea di Willis</b>: guardare tutto da un osservatore seduto sul portatreno. Per lui gli assi sono fermi e
+       ogni elemento gira con la velocità vera meno <math><msub><mi>n</mi><mtext>pt</mtext></msub></math>. I denti sentono solo il moto relativo, quindi la
+       regola vale per le velocità relative. Moltiplicando solare→satellite (esterno) e satellite→corona (interno),
+       <math><msub><mi>Z</mi><mtext>sat</mtext></msub></math> si semplifica: il satellite fa solo da ponte.</p>
+    <div class="formula"><math display="block"><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mtext>cor</mtext></msub><mo>−</mo><msub><mi>n</mi><mtext>pt</mtext></msub></mrow><mrow><msub><mi>n</mi><mtext>sol</mtext></msub><mo>−</mo><msub><mi>n</mi><mtext>pt</mtext></msub></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac></mrow></math></div>
+    <p>Togliendo le frazioni si ottiene l'<b>equazione di Willis</b>, l'unica relazione fra le tre velocità:</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>&#x2062;</mo><msub><mi>n</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>&#x2062;</mo><msub><mi>n</mi><mtext>cor</mtext></msub><mo>=</mo><mo>(</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>)</mo><mo>&#x2062;</mo><msub><mi>n</mi><mtext>pt</mtext></msub></mrow></math></div>
+    <p>Il rotismo ha quindi <b>due gradi di libertà</b>: date due velocità, la terza è determinata. La stessa relazione vale
+       per gli angoli di rotazione. Con la velocità del portatreno in evidenza diventa una <b>media pesata</b>:</p>
+    <div class="formula"><math display="block"><mrow><msub><mi>n</mi><mtext>pt</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac><mo>&#x2062;</mo><msub><mi>n</mi><mtext>sol</mtext></msub><mo>+</mo><mfrac><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac><mo>&#x2062;</mo><msub><mi>n</mi><mtext>cor</mtext></msub></mrow></math></div>
+    <p>I pesi sono positivi e sommano a 1, perciò il portatreno gira sempre a una velocità compresa fra quelle di solare e corona.
+       I coefficienti dell'equazione hanno somma nulla perché il rotismo può girare in blocco (presa diretta).</p>
+    <p class="esempio"><b>Esempio (modellino 45/12/71).</b> Con <math><msub><mi>n</mi><mtext>sol</mtext></msub><mo>=</mo><mn>4</mn></math> e <math><msub><mi>n</mi><mtext>pt</mtext></msub><mo>=</mo><mn>1</mn></math>:
+       <math><mn>45</mn><mo>·</mo><mn>4</mn><mo>+</mo><mn>71</mn><mo>&#x2062;</mo><msub><mi>n</mi><mtext>cor</mtext></msub><mo>=</mo><mn>116</mn></math>, quindi
+       <math><msub><mi>n</mi><mtext>cor</mtext></msub><mo>=</mo><mo>−</mo><mn>64</mn><mo>/</mo><mn>71</mn><mo>≃</mo><mo>−</mo><mn>0,90</mn></math> giri/min: la corona gira al contrario.</p>
+    <p>Si arriva allo stesso risultato con le velocità periferiche (diagramma di Kutzbach): lungo il diametro di un satellite,
+       che è un corpo rigido, le velocità variano linearmente.</p>
+  </section>
+
+  <section id="nomogramma">
+    <h2><span class="n">4</span>Collinearità e nomogramma</h2>
+    <p><b>Lemma dei tre punti.</b> Su tre rette verticali, distanti <math><msub><mi>d</mi><mn>1</mn></msub></math> e <math><msub><mi>d</mi><mn>2</mn></msub></math>, tre punti di ordinate
+       <math><msub><mi>y</mi><mn>1</mn></msub></math>, <math><msub><mi>y</mi><mn>2</mn></msub></math>, <math><msub><mi>y</mi><mn>3</mn></msub></math> sono allineati se e solo se</p>
+    <div class="formula"><math display="block"><mrow><msub><mi>d</mi><mn>2</mn></msub><mo>&#x2062;</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><mo>(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo>)</mo><mo>&#x2062;</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>&#x2062;</mo><msub><mi>y</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow></math></div>
+    <p>Si dimostra in tre modi: con le pendenze, con il determinante (area del triangolo nulla) o con Talete.</p>
+    <p><b>Teorema del nomogramma.</b> Si mettano le scale nell'ordine solare, portatreno, corona, alle distanze</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>k</mi></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow></mfrac><mo>,</mo><mspace width='1.5em'/><msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mi>k</mi></mrow><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac><mspace width='1.5em'/><mo>⟺</mo><mspace width='1.5em'/><mfrac><mrow><msub><mi>d</mi><mn>1</mn></msub></mrow><mrow><msub><mi>d</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow></mfrac></mrow></math></div>
+    <p>Allora tre velocità soddisfano l'equazione di Willis <b>se e solo se</b> i tre punti sono allineati. Basta sostituire
+       le distanze nel lemma e moltiplicare per <math><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>&#x2062;</mo><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>/</mo><mi>k</mi></math>. Il rapporto fra le distanze
+       è l'<b>unico</b> possibile; la costante <i>k</i> cambia solo la larghezza del disegno. Nelle slide si usa <math><mi>k</mi><mo>=</mo><msub><mi>Z</mi><mtext>sat</mtext></msub></math>.</p>
+    <figure>
+      <svg viewBox="10 0 480 330" role="img" aria-label="Nomogramma per 45/12/71 con n sol = 4 e n pt = 1">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#636a75"/></marker></defs>
+<line x1="40" y1="165" x2="420" y2="165" stroke="#c9c2b2"/>
+<line x1="70.0" y1="310.6" x2="70.0" y2="19.4" stroke="#1d2433" stroke-width="1.6"/>
+<text x="70.0" y="11.4" text-anchor="middle" font-size="12" font-weight="700" fill="#d9a400">SOLARE</text>
+<line x1="66.0" y1="295.0" x2="74.0" y2="295.0" stroke="#1d2433"/>
+<line x1="66.0" y1="269.0" x2="74.0" y2="269.0" stroke="#1d2433"/>
+<text x="62.0" y="273.0" text-anchor="end" font-size="10.5" fill="#636a75">-4</text>
+<line x1="66.0" y1="243.0" x2="74.0" y2="243.0" stroke="#1d2433"/>
+<line x1="66.0" y1="217.0" x2="74.0" y2="217.0" stroke="#1d2433"/>
+<text x="62.0" y="221.0" text-anchor="end" font-size="10.5" fill="#636a75">-2</text>
+<line x1="66.0" y1="191.0" x2="74.0" y2="191.0" stroke="#1d2433"/>
+<line x1="66.0" y1="165.0" x2="74.0" y2="165.0" stroke="#1d2433"/>
+<text x="62.0" y="169.0" text-anchor="end" font-size="10.5" fill="#636a75">0</text>
+<line x1="66.0" y1="139.0" x2="74.0" y2="139.0" stroke="#1d2433"/>
+<line x1="66.0" y1="113.0" x2="74.0" y2="113.0" stroke="#1d2433"/>
+<text x="62.0" y="117.0" text-anchor="end" font-size="10.5" fill="#636a75">2</text>
+<line x1="66.0" y1="87.0" x2="74.0" y2="87.0" stroke="#1d2433"/>
+<line x1="66.0" y1="61.0" x2="74.0" y2="61.0" stroke="#1d2433"/>
+<text x="62.0" y="65.0" text-anchor="end" font-size="10.5" fill="#636a75">4</text>
+<line x1="66.0" y1="35.0" x2="74.0" y2="35.0" stroke="#1d2433"/>
+<line x1="265.9" y1="310.6" x2="265.9" y2="19.4" stroke="#1d2433" stroke-width="1.6"/>
+<text x="265.9" y="11.4" text-anchor="middle" font-size="12" font-weight="700" fill="#1b8fc4">PORTATRENO</text>
+<line x1="261.9" y1="295.0" x2="269.9" y2="295.0" stroke="#1d2433"/>
+<line x1="261.9" y1="269.0" x2="269.9" y2="269.0" stroke="#1d2433"/>
+<text x="257.9" y="273.0" text-anchor="end" font-size="10.5" fill="#636a75">-4</text>
+<line x1="261.9" y1="243.0" x2="269.9" y2="243.0" stroke="#1d2433"/>
+<line x1="261.9" y1="217.0" x2="269.9" y2="217.0" stroke="#1d2433"/>
+<text x="257.9" y="221.0" text-anchor="end" font-size="10.5" fill="#636a75">-2</text>
+<line x1="261.9" y1="191.0" x2="269.9" y2="191.0" stroke="#1d2433"/>
+<line x1="261.9" y1="165.0" x2="269.9" y2="165.0" stroke="#1d2433"/>
+<text x="257.9" y="169.0" text-anchor="end" font-size="10.5" fill="#636a75">0</text>
+<line x1="261.9" y1="139.0" x2="269.9" y2="139.0" stroke="#1d2433"/>
+<line x1="261.9" y1="113.0" x2="269.9" y2="113.0" stroke="#1d2433"/>
+<text x="257.9" y="117.0" text-anchor="end" font-size="10.5" fill="#636a75">2</text>
+<line x1="261.9" y1="87.0" x2="269.9" y2="87.0" stroke="#1d2433"/>
+<line x1="261.9" y1="61.0" x2="269.9" y2="61.0" stroke="#1d2433"/>
+<text x="257.9" y="65.0" text-anchor="end" font-size="10.5" fill="#636a75">4</text>
+<line x1="261.9" y1="35.0" x2="269.9" y2="35.0" stroke="#1d2433"/>
+<line x1="390.0" y1="310.6" x2="390.0" y2="19.4" stroke="#1d2433" stroke-width="1.6"/>
+<text x="390.0" y="11.4" text-anchor="middle" font-size="12" font-weight="700" fill="#e0662a">CORONA</text>
+<line x1="386.0" y1="295.0" x2="394.0" y2="295.0" stroke="#1d2433"/>
+<line x1="386.0" y1="269.0" x2="394.0" y2="269.0" stroke="#1d2433"/>
+<text x="382.0" y="273.0" text-anchor="end" font-size="10.5" fill="#636a75">-4</text>
+<line x1="386.0" y1="243.0" x2="394.0" y2="243.0" stroke="#1d2433"/>
+<line x1="386.0" y1="217.0" x2="394.0" y2="217.0" stroke="#1d2433"/>
+<text x="382.0" y="221.0" text-anchor="end" font-size="10.5" fill="#636a75">-2</text>
+<line x1="386.0" y1="191.0" x2="394.0" y2="191.0" stroke="#1d2433"/>
+<line x1="386.0" y1="165.0" x2="394.0" y2="165.0" stroke="#1d2433"/>
+<text x="382.0" y="169.0" text-anchor="end" font-size="10.5" fill="#636a75">0</text>
+<line x1="386.0" y1="139.0" x2="394.0" y2="139.0" stroke="#1d2433"/>
+<line x1="386.0" y1="113.0" x2="394.0" y2="113.0" stroke="#1d2433"/>
+<text x="382.0" y="117.0" text-anchor="end" font-size="10.5" fill="#636a75">2</text>
+<line x1="386.0" y1="87.0" x2="394.0" y2="87.0" stroke="#1d2433"/>
+<line x1="386.0" y1="61.0" x2="394.0" y2="61.0" stroke="#1d2433"/>
+<text x="382.0" y="65.0" text-anchor="end" font-size="10.5" fill="#636a75">4</text>
+<line x1="386.0" y1="35.0" x2="394.0" y2="35.0" stroke="#1d2433"/>
+<line x1="70" y1="61.0" x2="390" y2="188.4" stroke="#b3261e" stroke-width="2.4"/>
+<circle cx="70" cy="61.0" r="5.5" fill="#d9a400"/>
+<circle cx="265.9" cy="139.0" r="5.5" fill="#1b8fc4"/>
+<circle cx="390" cy="188.4" r="5.5" fill="#fff" stroke="#b3261e" stroke-width="2.4"/>
+<text x="80" y="53.0" font-size="12.5">n<tspan font-size="9" dy="3">sol</tspan><tspan dy="-3"> = 4</tspan></text>
+<text x="275.9" y="131.0" font-size="12.5">n<tspan font-size="9" dy="3">pt</tspan><tspan dy="-3"> = 1</tspan></text>
+<text x="400" y="192.4" font-size="12.5" fill="#b3261e">≈ −0,90</text>
+<path d="M70 332.6 H265.9 M265.9 332.6 H390" stroke="#636a75" marker-start="url(#fa)" marker-end="url(#fa)"/>
+<text x="167.9" y="348.6" text-anchor="middle" font-size="12" fill="#636a75">d₁ = 12/45</text>
+<text x="327.9" y="348.6" text-anchor="middle" font-size="12" fill="#636a75">d₂ = 12/71</text>
+<line x1="70" y1="310.6" x2="70" y2="336.6" stroke="#636a75" stroke-dasharray="2 3"/>
+<line x1="390" y1="310.6" x2="390" y2="336.6" stroke="#636a75" stroke-dasharray="2 3"/>
+<line x1="265.9" y1="310.6" x2="265.9" y2="336.6" stroke="#636a75" stroke-dasharray="2 3"/>
+</svg>
+      <figcaption>Nomogramma per 45/12/71. Si fissano i due punti noti, li si unisce con una retta e si legge la terza
+        velocità dove la retta taglia la terza scala.</figcaption>
+    </figure>
+    <p><b>La leva.</b> Con una massa <math><msub><mi>Z</mi><mtext>sol</mtext></msub></math> sulla scala del solare e una massa <math><msub><mi>Z</mi><mtext>cor</mtext></msub></math> su quella della corona, la leva è
+       in equilibrio proprio quando il fulcro sta sulla scala del portatreno:
+       <math><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>&#x2062;</mo><msub><mi>d</mi><mn>1</mn></msub><mo>=</mo><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>&#x2062;</mo><msub><mi>d</mi><mn>2</mn></msub></math>. Il punto del portatreno è il baricentro degli altri due:
+       la coordinata orizzontale dà la posizione della scala, quella verticale l'equazione di Willis. La scala del solare,
+       la ruota più piccola, è la più lontana, come il braccio lungo della leva.</p>
+    <p>Ogni retta non verticale corrisponde a un moto possibile del rotismo, e viceversa. Il metodo rientra nella
+       nomografia di Massau e d'Ocagne (fine Ottocento) e si estende a <i>n</i> scale, cioè a più rotismi collegati
+       come nel cambio automatico.</p>
+  </section>
+
+  <section id="casi">
+    <h2><span class="n">5</span>Significato della pendenza e casi notevoli</h2>
+    <p>Con <math><mi>k</mi><mo>=</mo><msub><mi>Z</mi><mtext>sat</mtext></msub></math> la pendenza della retta è la velocità dei satelliti rispetto al portatreno,
+       <math><mrow><mi>p</mi><mo>=</mo><msub><mi>n</mi><mtext>sat</mtext></msub><mo>−</mo><msub><mi>n</mi><mtext>pt</mtext></msub></mrow></math>.</p>
+    <ul>
+      <li><b>Retta orizzontale</b>: tutto gira insieme, presa diretta (<math><mi>i</mi><mo>=</mo><mn>1</mn></math>).</li>
+      <li><b>Retta per lo zero di una scala</b>: quell'elemento è frenato.</li>
+      <li><b>Retta per lo zero della scala centrale</b>: portatreno fermo, retromarcia.</li>
+    </ul>
+    <div class="tabella">
+<table>
+<thead><tr><th>Bloccato</th><th>Ingresso</th><th>Uscita</th><th><math><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mtext>ingr</mtext></msub></mrow><mrow><msub><mi>n</mi><mtext>usc</mtext></msub></mrow></mfrac></math></th><th class="col-tipo">Tipo</th></tr></thead>
+<tbody>
+<tr><td>corona</td><td>solare</td><td>porta&shy;treno</td><td><math><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">riduzione</td></tr>
+<tr><td>corona</td><td>porta&shy;treno</td><td>solare</td><td><math><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">moltipli&shy;cazione</td></tr>
+<tr><td>solare</td><td>corona</td><td>porta&shy;treno</td><td><math><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">riduzione</td></tr>
+<tr><td>solare</td><td>porta&shy;treno</td><td>corona</td><td><math><mfrac><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">moltipli&shy;cazione</td></tr>
+<tr><td>porta&shy;treno</td><td>solare</td><td>corona</td><td><math><mo>−</mo><mfrac><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">inversione</td></tr>
+<tr><td>porta&shy;treno</td><td>corona</td><td>solare</td><td><math><mo>−</mo><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub></mrow><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow></mfrac></math></td><td class="col-tipo">inversione</td></tr>
+</tbody></table></div>
+    <p class="esempio"><b>Esempio (marcia 1, rotismo P1 38/22/82).</b> Corona bloccata, solare a 3000 giri/min:
+       <math><msub><mi>n</mi><mtext>pt</mtext></msub><mo>=</mo><mn>38</mn><mo>·</mo><mn>3000</mn><mo>/</mo><mn>120</mn><mo>=</mo><mn>950</mn></math> giri/min,
+       <math><mi>i</mi><mo>=</mo><mn>120</mn><mo>/</mo><mn>38</mn><mo>≃</mo><mn>3,16</mn></math>.</p>
+  </section>
+
+  <p class="parte">Parte II · Quando il rotismo si può costruire</p>
+
+  <section id="evolvente">
+    <h2><span class="n">6</span>Strumenti: la dentatura a evolvente</h2>
+    <p>La cinematica vale per qualunque coppia di numeri di denti. Perché i denti si incastrino davvero servono però
+       condizioni geometriche, e per discuterle servono alcuni strumenti della dentatura a evolvente
+       (angolo di pressione <math><mi>α</mi><mo>=</mo><mn>20</mn><mo>°</mo></math>).</p>
+    <ul>
+      <li><b>Funzione evolvente.</b> Dà l'angolo polare del profilo del dente in funzione del raggio: <math display="block"><mrow><mo lspace="0">inv</mo><mo>⁡</mo><mi>α</mi><mo>=</mo><mi>tan</mi><mo>⁡</mo><mi>α</mi><mo>−</mo><mi>α</mi></mrow></math></li>
+      <li><b>Spostamento di profilo</b> (correzione di dentatura). La ruota viene tagliata con la dentiera utensile allontanata
+        di <i>x·m</i>: cambiano lo spessore del dente e i raggi di testa e di piede, ma <b>non il numero di denti, quindi
+        non la cinematica</b>.</li>
+      <li><b>Sottotaglio.</b> Se la testa dell'utensile scava il piede del dente. Si evita con
+        <math display="block"><mrow><msub><mi>x</mi><mtext>min</mtext></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>Z</mi><mo>&#x2062;</mo><msup><mi>sin</mi><mn>2</mn></msup><mo>⁡</mo><mi>α</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>≃</mo><mfrac><mrow><mn>17</mn><mo>−</mo><mi>Z</mi></mrow><mrow><mn>17</mn></mrow></mfrac></mrow></math> Senza correzione servono quindi almeno 17 denti.</li>
+      <li><b>Interasse di lavoro.</b> Due ruote corrette ingranano senza gioco all'interasse
+        <math display="block"><mrow><mo lspace="0">inv</mo><mo>⁡</mo><msub><mi>α</mi><mi>w</mi></msub><mo>=</mo><mo lspace="0">inv</mo><mo>⁡</mo><mi>α</mi><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><mi>tan</mi><mo>⁡</mo><mi>α</mi><mo>&#x2062;</mo><mfrac><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width='1.5em'/><msub><mi>a</mi><mi>w</mi></msub><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>&#x2062;</mo><mfrac><mrow><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow><mrow><mi>cos</mi><mo>⁡</mo><msub><mi>α</mi><mi>w</mi></msub></mrow></mfrac></mrow></math> Per una coppia interna si usano le differenze al posto delle somme. Due ruote non possono mai
+        lavorare più vicine di <math><msub><mi>a</mi><mn>0</mn></msub><mo>&#x2062;</mo><mi>cos</mi><mo>⁡</mo><mi>α</mi></math>.</li>
+      <li><b>Dente appuntito.</b> Aumentando <i>x</i> il dente si allarga alla base ma si assottiglia in testa: si richiede
+        uno spessore in testa di almeno <math><mn>0,2</mn><mo>&#x2062;</mo><mi>m</mi></math>. Le ruote piccole hanno poco margine fra
+        sottotaglio e dente appuntito.</li>
+      <li><b>Grado di ricoprimento.</b> Perché il moto passi con continuità da una coppia di denti alla successiva:
+        <math display="block"><mrow><mi>ε</mi><mo>=</mo><mfrac><mrow><msub><mi>g</mi><mi>α</mi></msub></mrow><mrow><msub><mi>p</mi><mi>b</mi></msub></mrow></mfrac><mo>≥</mo><mn>1</mn><mo>,</mo><mspace width='1.5em'/><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><mi>π</mi><mo>&#x2062;</mo><mi>m</mi><mo>&#x2062;</mo><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow></math> Nella pratica si vuole <math><mi>ε</mi><mo>≥</mo><mn>1,2</mn></math>.</li>
+    </ul>
+  </section>
+
+  <section id="realizzabile">
+    <h2><span class="n">7</span>Le condizioni di realizzabilità</h2>
+    <dl class="condizioni">
+      <dt>Coassialità</dt>
+      <dd>Con ruote normali il satellite ingrana con solare e corona alla stessa distanza dall'asse solo se <math><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>=</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>Z</mi><mtext>sat</mtext></msub></mrow></math>.
+        Non è una legge del moto: se non vale (il modellino ha <math><mn>45</mn><mo>+</mo><mn>2</mn><mo>·</mo><mn>12</mn><mo>=</mo><mn>69</mn><mo>≠</mo><mn>71</mn></math>),
+        si sceglie un interasse comune e si correggono le dentature. Le equazioni sono due e gli spostamenti tre: quello libero
+        si usa per proteggere dal sottotaglio la ruota più piccola.</dd>
+      <dt>Montaggio</dt>
+      <dd><i>N</i> satelliti equidistanti si possono montare se e solo se <math><mrow><mfrac><mrow><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub></mrow><mrow><mi>N</mi></mrow></mfrac><mo>∈</mo><mi>ℕ</mi></mrow></math>. Altrimenti le posizioni ammesse
+        sono i multipli di <math><mn>360</mn><mo>°</mo><mo>/</mo><mo>(</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>)</mo></math> e il rotismo
+        risulta sbilanciato. La correzione non aiuta, perché non cambia i numeri di denti.</dd>
+      <dt>Adiacenza</dt>
+      <dd>Satelliti consecutivi non devono toccarsi. Senza correzioni: <math><mrow><mo>(</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>)</mo><mo>&#x2062;</mo><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>π</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>&gt;</mo><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>+</mo><mn>2</mn></mrow></math>.</dd>
+      <dt>Criterio completo</dt>
+      <dd>Il rotismo è realizzabile se esiste un interasse di lavoro per cui la correzione rispetta sottotaglio,
+        spessore in testa e ricoprimento, e se valgono montaggio e adiacenza. È quello che verifica il
+        <a href="nomogramma_epicicloidale.html">calcolatore</a>.</dd>
+    </dl>
+    <div class="esempi">
+      <div class="ok"><b>45/12/71</b> (modellino) · realizzabile <i>con correzione</i>: interasse 29·m,
+        <math><msub><mi>x</mi><mtext>sol</mtext></msub><mo>≃</mo><mn>+0,23</mn></math>,
+        <math><msub><mi>x</mi><mtext>sat</mtext></msub><mo>≃</mo><mn>+0,30</mn></math>,
+        <math><msub><mi>x</mi><mtext>cor</mtext></msub><mo>≃</mo><mn>−0,17</mn></math>; montaggio con <i>N</i> = 4.</div>
+      <div class="no"><b>20/10/46</b> · impossibile: servirebbe <math><msub><mi>x</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>x</mi><mtext>sat</mtext></msub><mo>≃</mo><mn>2,59</mn></math>,
+        ma per non appuntire i denti si arriva al massimo a 1,45.</div>
+      <div class="no"><b>12/8/28</b> · satellite troppo piccolo: contro il sottotaglio servirebbe x ≥ 0,53, ma già così il dente è appuntito.</div>
+      <div class="no"><b>20/30/80 con N = 6</b> · satelliti che si toccano: <math><mn>50</mn><mo>·</mo><mi>sin</mi><mo>⁡</mo><mn>30</mn><mo>°</mo><mo>=</mo><mn>25</mn><mo>&lt;</mo><mn>32</mn></math>.</div>
+    </div>
+  </section>
+
+  <section id="terne">
+    <h2><span class="n">8</span>Le terne realizzabili esattamente</h2>
+    <p>Una terna è <b>realizzabile esattamente</b> se si costruisce con ruote normali, satelliti equidistanti, senza
+       sottotaglio e senza contatti fra satelliti. Questo succede se e solo se:</p>
+    <ol class="romani">
+      <li><math><mrow><msub><mi>Z</mi><mtext>cor</mtext></msub><mo>=</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>Z</mi><mtext>sat</mtext></msub></mrow></math> (coassialità);</li>
+      <li><i>N</i> divide <math><mn>2</mn><mo>(</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>)</mo></math> (montaggio);</li>
+      <li><math><mrow><mo>(</mo><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>)</mo><mo>&#x2062;</mo><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>π</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>&gt;</mo><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>+</mo><mn>2</mn></mrow></math> (adiacenza);</li>
+      <li><math><msub><mi>Z</mi><mtext>sol</mtext></msub><mo>≥</mo><mn>17</mn></math> e <math><msub><mi>Z</mi><mtext>sat</mtext></msub><mo>≥</mo><mn>17</mn></math> (sottotaglio).</li>
+    </ol>
+    <p>Con la corona bloccata, una terna esatta dà sempre</p>
+    <div class="formula"><math display="block"><mrow><mn>2</mn><mo>&lt;</mo><mi>i</mi><mo>&lt;</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo>(</mo><mi>π</mi><mo>/</mo><mi>N</mi><mo>)</mo></mrow></mfrac></mrow></math></div>
+    <p>cioè <i>i</i> &lt; 14,9 con 3 satelliti, &lt; 6,83 con 4, &lt; 4,85 con 5, &lt; 4 con 6. Per rapporti sotto 2 servono altri
+       collegamenti o più rotismi: è il lavoro del <a href="cambio_automatico.html">cambio automatico</a>.</p>
+    <div class="tabella"><table>
+      <thead><tr><th></th><th>Modellino 45/12/71</th><th>P1 38/22/82</th><th>P2 46/23/92</th><th>P3 34/22/78</th></tr></thead>
+      <tbody>
+        <tr><td>Coassialità</td><td>69 ≠ 71, corretta</td><td>esatta</td><td>esatta</td><td>esatta</td></tr>
+        <tr><td><i>N</i> ammessi</td><td>2, 4</td><td>2 … 6</td><td>2, 3, 6</td><td>2, 4</td></tr>
+        <tr><td><i>i</i> (corona bloccata)</td><td>2,58</td><td>3,16</td><td>3,00</td><td>3,29</td></tr>
+        <tr><td>Esito</td><td>con correzione</td><td>esatta</td><td>esatta (N = 3)</td><td>esatta (N = 4)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="riepilogo">
+    <h2><span class="n">9</span>Riepilogo</h2>
+    <ol>
+      <li>Visto dal portatreno, il rotismo è un treno ordinario: ne segue l'equazione di Willis.</li>
+      <li>I coefficienti hanno somma nulla perché il rotismo può girare in blocco; il portatreno è una media pesata.</li>
+      <li>Tre punti su tre rette parallele sono allineati se e solo se vale una relazione lineare con coefficienti a somma nulla, pesati dalle distanze.</li>
+      <li>Con distanze proporzionali a 1/Z<sub>sol</sub> e 1/Z<sub>cor</sub> allineamento e moto coincidono: la scelta è unica e ogni retta è un moto.</li>
+      <li>Con <i>k</i> = Z<sub>sat</sub> la pendenza è la velocità dei satelliti rispetto al portatreno.</li>
+      <li>Un rotismo è costruibile se esiste un interasse con correzioni accettabili e se valgono montaggio e adiacenza.</li>
+      <li>Le terne esatte hanno Z<sub>cor</sub> = Z<sub>sol</sub> + 2Z<sub>sat</sub> e con corona fissa danno 2 &lt; <i>i</i> &lt; 2/(1 − sin(π/N)).</li>
+    </ol>
+  </section>
+
+  <p class="note">Le formule sono scritte in MathML: servono Chrome/Edge 109 o successivi, Firefox o Safari.</p>
+
+  <footer>
+    <a href="index.html">← Torna a Epicicloidi</a>
+    <a href="../index.html">TheOfficina</a>
+  </footer>
+
+</div>
+</body>
+</html>
