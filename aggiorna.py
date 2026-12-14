@@ -23,30 +23,48 @@ TOP = QUI.parent                               # .../TOP
 MANIFESTO = QUI / "progetti.json"
 MARCA = "<!-- TheOfficina:nav -->"
 MARCA_ICONE = "<!-- TheOfficina:icone -->"
+MARCA_TEMA = "<!-- TheOfficina:tema -->"
 
 
 def link_home(destinazione_rel: Path, sezione: str) -> str:
-    """Barra in alto con la freccia per tornare alla sezione e a TheOfficina,
-    iniettata subito dopo <body> nelle pagine copiate."""
+    """Barra in alto: freccia per tornare alla sezione, link a TheOfficina e, a destra,
+    il tasto del tema chiaro/scuro (lo mette assets/tema.js nel posto data-posto-tema).
+    Iniettata subito dopo <body> nelle pagine copiate."""
     profondita = len(destinazione_rel.parts) - 1   # cartelle sotto la sezione
     sez = "../" * profondita + "index.html"
     home = "../" * (profondita + 1) + "index.html"
     return (
         f"{MARCA}<style>"
         ".tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;"
-        "padding:5px 12px;background:#2b3036;border-bottom:1px solid #454c55;"
-        "font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#8a929c}"
-        ".tof-bar a{color:#c9ced5;text-decoration:none}"
-        ".tof-bar a:hover{color:#fff;text-decoration:underline}"
-        ".tof-bar a.tof-back{color:#f1f3f5;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #4d555f;"
-        "border-radius:20px;background:#353b42}"
-        ".tof-bar a.tof-back:hover{border-color:#e8943a;text-decoration:none}"
+        "padding:5px 12px;background:#ebe6da;border-bottom:1px solid #d6cfbf;"
+        "font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#7a7468}"
+        ".tof-bar a{color:#4a4f58;text-decoration:none}"
+        ".tof-bar a:hover{color:#1d2433;text-decoration:underline}"
+        ".tof-bar a.tof-back{color:#1d2433;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #d6cfbf;"
+        "border-radius:20px;background:#fffdf9}"
+        ".tof-bar a.tof-back:hover{border-color:#d9822b;text-decoration:none}"
+        ".tof-bar .tof-posto{margin-left:auto;display:flex}"
+        ".tof-bar .tof-tema{width:48px;height:24px}"
+        ".tof-bar .tof-pomello{width:18px;height:18px}"
+        ".tof-bar .tof-ico{width:13px;height:13px;margin-top:-6.5px}"
+        "html[data-tema=scuro] .tof-bar .tof-pomello{transform:translateX(24px)}"
+        "html[data-tema=scuro] .tof-bar{background:#2b3036;border-bottom-color:#454c55;color:#8a929c}"
+        "html[data-tema=scuro] .tof-bar a{color:#c9ced5}"
+        "html[data-tema=scuro] .tof-bar a:hover{color:#fff}"
+        "html[data-tema=scuro] .tof-bar a.tof-back{color:#f1f3f5;border-color:#4d555f;background:#353b42}"
+        "html[data-tema=scuro] .tof-bar a.tof-back:hover{border-color:#e8943a}"
         "@media print{.tof-bar{display:none}}"
         "</style>"
         f'<nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="{sez}" '
         f'title="Torna alla sezione {sezione}">&larr; {sezione}</a><span>&middot;</span>'
-        f'<a href="{home}">TheOfficina</a></nav>'
+        f'<a href="{home}">TheOfficina</a><span class="tof-posto" data-posto-tema></span></nav>'
     )
+
+
+def script_tema(dest_rel_radice: Path, nativo: str) -> str:
+    """Script del tema chiaro/scuro; nativo = tema per cui la pagina è disegnata."""
+    p = "../" * (len(dest_rel_radice.parts) - 1)
+    return f'{MARCA_TEMA}<script src="{p}assets/tema.js" data-nativo="{nativo}"></script>'
 
 
 def icone(dest_rel_radice: Path) -> str:
@@ -61,7 +79,8 @@ def icone(dest_rel_radice: Path) -> str:
     )
 
 
-def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Path, sezione: str) -> bytes:
+def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Path, sezione: str,
+                     nativo: str = "chiaro") -> bytes:
     dati = sorgente.read_bytes()
     if sorgente.suffix.lower() not in (".html", ".htm"):
         return dati
@@ -71,6 +90,9 @@ def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Pa
     j = testo.lower().find("</head>")
     if j >= 0 and 'rel="icon"' not in testo:
         testo = testo[:j] + icone(dest_rel_radice) + "\n" + testo[j:]
+    j = testo.lower().find("</head>")
+    if j >= 0:
+        testo = testo[:j] + script_tema(dest_rel_radice, nativo) + "\n" + testo[j:]
     nav = link_home(dest_rel_sezione, sezione)
     m = re.search(r"<body[^>]*>", testo, re.IGNORECASE)
     testo = testo[:m.end()] + "\n" + nav + testo[m.end():] if m else nav + "\n" + testo
@@ -110,7 +132,8 @@ def main() -> int:
                 mancanti += 1
                 continue
 
-            nuovo = contenuto_finale(src, dest_rel, Path(prog["destinazione"]) / dest_rel, prog["nome"])
+            nuovo = contenuto_finale(src, dest_rel, Path(prog["destinazione"]) / dest_rel, prog["nome"],
+                                     voce.get("tema", "chiaro"))
             if dst.exists() and impronta(dst.read_bytes()) == impronta(nuovo):
                 uguali += 1
                 continue

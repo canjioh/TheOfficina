@@ -35,7 +35,7 @@ vengono sovrascritti a ogni aggiornamento. Si modificano nelle cartelle `Progett
 1. Lavora come sempre in `Progetto_Camma` o `Progetto_Epicicloide`.
 2. Doppio clic su `aggiorna.bat` (oppure `python aggiorna.py`).
    - copia solo i file cambiati;
-   - nelle pagine HTML copiate aggiunge in alto la barra "← Sezione · TheOfficina" e le icone del sito nel `<head>`;
+   - nelle pagine HTML copiate aggiunge in alto la barra "← Sezione · TheOfficina" con il tasto del tema, lo script del tema e le icone del sito nel `<head>`;
    - segnala con `?` i file nuovi del progetto che non sono né pubblicati né ignorati.
 3. `python aggiorna.py --controlla` mostra cosa cambierebbe senza copiare nulla.
 
@@ -46,6 +46,14 @@ vengono sovrascritti a ogni aggiornamento. Si modificano nelle cartelle `Progett
 - **PDF degli appunti**: ricompila il `.tex` nel progetto; il PDF viene copiato al prossimo aggiornamento.
 - **Progetto nuovo**: aggiungi un blocco in `progetti.json`, crea la cartella con il suo `index.html`
   e una card nella home.
+
+## Tema chiaro / scuro
+
+Il tasto in alto a destra (script `assets/tema.js`) passa tutto il sito al tema chiaro o scuro; la scelta
+resta salvata nel browser, e la prima volta segue il tema del sistema. Le pagine del sito usano le
+variabili di colore di `assets/officina.css`. I simulatori invece sono disegnati per un solo tema
+(in `progetti.json` `"tema": "scuro"` indica quelli scuri, di base sono chiari): nell'altro tema
+vengono ribaltati con un filtro, che inverte la luminosità e lascia riconoscibili i colori.
 
 ## Pagine di teoria
 
