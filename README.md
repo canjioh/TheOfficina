@@ -5,7 +5,7 @@ Simulatori interattivi e appunti di meccanica, raccolti in un unico sito statico
 
 | Sezione | Contenuto |
 |---|---|
-| [Camma](camma/index.html) | Simulatori 2D, camma doppia, 3D; appunti ed esercizi svolti (PDF) |
+| [Camma](camma/index.html) | Simulatori 2D, camma doppia, 3D; pagina di teoria; appunti ed esercizi svolti (PDF) |
 | [Epicicloidi](epicicloidi/index.html) | Calcolatore e nomogramma del rotismo epicicloidale; cambio automatico a 1–3 rotismi; pagina di teoria |
 
 ## Come è organizzato
@@ -20,7 +20,7 @@ TOP/
     ├── assets/logo_*.svg   loghi, generati da assets/genera_loghi.py
     ├── assets/icons/       icone PWA, generate da assets/genera_favicon.py (insieme a
     ├── favicon.ico/.svg    favicon.*, apple-touch-icon.png e site.webmanifest)
-    ├── camma/              index.html scritto a mano + file copiati
+    ├── camma/              index.html e teoria.html scritti a mano + file copiati
     ├── epicicloidi/        index.html e teoria.html scritti a mano + file copiati
     ├── progetti.json       quali file copiare, e da dove
     ├── aggiorna.py         la copia
@@ -35,7 +35,7 @@ vengono sovrascritti a ogni aggiornamento. Si modificano nelle cartelle `Progett
 1. Lavora come sempre in `Progetto_Camma` o `Progetto_Epicicloide`.
 2. Doppio clic su `aggiorna.bat` (oppure `python aggiorna.py`).
    - copia solo i file cambiati;
-   - nelle pagine HTML copiate aggiunge il link "← TheOfficina" in basso a destra e le icone del sito nel `<head>`;
+   - nelle pagine HTML copiate aggiunge in alto la barra "← Sezione · TheOfficina" e le icone del sito nel `<head>`;
    - segnala con `?` i file nuovi del progetto che non sono né pubblicati né ignorati.
 3. `python aggiorna.py --controlla` mostra cosa cambierebbe senza copiare nulla.
 
@@ -47,10 +47,12 @@ vengono sovrascritti a ogni aggiornamento. Si modificano nelle cartelle `Progett
 - **Progetto nuovo**: aggiungi un blocco in `progetti.json`, crea la cartella con il suo `index.html`
   e una card nella home.
 
-## Teoria degli epicicloidi
+## Pagine di teoria
 
-`epicicloidi/teoria.html` è un riassunto delle note `Progetto_Epicicloide/teoria_nomogramma_epicicloidale.tex`,
-scritto a mano: se le note cambiano in modo sostanziale va aggiornato anche lui.
+- `camma/teoria.html` riassume `Progetto_Camma/appunti_camma_2D.tex` e `appunti_camma_3D.tex`;
+- `epicicloidi/teoria.html` riassume `Progetto_Epicicloide/teoria_nomogramma_epicicloidale.tex`.
+
+Sono scritte a mano: se le note cambiano in modo sostanziale vanno aggiornate anche loro.
 
 ## Non pubblicati
 

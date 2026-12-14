@@ -156,6 +156,7 @@ body.home .wrap{max-width:1080px}
 .teoria{max-width:900px}
 .teoria math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",math;font-size:1.08em}
 .teoria math[display="block"]{font-size:1.15em;overflow-x:auto;overflow-y:hidden}
+.teoria math[display="block"]+math[display="block"]{margin-top:.55em}
 .teoria section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 26px;margin:0 0 18px;
   box-shadow:0 1px 2px rgba(40,30,10,.05)}
 .teoria section p,.teoria section li,.teoria section dd{font-size:15.5px;line-height:1.6}
@@ -202,4 +203,32 @@ body.home .wrap{max-width:1080px}
 /* tablet */
 @media (min-width:641px) and (max-width:1024px){
   .teoria .indice ol{columns:2}
+}
+
+/* ---- Frecce per tornare indietro (in alto) ---- */
+.briciole{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13.5px;color:var(--muted);margin-bottom:10px}
+.briciole a{color:var(--muted);text-decoration:none}
+.briciole a:hover{color:var(--ink);text-decoration:underline}
+.briciole a.indietro{display:inline-flex;align-items:center;gap:6px;padding:5px 13px 5px 10px;border:1px solid var(--line);
+  border-radius:20px;background:var(--card);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 2px rgba(40,30,10,.05)}
+.briciole a.indietro:hover{border-color:#cfc7b4;text-decoration:none;background:#fff}
+
+/* ---- Teoria della camma: accenti arancio ---- */
+.t-camma h2 .n{background:var(--camma)}
+.t-camma .formula.evidenza{border-left-color:var(--camma);background:var(--camma-soft)}
+.teoria dl.parole{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;line-height:1.5}
+.teoria dl.parole dt{font-weight:600}
+.teoria dl.parole dd{margin:0}
+.teoria .fig-lato.fig-grande{align-items:flex-start}
+.teoria .fig-lato.fig-grande svg{width:300px;max-width:100%;height:auto;flex:none;font-family:var(--sans)}
+.teoria ol.passi{margin:0;padding-left:20px}
+.teoria ol.passi li{margin-bottom:4px}
+.teoria h3.sotto{font-family:var(--serif);font-weight:600;font-size:18px;margin:20px 0 10px}
+.teoria section .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+@media (max-width:640px){
+  .teoria dl.parole{grid-template-columns:1fr;gap:0}
+  .teoria dl.parole dd{margin-bottom:6px}
+  .teoria .fig-lato.fig-grande{align-items:center}
+  .teoria .fig-lato.fig-grande svg{width:100%;max-width:300px}
 }

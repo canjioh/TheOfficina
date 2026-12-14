@@ -84,6 +84,41 @@
   #stage3d{height:520px}
   #stage3d canvas{cursor:grab;touch-action:none}
   #stage3d.hand canvas{cursor:ew-resize}
+  .btn.tog{display:inline-flex;align-items:center;gap:6px;width:112px;justify-content:center}
+  .btn.tog .ck{width:13px;height:13px;border:1.5px solid #8a8473;border-radius:3px;display:inline-block;position:relative}
+  .btn.tog.on .ck{background:var(--accent);border-color:var(--accent)}
+  .btn.tog.on .ck::after{content:'';position:absolute;left:3.5px;top:0.5px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  #viewBtn{width:112px}
+  #bigBtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:8px;border:1px solid #cbc5b6;background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  #bigBtn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
+  .fullOnly{display:none}
+  .visBox{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;margin:-2px 0 10px;padding:7px 11px;background:#f6f3ea;border-radius:8px}
+  .visBox label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+  .visBox .vh{font-weight:600;color:#1d2433}
+  .visBox .xr{padding-left:10px;border-left:1px solid #ddd5c4}
+  .visBox .vq{display:inline-flex;gap:5px;margin-left:auto}
+  .visBox .vq .btn{padding:2px 9px;font-size:12px}
+  #visSets{display:inline-flex;gap:10px;padding-right:10px;border-right:1px solid #ddd5c4}
+  body.full{padding:0;margin:0;overflow:hidden}
+  body.full header, body.full main > section:first-child, body.full .card:not(#card7), body.full footer{display:none!important}
+  body.full #card7{position:fixed;inset:0;margin:0;border-radius:0;display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 16px;padding:14px 16px;z-index:10;box-shadow:none}
+  body.full #card7 h2, body.full #note3d, body.full #bigBtn, body.full .visBox .vh{display:none!important}
+  body.full .fullOnly{display:block}
+  body.full .fullTitle{font-family:var(--serif);font-size:20px;font-weight:600;color:#1d2433;line-height:1.15;margin-bottom:4px}
+  body.full .fullTitle small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:400;color:#7b7f88;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+  body.full .fullH{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a8473;margin:10px 0 0;padding-top:10px;border-top:1px solid #e6dfd0;width:100%}
+  body.full .toolbar{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0}
+  body.full .toolbar > *{width:100%;min-width:0!important}
+  body.full .toolbar .seg{display:flex}
+  body.full .toolbar .btn, body.full #playBtn, body.full #viewBtn, body.full #labBtn{width:100%!important}
+  body.full .toolbar label.note{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  body.full .toolbar label.note select{width:150px}
+  body.full .visBox{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:5px;margin:10px 0 0;padding:0;background:transparent;overflow:auto;align-self:start;max-height:100%}
+  body.full #visSets{display:flex;gap:14px;padding:0 0 6px;border:0;border-bottom:1px dashed #e0d8c6}
+  body.full .visBox .xr{padding:6px 0 0;border:0;border-top:1px dashed #e0d8c6;white-space:normal}
+  body.full .visBox .vq{margin:6px 0 0;flex-wrap:wrap}
+  body.full #stage3d{grid-column:2;grid-row:1 / 3;height:auto!important;min-height:0}
+  body.full #warn3d{grid-column:2}
   #handMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(29,36,51,.88);color:#fff;font-size:12.5px;padding:5px 12px;border-radius:7px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
   #lab3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   #lab3d span{position:absolute;transform:translate(-50%,-50%);font-size:12px;white-space:nowrap;padding:1px 8px;border-radius:11px;border:1.5px solid;background:rgba(255,255,255,.9);font-weight:600;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -141,6 +176,7 @@
 <!-- TheOfficina:icone --><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../site.webmanifest"><meta name="theme-color" content="#2b3036">
 </head>
 <body>
+<!-- TheOfficina:nav --><style>.tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#2b3036;border-bottom:1px solid #454c55;font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#8a929c}.tof-bar a{color:#c9ced5;text-decoration:none}.tof-bar a:hover{color:#fff;text-decoration:underline}.tof-bar a.tof-back{color:#f1f3f5;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #4d555f;border-radius:20px;background:#353b42}.tof-bar a.tof-back:hover{border-color:#e8943a;text-decoration:none}@media print{.tof-bar{display:none}}</style><nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="index.html" title="Torna alla sezione Epicicloidi">&larr; Epicicloidi</a><span>&middot;</span><a href="../index.html">TheOfficina</a></nav>
 <header>
   <div class="kicker">Laboratorio di meccanica · Cambio automatico</div>
   <h1>Il cambio automatico: da 1 a 3 rotismi epicicloidali</h1>
@@ -222,19 +258,38 @@
       <div id="eqs"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="card7">
       <h2><span class="num">7</span>Modello e animazione</h2>
       <div class="toolbar">
+        <div class="fullOnly fullTitle">Cambio automatico<small>modello 3D</small></div>
+        <div class="fullOnly fullH">Vista</div>
         <div class="seg" id="viewSeg"><button data-v="2d" class="on">Vista frontale</button><button data-v="3d">Modello 3D</button></div>
-        <button class="btn primary" id="playBtn">▶ Avvia</button><button class="btn" id="resetBtn">↺ Azzera</button>
+        <button class="btn primary" id="playBtn" style="width:92px">▶ Avvia</button><button class="btn" id="resetBtn">↺ Azzera</button>
+        <div class="fullOnly fullH">Modello</div>
         <label class="note" id="cutLab">Sezione <select id="cutSel"><option value="1" selected>tolto un quarto</option><option value="2">tolta metà</option></select></label>
         <label class="note" id="hlLab">Evidenzia <select id="hlSel"></select></label>
         <button class="btn" id="viewBtn">Vista iniziale</button>
-        <button class="btn" id="labBtn">Etichette: sì</button>
+        <button class="btn tog on" id="labBtn" title="Mostra / nascondi le etichette"><span class="ck"></span>Etichette</button>
         <div class="seg" id="dragSeg" style="margin:0;min-width:250px"><button data-d="hand" class="on">✋ Gira a mano</button><button data-d="view">↻ Ruota la vista</button></div>
+        <div class="fullOnly fullH">Marcia</div>
+        <label class="note" id="gearLab">Marcia <select id="gearSel"></select></label>
       </div>
-      <div class="stage" id="stage3d"><canvas id="c3d"></canvas><div id="lab3d"></div><canvas id="anim" style="display:none"></canvas><div class="warn3d" id="warn3d"></div><div id="handMsg"></div></div>
-      <div id="note3d"><div class="explain" style="margin-top:10px"><b>Come leggere il modello.</b> È schematico, come le sezioni delle slide: a sinistra il motore, a destra l'uscita verso le ruote, la carcassa (telaio) è tagliata per vedere dentro. Ogni pezzo ha il colore del suo albero. Le frizioni sono pacchi di dischi: <b>chiusa</b> = dischi colorati e compressi con pistone rosso, <b>aperta</b> = dischi chiari e distanziati. Con <b>✋ Gira a mano</b> trascina in orizzontale per far girare il cambio: giri l'ingresso, oppure l'albero scelto in <b>Evidenzia</b>, e tutto il resto segue i rapporti della marcia inserita. Con <b>↻ Ruota la vista</b> (o tenendo premuto Maiusc) trascini per girare il punto di vista; la rotella fa lo zoom. Il pulsante <b>Etichette</b> le mostra o le nasconde; quando evidenzi un albero restano solo le sue.<br>
+      <div class="visBox" id="visBox">
+        <span class="vh">Mostra:</span><span class="fullOnly fullH" style="margin:0">Parti visibili</span>
+        <span id="visSets"></span>
+        <label><input type="checkbox" data-c="ring" checked> corone</label>
+        <label><input type="checkbox" data-c="sun" checked> solari</label>
+        <label><input type="checkbox" data-c="carrier" checked> portatreni</label>
+        <label><input type="checkbox" data-c="planet" checked> satelliti</label>
+        <label><input type="checkbox" data-c="clutch" checked> frizioni e freni</label>
+        <label><input type="checkbox" data-c="tube" checked> alberi centrali e flange</label>
+        <label><input type="checkbox" data-c="drum" checked> tamburi esterni</label>
+        <label><input type="checkbox" data-c="case" checked> carcassa</label>
+        <label class="xr"><input type="checkbox" id="xray" checked> tamburi e carcassa trasparenti</label>
+        <span class="vq"><button class="btn" data-q="all">tutto</button><button class="btn" data-q="gears">solo ingranaggi</button><button class="btn" data-q="clutch">solo frizioni</button></span>
+      </div>
+      <div class="stage" id="stage3d"><canvas id="c3d"></canvas><div id="lab3d"></div><canvas id="anim" style="display:none"></canvas><div class="warn3d" id="warn3d"></div><div id="handMsg"></div><button id="bigBtn" title="Apri il modello in una nuova finestra grande" aria-label="Apri in una nuova finestra"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6M17 3l-7 7M9 4H4v12h12v-5"/></svg></button></div>
+      <div id="note3d"><div class="explain" style="margin-top:10px"><b>Come leggere il modello.</b> È schematico, come le sezioni delle slide: a sinistra il motore, a destra l'uscita verso le ruote, la carcassa (telaio) è tagliata per vedere dentro. Ogni pezzo ha il colore del suo albero. Le frizioni sono pacchi di dischi: <b>chiusa</b> = dischi colorati e compressi con pistone rosso, <b>aperta</b> = dischi chiari e distanziati. Con <b>✋ Gira a mano</b> trascina in orizzontale per far girare il cambio: giri l'ingresso, oppure l'albero scelto in <b>Evidenzia</b>, e tutto il resto segue i rapporti della marcia inserita. Con <b>↻ Ruota la vista</b> (o tenendo premuto Maiusc) trascini per girare il punto di vista; la rotella fa lo zoom. Il pulsante <b>Etichette</b> (spunta) le mostra o le nasconde; quando evidenzi un albero restano solo le sue. Con le spunte di <b>Mostra</b> scegli quali parti vedere (per esempio un solo rotismo, o solo le frizioni); di base tamburi esterni e carcassa sono trasparenti, così si vedono gli ingranaggi dentro. Il simbolo <b>⧉</b> in alto a destra nel riquadro apre il modello grande in un'altra finestra, con la stessa marcia e gli stessi dati (le modifiche fatte lì non tornano in questa pagina).<br>
 <b>I due livelli.</b> Gli alberi corrono uno dentro l'altro su due "livelli": <b>al centro</b> (tubi sottili che passano dentro i solari) oppure <b>all'esterno</b> (tamburi sopra le corone, sotto la carcassa). Un albero può usare un solo livello o tutti e due: per <b>passare da un livello all'altro</b> usa una flangia, cioè un disco che va dal tubo al tamburo in uno spazio libero tra due rotismi (o la piastra del portatreno, che sta di lato ai satelliti). La disposizione è scelta dalla pagina in modo che nessun pezzo ne attraversi un altro. Con <b>Evidenzia</b> puoi seguire un albero alla volta; il percorso di ciascuno è descritto qui sotto.</div>
 <ul class="pathList" id="pathList"></ul></div>
     </div>
@@ -1036,7 +1091,7 @@ function plan3d(){
 /* ---------- WebGL ---------- */
 let glProg = null, glParts = [], V3key = '';
 window.dbg3d = () => V3;
-const V3 = {hl: '', showLab: true, dragMode: 'hand', cut: 1, cam: {yaw: -1.3, pitch: -0.32, dist: 0}, target: [0, 0, 0], th: {}, plan: null, labels: []};
+const V3 = {hl: '', showLab: true, vis: {}, visSet: {}, xray: true, dragMode: 'hand', cut: 1, cam: {yaw: -1.3, pitch: -0.32, dist: 0}, target: [0, 0, 0], th: {}, plan: null, labels: []};
 function initGL(){
   if (!gl) return;
   const vs = `attribute vec3 p; attribute vec3 n; uniform mat4 vp, mo; varying vec3 vn; varying vec3 wp;
@@ -1074,20 +1129,22 @@ function build3d(){
   if (!V3.plan || V3.planKey !== pk){ V3.plan = plan3d(); V3.planKey = pk; }
   const P = V3.plan;
   const {L, R, Q} = P, zLeft = P.zLeft;
-  const part = (mesh, col, pose, clip = true, sh = null) => { if (mesh.v.length) glParts.push({buf: upload(mesh), col, pose, clip, sh}); };
+  const part = (mesh, col, pose, clip = true, sh = null, cat = 'tube', set = -1) => { if (mesh.v.length) glParts.push({buf: upload(mesh), col, pose, clip, sh, cat, set}); };
   const STEEL = [0.80, 0.80, 0.82];
   const mixc = (a, b, t) => a.map((x, k) => x*(1 - t) + b[k]*t);
   const vivid = c => { const m = (c[0] + c[1] + c[2])/3; return c.map(x => Math.min(1, m + (x - m)*1.25 + 0.04)); };
   const shCol = s => s === 'TEL' ? [0.86, 0.85, 0.82] : vivid(rgb(SHC[s]));
   const shaftAngle = s => () => s === 'TEL' ? 0 : (V3.th[s] || 0);
   // alberi: tubi / tamburi, flange, blocchetti
-  const shaftMesh = {};
+  const shaftMesh = {}, drumMesh = {}, hubMesh = {};
   const M = s => shaftMesh[s] = shaftMesh[s] || new Mesh();
+  const D = s => drumMesh[s] = drumMesh[s] || new Mesh();
+  const H = s => hubMesh[s] = hubMesh[s] || new Mesh();
   for (const k in Q.drums){
-    const d = Q.drums[k], s = d.s, inn = d.inner;
+    const d = Q.drums[k], s = d.s, inn = d.inner, mm = inn ? M(s) : D(s);
     const r1 = inn ? (d.R < 1.5 ? 0 : d.R - 0.9) : d.R, r2 = inn ? d.R : d.R + 0.8;
-    M(s).tube(r1, r2, d.z0 - 0.6, d.z1 + 0.6);
-    for (let k = 0; k < 3; k++) M(s).lug(r2 - 0.1, r2 + 0.7, (d.z0 + d.z1)/2 - 1.5, (d.z0 + d.z1)/2 + 1.5, 2*Math.PI*k/3 + 0.4, 0.6);
+    mm.tube(r1, r2, d.z0 - 0.6, d.z1 + 0.6);
+    for (let k = 0; k < 3; k++) mm.lug(r2 - 0.1, r2 + 0.7, (d.z0 + d.z1)/2 - 1.5, (d.z0 + d.z1)/2 + 1.5, 2*Math.PI*k/3 + 0.4, 0.6);
   }
   for (const q of Q.segs){
     if (q.kind === 'mark') continue;
@@ -1115,21 +1172,23 @@ function build3d(){
       else mo.tube(p.Pin + 1.0, p.Pout, z0, z0 + th);
     }
     // mozzi che portano i dischi
-    if (p.si !== 'TEL') M(p.si).tube(p.Pin - 0.8, p.Pin, p.z - 4, p.z + 4);
-    if (p.so !== 'TEL') M(p.so).tube(p.Pout, p.Pout + 0.8, p.z - 4, p.z + 4);
+    if (p.si !== 'TEL') H(p.si).tube(p.Pin - 0.8, p.Pin, p.z - 4, p.z + 4);
+    if (p.so !== 'TEL') H(p.so).tube(p.Pout, p.Pout + 0.8, p.z - 4, p.z + 4);
     // pistone (in rosso se la frizione è chiusa, come le frecce delle slide)
     const pist = new Mesh().tube(p.Pin + 0.3, p.Pout - 0.3, p.z + tot/2 + 0.3, p.z + tot/2 + 1.3);
     const cc = rgb(CLC[p.i % CLC.length]);
-    part(mi, closed ? cc : mixc(cc, [1, 1, 1], 0.65), shaftAngle(p.si), true, p.si);
-    part(mo, p.so === 'TEL' ? [0.62, 0.62, 0.6] : mixc(shCol(p.so), STEEL, 0.35), shaftAngle(p.so), true, p.so);
-    part(pist, closed ? [0.86, 0.12, 0.1] : [0.82, 0.8, 0.76], () => 0, true, '·');
+    part(mi, closed ? cc : mixc(cc, [1, 1, 1], 0.65), shaftAngle(p.si), true, p.si, 'clutch');
+    part(mo, p.so === 'TEL' ? [0.62, 0.62, 0.6] : mixc(shCol(p.so), STEEL, 0.35), shaftAngle(p.so), true, p.so, 'clutch');
+    part(pist, closed ? [0.86, 0.12, 0.1] : [0.82, 0.8, 0.76], () => 0, true, '·', 'clutch');
     const kk = S.clutches[p.i];
-    V3.labels.push({txt: `${kk.name} ${closed ? 'chiusa' : 'aperta'}`, pos: [0, p.Pout + 4, p.z], col: CLC[p.i % CLC.length], fill: closed, sh: [p.si, p.so]});
+    V3.labels.push({txt: `${kk.name} ${closed ? 'chiusa' : 'aperta'}`, pos: [0, p.Pout + 4, p.z], col: CLC[p.i % CLC.length], fill: closed, sh: [p.si, p.so], cat: 'clutch'});
   }
-  for (const s in shaftMesh) part(shaftMesh[s], shCol(s), shaftAngle(s), true, s);
+  for (const s in shaftMesh) part(shaftMesh[s], shCol(s), shaftAngle(s), true, s, s === 'TEL' ? 'case' : 'tube');
+  for (const s in drumMesh) part(drumMesh[s], shCol(s), shaftAngle(s), true, s, s === 'TEL' ? 'case' : 'drum');
+  for (const s in hubMesh) part(hubMesh[s], shCol(s), shaftAngle(s), true, s, 'clutch');
   // etichette degli alberi sui tamburi esterni
   for (const k in Q.drums){ const d = Q.drums[k]; if (d.inner || d.s === 'TEL') continue;
-    V3.labels.push({txt: d.s, pos: [-(d.R + 0.4)*0.72, (d.R + 0.4)*0.72, (d.z0 + d.z1)/2], col: SHC[d.s], fill: true, sh: [d.s]}); }
+    V3.labels.push({txt: d.s, pos: [-(d.R + 0.4)*0.72, (d.R + 0.4)*0.72, (d.z0 + d.z1)/2], col: SHC[d.s], fill: true, sh: [d.s], cat: 'drum'}); }
   // rotismi
   S.sets.forEach((s, i) => {
     const g = L.geo[i], T = L.T;
@@ -1144,23 +1203,23 @@ function build3d(){
     const off = (s.zp*(Math.PI - Math.PI/s.zp) - Math.PI)/s.zc;
     const th = () => AN.th[i] || {sol: 0, pt: 0, cor: 0};
     const gearCol = sh => mixc(shCol(sh), STEEL, 0.22);
-    part(ring, gearCol(s.cor), () => th().cor + off, true, s.cor);
-    part(sun, gearCol(s.sol), () => th().sol, false, s.sol);
-    part(car, mixc(shCol(s.pt), STEEL, 0.2), () => th().pt, true, s.pt);
+    part(ring, gearCol(s.cor), () => th().cor + off, true, s.cor, 'ring', i);
+    part(sun, gearCol(s.sol), () => th().sol, false, s.sol, 'sun', i);
+    part(car, mixc(shCol(s.pt), STEEL, 0.2), () => th().pt, true, s.pt, 'carrier', i);
     const plBuf = new Mesh(); plBuf.v = planet.v;
     for (let j = 0; j < s.N; j++){
-      glParts.push({buf: null, shared: planet, col: STEEL, clip: false, sh: s.pt, mat: () => {
+      glParts.push({buf: null, shared: planet, col: STEEL, clip: false, sh: s.pt, cat: 'planet', set: i, mat: () => {
         const t = th(), psi = t.pt + 2*Math.PI*j/s.N;
         const phi = psi + Math.PI + (s.zs*(psi - t.sol) - Math.PI)/s.zp;
         return M4.rz(phi, g.a*Math.cos(psi), g.a*Math.sin(psi)); }});
     }
-    V3.labels.push({txt: s.name, pos: [0, R.case + 9, g.zc], col: '#1d2433', cls: 'set'});
+    V3.labels.push({txt: s.name, pos: [0, R.case + 9, g.zc], col: '#1d2433', cls: 'set', set: i});
   });
   // buffer condiviso dei satelliti (uno per rotismo)
   const cache = new Map();
   for (const p of glParts) if (p.shared){ if (!cache.has(p.shared)) cache.set(p.shared, upload(p.shared)); p.buf = cache.get(p.shared); }
-  V3.labels.push({txt: 'IN · dal motore', pos: [0, 17, zLeft - 5], col: SHC.IN, fill: true, sh: ['IN']});
-  V3.labels.push({txt: 'OUT · alle ruote', pos: [0, 13, L.zRight + 2], col: SHC.OUT, fill: true, sh: ['OUT']});
+  V3.labels.push({txt: 'IN · dal motore', pos: [0, 17, zLeft - 5], col: SHC.IN, fill: true, sh: ['IN'], cat: 'tube'});
+  V3.labels.push({txt: 'OUT · alle ruote', pos: [0, 13, L.zRight + 2], col: SHC.OUT, fill: true, sh: ['OUT'], cat: 'tube'});
   pathList(P);
   V3.target = [0, R.case*0.12, (zLeft + L.zRight)/2];
   const size = Math.max(R.case*2.2, L.zRight - zLeft);
@@ -1191,12 +1250,15 @@ function draw3d(){
   const aP = gl.getAttribLocation(glProg, 'p'), aN = gl.getAttribLocation(glProg, 'n');
   const uAl = gl.getUniformLocation(glProg, 'al');
   // con un albero evidenziato: prima le sue parti (opache), poi le altre trasparenti
-  const hl = V3.hl, list = hl ? glParts.filter(p => p.sh === hl).concat(glParts.filter(p => p.sh !== hl)) : glParts;
+  const hl = V3.hl;
+  const vis = p => V3.vis[p.cat] !== false && (p.set < 0 || p.set === undefined || V3.visSet[p.set] !== false);
+  const alphaOf = p => hl && p.sh !== hl ? 0.045 : (V3.xray && (p.cat === 'drum' || p.cat === 'case') ? (p.cat === 'case' ? 0.16 : 0.3) : 1);
+  const shown = glParts.filter(vis), list = shown.filter(p => alphaOf(p) === 1).concat(shown.filter(p => alphaOf(p) < 1));
   gl.disable(gl.BLEND); gl.depthMask(true);
   for (const p of list){
-    const ghost = hl && p.sh !== hl;
-    if (ghost && !gl.isEnabled(gl.BLEND)){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
-    gl.uniform1f(uAl, ghost ? 0.045 : 1);
+    const al = alphaOf(p), ghost = hl && p.sh !== hl;
+    if (al < 1 && !gl.isEnabled(gl.BLEND)){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
+    gl.uniform1f(uAl, al);
     gl.bindBuffer(gl.ARRAY_BUFFER, p.buf.b);
     gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
@@ -1212,7 +1274,8 @@ function draw3d(){
   const placed = [];
   const items = V3.labels.map(l => { const q = M4.xf(vp, l.pos); return {l, q, x: (q[0]*0.5 + 0.5)*w, y: (1 - (q[1]*0.5 + 0.5))*h,
     wd: l.txt.length*(l.cls === 'set' ? 9 : 6.6) + 20, ht: l.cls === 'set' ? 26 : 21}; })
-    .filter(o => o.q[3] > 0 && V3.showLab && (!V3.hl || o.l.cls === 'set' || (o.l.sh && o.l.sh.includes(V3.hl)))).sort((a, b) => (a.l.cls === 'set' ? 0 : 1) - (b.l.cls === 'set' ? 0 : 1) || b.y - a.y);
+    .filter(o => o.q[3] > 0 && V3.showLab && (!V3.hl || o.l.cls === 'set' || (o.l.sh && o.l.sh.includes(V3.hl)))
+      && (!o.l.cat || V3.vis[o.l.cat] !== false) && (o.l.set === undefined || V3.visSet[o.l.set] !== false)).sort((a, b) => (a.l.cls === 'set' ? 0 : 1) - (b.l.cls === 'set' ? 0 : 1) || b.y - a.y);
   for (const o of items){
     for (let k = 0; k < 40; k++){
       const hit = placed.find(p => Math.abs(p.x - o.x) < (p.wd + o.wd)/2 && Math.abs(p.y - o.y) < (p.ht + o.ht)/2);
@@ -1266,7 +1329,31 @@ function turnByHand(delta){
   for (const sh of SHAFTS){ const v = res.speed[res.find(sh)]; if (v !== null && v !== undefined) V3.th[sh] = (V3.th[sh] || 0) + k*v; }
   handMsg(`Stai girando ${nm} a mano; le altre parti seguono i rapporti della marcia`);
 }
-$('labBtn').onclick = () => { V3.showLab = !V3.showLab; $('labBtn').textContent = 'Etichette: ' + (V3.showLab ? 'sì' : 'no'); };
+function visSync(){
+  document.querySelectorAll('#visBox [data-c]').forEach(c => c.checked = V3.vis[c.dataset.c] !== false);
+  document.querySelectorAll('#visBox [data-s]').forEach(c => c.checked = V3.visSet[+c.dataset.s] !== false);
+}
+function visSets(){
+  $('visSets').innerHTML = S.sets.map((s, i) => `<label><input type="checkbox" data-s="${i}" ${V3.visSet[i] !== false ? 'checked' : ''}> ${s.name}</label>`).join('');
+  document.querySelectorAll('#visBox [data-s]').forEach(c => c.onchange = () => { V3.visSet[+c.dataset.s] = c.checked; });
+}
+document.querySelectorAll('#visBox [data-c]').forEach(c => c.onchange = () => { V3.vis[c.dataset.c] = c.checked; });
+$('xray').onchange = () => { V3.xray = $('xray').checked; };
+document.querySelectorAll('#visBox [data-q]').forEach(b => b.onclick = () => {
+  const q = b.dataset.q, all = ['ring', 'sun', 'carrier', 'planet', 'clutch', 'tube', 'drum', 'case'];
+  const on = q === 'all' ? all : q === 'gears' ? ['ring', 'sun', 'carrier', 'planet'] : ['clutch', 'tube', 'drum'];
+  all.forEach(c => V3.vis[c] = on.includes(c)); V3.visSet = {}; visSync();
+});
+function gearSel(){
+  $('gearSel').innerHTML = (S.gear < 0 ? '<option value="-1" selected>(a mano)</option>' : '') + S.gears.map((g, i) => `<option value="${i}" ${i === S.gear ? 'selected' : ''}>${g.name}</option>`).join('');
+}
+$('gearSel').onchange = () => { const i = +$('gearSel').value; if (i >= 0){ S.gear = i; S.closed = S.gears[i].on.slice(); update(); } };
+$('bigBtn').onclick = () => {
+  const st = {S: {...S}, view: VIEW, cut: V3.cut, hl: V3.hl, vis: V3.vis, visSet: V3.visSet, xray: V3.xray, showLab: V3.showLab, cam: V3.cam};
+  const w = window.open(location.href.split('#')[0] + '#full=' + encodeURIComponent(JSON.stringify(st)), '_blank', 'width=1400,height=900');
+  if (!w) alert('Il browser ha bloccato la nuova finestra: consenti i popup per questa pagina.');
+};
+$('labBtn').onclick = () => { V3.showLab = !V3.showLab; $('labBtn').classList.toggle('on', V3.showLab); };
 document.querySelectorAll('#dragSeg button').forEach(b => b.onclick = () => {
   V3.dragMode = b.dataset.d;
   document.querySelectorAll('#dragSeg button').forEach(x => x.classList.toggle('on', x === b));
@@ -1429,6 +1516,7 @@ function update(){
   drawNomo(res);
   $('eqs').innerHTML = eqHTML(res);
   rulesAndCombos();
+  gearSel(); visSets();
 }
 
 let VIEW = '2d';
@@ -1438,9 +1526,11 @@ function setView(v){
   $('c3d').style.display = $('lab3d').style.display = v === '3d' ? '' : 'none';
   $('anim').style.display = v === '2d' ? '' : 'none';
   $('cutLab').style.display = $('hlLab').style.display = $('viewBtn').style.display = $('note3d').style.display = $('labBtn').style.display = $('dragSeg').style.display = v === '3d' ? '' : 'none';
+  $('visBox').style.display = v === '3d' ? '' : 'none';
   $('stage3d').classList.toggle('hand', V3.dragMode === 'hand' && v === '3d');
+  $('bigBtn').style.display = v === '3d' && !document.body.classList.contains('full') ? '' : 'none';
   $('lab3d').innerHTML = '';
-  $('stage3d').style.height = v === '3d' ? '520px' : '360px';
+  $('stage3d').style.height = document.body.classList.contains('full') ? '' : v === '3d' ? '520px' : '360px';
 }
 document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 $('cutSel').onchange = () => { V3.cut = +$('cutSel').value; };
@@ -1450,8 +1540,23 @@ renderStaticMath();
 drawClutchSketch();
 loadPreset(3);
 setView('2d');
+// finestra grande aperta con "Nuova finestra": riprende lo stato dalla pagina di partenza
+if (location.hash.startsWith('#full=')){
+  try {
+    const st = JSON.parse(decodeURIComponent(location.hash.slice(6)));
+    S = st.S; S.closed = S.closed.map(Boolean);
+    document.querySelectorAll('#nSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === S.sets.length));
+    $('presetNote').innerHTML = S.note || ''; $('nin').value = S.nin;
+    buildEditors(); resetAnim(); update();
+    Object.assign(V3, {cut: st.cut, hl: st.hl, vis: st.vis || {}, visSet: st.visSet || {}, xray: st.xray, showLab: st.showLab});
+    Object.assign(V3.cam, st.cam);
+    $('cutSel').value = st.cut; $('xray').checked = st.xray; $('labBtn').classList.toggle('on', !!st.showLab);
+    visSync(); visSets();
+    document.body.classList.add('full'); document.title = 'Modello 3D – ' + document.title;
+    setView(st.view || '3d');
+  } catch (e) { console.warn('stato non leggibile', e); }
+}
 requestAnimationFrame(frame);
 </script>
-<!-- TheOfficina:nav --><style>@media (max-width:640px){.tof-nav{font-size:11px!important;padding:4px 9px!important;right:6px!important;bottom:6px!important;opacity:.88}}</style><a class="tof-nav" href="index.html" title="Torna a TheOfficina" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 12px/1 'Segoe UI',system-ui,sans-serif;color:#1f3a68;background:rgba(255,253,249,.92);border:1px solid #e2ddd0;border-radius:20px;padding:6px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(40,30,10,.12)">&larr; TheOfficina</a>
 </body>
 </html>

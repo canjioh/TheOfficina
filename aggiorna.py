@@ -14,6 +14,7 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -24,19 +25,27 @@ MARCA = "<!-- TheOfficina:nav -->"
 MARCA_ICONE = "<!-- TheOfficina:icone -->"
 
 
-def link_home(destinazione_rel: Path) -> str:
-    """Link fisso verso la pagina della sezione, iniettato nelle pagine copiate."""
+def link_home(destinazione_rel: Path, sezione: str) -> str:
+    """Barra in alto con la freccia per tornare alla sezione e a TheOfficina,
+    iniettata subito dopo <body> nelle pagine copiate."""
     profondita = len(destinazione_rel.parts) - 1   # cartelle sotto la sezione
-    href = "../" * profondita + "index.html"
+    sez = "../" * profondita + "index.html"
+    home = "../" * (profondita + 1) + "index.html"
     return (
-        f'{MARCA}<style>@media (max-width:640px){{.tof-nav{{font-size:11px!important;padding:4px 9px!important;'
-        'right:6px!important;bottom:6px!important;opacity:.88}}</style>'
-        f'<a class="tof-nav" href="{href}" title="Torna a TheOfficina" '
-        'style="position:fixed;right:10px;bottom:10px;z-index:9999;'
-        'font:600 12px/1 \'Segoe UI\',system-ui,sans-serif;color:#1f3a68;'
-        'background:rgba(255,253,249,.92);border:1px solid #e2ddd0;border-radius:20px;'
-        'padding:6px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(40,30,10,.12)">'
-        "&larr; TheOfficina</a>"
+        f"{MARCA}<style>"
+        ".tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;"
+        "padding:5px 12px;background:#2b3036;border-bottom:1px solid #454c55;"
+        "font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#8a929c}"
+        ".tof-bar a{color:#c9ced5;text-decoration:none}"
+        ".tof-bar a:hover{color:#fff;text-decoration:underline}"
+        ".tof-bar a.tof-back{color:#f1f3f5;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #4d555f;"
+        "border-radius:20px;background:#353b42}"
+        ".tof-bar a.tof-back:hover{border-color:#e8943a;text-decoration:none}"
+        "@media print{.tof-bar{display:none}}"
+        "</style>"
+        f'<nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="{sez}" '
+        f'title="Torna alla sezione {sezione}">&larr; {sezione}</a><span>&middot;</span>'
+        f'<a href="{home}">TheOfficina</a></nav>'
     )
 
 
@@ -52,7 +61,7 @@ def icone(dest_rel_radice: Path) -> str:
     )
 
 
-def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Path) -> bytes:
+def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Path, sezione: str) -> bytes:
     dati = sorgente.read_bytes()
     if sorgente.suffix.lower() not in (".html", ".htm"):
         return dati
@@ -62,9 +71,9 @@ def contenuto_finale(sorgente: Path, dest_rel_sezione: Path, dest_rel_radice: Pa
     j = testo.lower().find("</head>")
     if j >= 0 and 'rel="icon"' not in testo:
         testo = testo[:j] + icone(dest_rel_radice) + "\n" + testo[j:]
-    nav = link_home(dest_rel_sezione)
-    i = testo.lower().rfind("</body>")
-    testo = testo[:i] + nav + "\n" + testo[i:] if i >= 0 else testo + "\n" + nav + "\n"
+    nav = link_home(dest_rel_sezione, sezione)
+    m = re.search(r"<body[^>]*>", testo, re.IGNORECASE)
+    testo = testo[:m.end()] + "\n" + nav + testo[m.end():] if m else nav + "\n" + testo
     return testo.encode("utf-8")
 
 
@@ -101,7 +110,7 @@ def main() -> int:
                 mancanti += 1
                 continue
 
-            nuovo = contenuto_finale(src, dest_rel, Path(prog["destinazione"]) / dest_rel)
+            nuovo = contenuto_finale(src, dest_rel, Path(prog["destinazione"]) / dest_rel, prog["nome"])
             if dst.exists() and impronta(dst.read_bytes()) == impronta(nuovo):
                 uguali += 1
                 continue
