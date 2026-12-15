@@ -53,7 +53,8 @@ def link_home(destinazione_rel: Path, sezione: str) -> str:
         "html[data-tema=scuro] .tof-bar a:hover{color:#fff}"
         "html[data-tema=scuro] .tof-bar a.tof-back{color:#f1f3f5;border-color:#4d555f;background:#353b42}"
         "html[data-tema=scuro] .tof-bar a.tof-back:hover{border-color:#e8943a}"
-        "@media print{.tof-bar{display:none}}"
+        # nella finestra grande del modello 3D (cambio_automatico.html#full=...) la barra coprirebbe i comandi
+        "@media print{.tof-bar{display:none}}body.full .tof-bar{display:none}"
         "</style>"
         f'<nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="{sez}" '
         f'title="Torna alla sezione {sezione}">&larr; {sezione}</a><span>&middot;</span>'

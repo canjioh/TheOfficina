@@ -72,6 +72,7 @@
   .status.err{background:#fcefed;border:1px solid #f0c7c1;color:#86170f}
   .status .big{font-family:var(--serif);font-size:28px;font-weight:600}
   svg{width:100%;height:auto;display:block;user-select:none}
+  #stage3d.is3d{height:520px}
   .stage{position:relative;width:100%;height:360px;background:radial-gradient(circle at 50% 45%,#fffef9,#f2eee3);border:1px solid #ebe5d8;border-radius:10px;overflow:hidden}
   .stage canvas{position:absolute;inset:0;width:100%;height:100%}
   .eqbox{background:#fff;border:1px solid #eee5da;border-radius:8px;padding:6px 14px;margin-top:8px;overflow-x:auto}
@@ -92,6 +93,12 @@
   #bigBtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:8px;border:1px solid #cbc5b6;background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.1)}
   #bigBtn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
   .fullOnly{display:none}
+  .fullBar{display:none}
+  .visToggle{display:none}
+  #lab3d.sm span{font-size:10px;padding:0 6px;border-width:1.2px}
+  #lab3d.sm span.set{font-size:13px;padding:0 7px}
+
+
   .visBox{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;margin:-2px 0 10px;padding:7px 11px;background:#f6f3ea;border-radius:8px}
   .visBox label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
   .visBox .vh{font-weight:600;color:#1d2433}
@@ -172,12 +179,57 @@
     .nomowrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
     #nomo{min-width:660px}
   }
+  /* ---- tablet e cellulare ---- */
+  @media (max-width:900px){
+    .toolbar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;align-items:end!important}
+    .toolbar > *{min-width:0!important;width:100%!important;margin:0!important}
+    .toolbar .seg, .toolbar #dragSeg{grid-column:1 / -1}
+    .toolbar label.note{display:flex;flex-direction:column;gap:2px;font-size:12px}
+    .toolbar label.note select{width:100%}
+    .toolbar .btn{padding:8px 6px}
+    #stage3d.is3d{height:min(72vh, 480px)}
+    .visBox{display:block;padding:0;background:transparent;margin:0 0 10px}
+    .visBox .visToggle{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid #cbc5b6;background:#fff;border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--ink);cursor:pointer}
+    .visBox.open .visToggle span{transform:rotate(180deg)}
+    .visBox > :not(.visToggle){display:none!important}
+    .visBox.open{background:#f6f3ea;border-radius:8px;padding:0 0 8px}
+    .visBox.open > :not(.visToggle):not(.vh):not(.fullOnly){display:flex!important;margin:6px 12px 0}
+    .visBox.open #visSets{gap:16px;border:0;padding:0}
+    .visBox.open .xr{border:0;padding:0}
+    .visBox.open .vq{flex-wrap:wrap}
+    .visBox label{min-height:26px}
+  }
+  @media (max-width:640px){
+    #stage3d.is3d{height:min(60vh, 84vw, 430px)}
+    #bigBtn{width:38px;height:38px}
+  }
+  /* ---- finestra grande su tablet e cellulare: modello a tutto schermo, comandi in un pannello ---- */
+  @media (max-width:900px){
+    body.full #card7{display:flex!important;flex-direction:column;padding:0!important;gap:0!important}
+    body.full .fullBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #e6dfd0;background:#fffdf8;font-family:var(--serif);font-size:15px;color:#1d2433;flex:none}
+    body.full .fullBar .btn{font-family:var(--sans);padding:7px 12px}
+    body.full.cmdOpen .fullBar .btn{background:var(--accent);color:#fff;border-color:var(--accent)}
+    body.full #stage3d{flex:1 1 auto;width:100%;border-radius:0;border:0}
+    body.full .toolbar, body.full .visBox{display:none!important}
+    body.full.cmdOpen .toolbar{display:grid!important;grid-template-columns:1fr 1fr;position:absolute;top:52px;left:0;right:0;z-index:20;background:#fffdf8;padding:4px 14px 10px;margin:0;box-shadow:0 6px 14px rgba(0,0,0,.08)}
+    body.full.cmdOpen .toolbar > *{width:100%!important}
+    body.full.cmdOpen .toolbar .fullTitle{display:none}
+    body.full.cmdOpen .toolbar .fullH{grid-column:1 / -1;margin:4px 0 0;padding-top:8px}
+    body.full.cmdOpen .toolbar label.note{flex-direction:column;align-items:stretch}
+    body.full.cmdOpen .toolbar label.note select{width:100%}
+    body.full.cmdOpen .visBox{display:flex!important;position:absolute;left:0;right:0;z-index:20;background:#fffdf8;padding:0 14px 14px;margin:0;box-shadow:0 10px 16px rgba(0,0,0,.12);border-radius:0;flex-direction:row;flex-wrap:wrap;gap:4px 16px;top:var(--visTop, 360px);max-height:calc(100vh - var(--visTop, 360px));overflow:auto}
+    body.full.cmdOpen .visBox > *{display:flex!important;margin:0!important}
+    body.full.cmdOpen .visBox .visToggle, body.full.cmdOpen .visBox .vh{display:none!important}
+    body.full.cmdOpen .visBox .fullOnly{width:100%;margin:4px 0 2px!important}
+    body.full.cmdOpen #visSets{width:100%}
+    body.full.cmdOpen .visBox .xr{width:100%;border-top:1px dashed #e0d8c6;padding-top:6px!important}
+  }
 </style>
 <!-- TheOfficina:icone --><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../site.webmanifest"><meta name="theme-color" content="#2b3036">
 <!-- TheOfficina:tema --><script src="../assets/tema.js" data-nativo="chiaro"></script>
 </head>
 <body>
-<!-- TheOfficina:nav --><style>.tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#ebe6da;border-bottom:1px solid #d6cfbf;font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#7a7468}.tof-bar a{color:#4a4f58;text-decoration:none}.tof-bar a:hover{color:#1d2433;text-decoration:underline}.tof-bar a.tof-back{color:#1d2433;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #d6cfbf;border-radius:20px;background:#fffdf9}.tof-bar a.tof-back:hover{border-color:#d9822b;text-decoration:none}.tof-bar .tof-posto{margin-left:auto;display:flex}.tof-bar .tof-tema{width:48px;height:24px}.tof-bar .tof-pomello{width:18px;height:18px}.tof-bar .tof-ico{width:13px;height:13px;margin-top:-6.5px}html[data-tema=scuro] .tof-bar .tof-pomello{transform:translateX(24px)}html[data-tema=scuro] .tof-bar{background:#2b3036;border-bottom-color:#454c55;color:#8a929c}html[data-tema=scuro] .tof-bar a{color:#c9ced5}html[data-tema=scuro] .tof-bar a:hover{color:#fff}html[data-tema=scuro] .tof-bar a.tof-back{color:#f1f3f5;border-color:#4d555f;background:#353b42}html[data-tema=scuro] .tof-bar a.tof-back:hover{border-color:#e8943a}@media print{.tof-bar{display:none}}</style><nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="index.html" title="Torna alla sezione Epicicloidi">&larr; Epicicloidi</a><span>&middot;</span><a href="../index.html">TheOfficina</a><span class="tof-posto" data-posto-tema></span></nav>
+<!-- TheOfficina:nav --><style>.tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#ebe6da;border-bottom:1px solid #d6cfbf;font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#7a7468}.tof-bar a{color:#4a4f58;text-decoration:none}.tof-bar a:hover{color:#1d2433;text-decoration:underline}.tof-bar a.tof-back{color:#1d2433;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #d6cfbf;border-radius:20px;background:#fffdf9}.tof-bar a.tof-back:hover{border-color:#d9822b;text-decoration:none}.tof-bar .tof-posto{margin-left:auto;display:flex}.tof-bar .tof-tema{width:48px;height:24px}.tof-bar .tof-pomello{width:18px;height:18px}.tof-bar .tof-ico{width:13px;height:13px;margin-top:-6.5px}html[data-tema=scuro] .tof-bar .tof-pomello{transform:translateX(24px)}html[data-tema=scuro] .tof-bar{background:#2b3036;border-bottom-color:#454c55;color:#8a929c}html[data-tema=scuro] .tof-bar a{color:#c9ced5}html[data-tema=scuro] .tof-bar a:hover{color:#fff}html[data-tema=scuro] .tof-bar a.tof-back{color:#f1f3f5;border-color:#4d555f;background:#353b42}html[data-tema=scuro] .tof-bar a.tof-back:hover{border-color:#e8943a}@media print{.tof-bar{display:none}}body.full .tof-bar{display:none}</style><nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="index.html" title="Torna alla sezione Epicicloidi">&larr; Epicicloidi</a><span>&middot;</span><a href="../index.html">TheOfficina</a><span class="tof-posto" data-posto-tema></span></nav>
 <header>
   <div class="kicker">Laboratorio di meccanica · Cambio automatico</div>
   <h1>Il cambio automatico: da 1 a 3 rotismi epicicloidali</h1>
@@ -261,6 +313,7 @@
 
     <div class="card" id="card7">
       <h2><span class="num">7</span>Modello e animazione</h2>
+      <div class="fullBar"><b>Cambio automatico · modello 3D</b><button class="btn" id="cmdBtn" type="button">☰ Comandi</button></div>
       <div class="toolbar">
         <div class="fullOnly fullTitle">Cambio automatico<small>modello 3D</small></div>
         <div class="fullOnly fullH">Vista</div>
@@ -276,6 +329,7 @@
         <label class="note" id="gearLab">Marcia <select id="gearSel"></select></label>
       </div>
       <div class="visBox" id="visBox">
+        <button class="visToggle" id="visToggle" type="button">Parti visibili <span>▾</span></button>
         <span class="vh">Mostra:</span><span class="fullOnly fullH" style="margin:0">Parti visibili</span>
         <span id="visSets"></span>
         <label><input type="checkbox" data-c="ring" checked> corone</label>
@@ -290,7 +344,7 @@
         <span class="vq"><button class="btn" data-q="all">tutto</button><button class="btn" data-q="gears">solo ingranaggi</button><button class="btn" data-q="clutch">solo frizioni</button></span>
       </div>
       <div class="stage" id="stage3d"><canvas id="c3d"></canvas><div id="lab3d"></div><canvas id="anim" style="display:none"></canvas><div class="warn3d" id="warn3d"></div><div id="handMsg"></div><button id="bigBtn" title="Apri il modello in una nuova finestra grande" aria-label="Apri in una nuova finestra"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6M17 3l-7 7M9 4H4v12h12v-5"/></svg></button></div>
-      <div id="note3d"><div class="explain" style="margin-top:10px"><b>Come leggere il modello.</b> È schematico, come le sezioni delle slide: a sinistra il motore, a destra l'uscita verso le ruote, la carcassa (telaio) è tagliata per vedere dentro. Ogni pezzo ha il colore del suo albero. Le frizioni sono pacchi di dischi: <b>chiusa</b> = dischi colorati e compressi con pistone rosso, <b>aperta</b> = dischi chiari e distanziati. Con <b>✋ Gira a mano</b> trascina in orizzontale per far girare il cambio: giri l'ingresso, oppure l'albero scelto in <b>Evidenzia</b>, e tutto il resto segue i rapporti della marcia inserita. Con <b>↻ Ruota la vista</b> (o tenendo premuto Maiusc) trascini per girare il punto di vista; la rotella fa lo zoom. Il pulsante <b>Etichette</b> (spunta) le mostra o le nasconde; quando evidenzi un albero restano solo le sue. Con le spunte di <b>Mostra</b> scegli quali parti vedere (per esempio un solo rotismo, o solo le frizioni); di base tamburi esterni e carcassa sono trasparenti, così si vedono gli ingranaggi dentro. Il simbolo <b>⧉</b> in alto a destra nel riquadro apre il modello grande in un'altra finestra, con la stessa marcia e gli stessi dati (le modifiche fatte lì non tornano in questa pagina).<br>
+      <div id="note3d"><div class="explain" style="margin-top:10px"><b>Come leggere il modello.</b> È schematico, come le sezioni delle slide: a sinistra il motore, a destra l'uscita verso le ruote, la carcassa (telaio) è tagliata per vedere dentro. Ogni pezzo ha il colore del suo albero. Le frizioni sono pacchi di dischi: <b>chiusa</b> = dischi colorati e compressi con pistone rosso, <b>aperta</b> = dischi chiari e distanziati. Con <b>✋ Gira a mano</b> trascina in orizzontale per far girare il cambio: giri l'ingresso, oppure l'albero scelto in <b>Evidenzia</b>, e tutto il resto segue i rapporti della marcia inserita. Con <b>↻ Ruota la vista</b> (o tenendo premuto Maiusc) trascini per girare il punto di vista; la rotella (o due dita sullo schermo) fa lo zoom. Il pulsante <b>Etichette</b> (spunta) le mostra o le nasconde; quando evidenzi un albero restano solo le sue. Con le spunte di <b>Mostra</b> scegli quali parti vedere (per esempio un solo rotismo, o solo le frizioni); di base tamburi esterni e carcassa sono trasparenti, così si vedono gli ingranaggi dentro. Il simbolo <b>⧉</b> in alto a destra nel riquadro apre il modello grande in un'altra finestra, con la stessa marcia e gli stessi dati (le modifiche fatte lì non tornano in questa pagina).<br>
 <b>I due livelli.</b> Gli alberi corrono uno dentro l'altro su due "livelli": <b>al centro</b> (tubi sottili che passano dentro i solari) oppure <b>all'esterno</b> (tamburi sopra le corone, sotto la carcassa). Un albero può usare un solo livello o tutti e due: per <b>passare da un livello all'altro</b> usa una flangia, cioè un disco che va dal tubo al tamburo in uno spazio libero tra due rotismi (o la piastra del portatreno, che sta di lato ai satelliti). La disposizione è scelta dalla pagina in modo che nessun pezzo ne attraversi un altro. Con <b>Evidenzia</b> puoi seguire un albero alla volta; il percorso di ciascuno è descritto qui sotto.</div>
 <ul class="pathList" id="pathList"></ul></div>
     </div>
@@ -780,17 +834,19 @@ function drawAnim(){
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   const res = AN.res; if (!res) return;
   const n = S.sets.length, order = S.sets.map((s, i) => i).reverse();
-  const pw = w / n;
-  const m = Math.min(...S.sets.map(s => Math.min((pw - 20) / (s.zc + 6), (h - 80) / (s.zc + 6))));
+  const pw = w / n, narrow = pw < 210;   // schermo stretto: scritte corte e velocità su tre righe
+  const bot = narrow ? 52 : 40;
+  const m = Math.min(...S.sets.map(s => Math.min((pw - (narrow ? 10 : 20)) / (s.zc + 6), (h - 40 - bot) / (s.zc + 6))));
   order.forEach((i, k) => {
-    const s = S.sets[i], cx = pw * (k + 0.5), cy = (h - 40) / 2 + 6;
-    c.font = '600 16px Cambria, Georgia, serif'; c.fillStyle = '#1d2433'; c.textAlign = 'center';
+    const s = S.sets[i], cx = pw * (k + 0.5), cy = (h - bot) / 2 + 12;
+    c.font = narrow ? '600 14px Cambria, Georgia, serif' : '600 16px Cambria, Georgia, serif'; c.fillStyle = '#1d2433'; c.textAlign = 'center';
     const act0 = res.status === 'ok' ? res.active[i] : true;
-    c.fillText(s.name + (act0 ? '' : '  (non lavora)'), cx, 20);
+    c.fillText(s.name + (act0 ? '' : narrow ? ' · a vuoto' : '  (non lavora)'), cx, 20);
     if (!setOK(s)){
-      c.font = '13px Segoe UI, sans-serif'; c.fillStyle = '#86170f';
-      c.fillText('⚠ rotismo non realizzabile', cx, cy - 8); c.fillStyle = '#636a75';
-      c.fillText('(vedi le verifiche nel riquadro 1)', cx, cy + 12);
+      c.font = (narrow ? '11px' : '13px') + ' Segoe UI, sans-serif'; c.fillStyle = '#86170f';
+      if (narrow){ c.fillText('⚠ non', cx, cy - 8); c.fillText('realizzabile', cx, cy + 8); }
+      else { c.fillText('⚠ rotismo non realizzabile', cx, cy - 8); c.fillStyle = '#636a75';
+      c.fillText('(vedi le verifiche nel riquadro 1)', cx, cy + 12); }
       return;
     }
     const th = AN.th[i], a = m * (s.zs + s.zp) / 2;
@@ -820,9 +876,12 @@ function drawAnim(){
     c.beginPath(); c.arc(cx, cy, m * 2, 0, 2 * Math.PI); c.fillStyle = SHC[s.sol]; c.fill();
     c.globalAlpha = 1;
     // velocità
-    c.font = '12px Segoe UI, sans-serif'; c.textAlign = 'center';
-    const txt = EL.map(e => { const v = res.status === 'blocked' ? null : spd(res, s, e); return `${{sol:'sol', pt:'pt', cor:'cor'}[e]} ${v === null ? '?' : fi(v)}`; }).join('   ·   ');
-    c.fillStyle = '#3b4250'; c.fillText(txt + ' rpm', cx, h - 14);
+    c.textAlign = 'center'; c.fillStyle = '#3b4250';
+    const parts = EL.map(e => { const v = res.status === 'blocked' ? null : spd(res, s, e); return `${{sol:'sol', pt:'pt', cor:'cor'}[e]} ${v === null ? '?' : fi(v)}`; });
+    if (narrow){
+      c.font = '11px Segoe UI, sans-serif';
+      parts.forEach((t, j) => c.fillText(t + (j === 2 ? ' rpm' : ''), cx, h - 38 + j*14));
+    } else { c.font = '12px Segoe UI, sans-serif'; c.fillText(parts.join('   ·   ') + ' rpm', cx, h - 14); }
   });
 }
 function frame(t){
@@ -1228,9 +1287,10 @@ function build3d(){
 }
 function camMatrices(){
   const w = c3.clientWidth, h = c3.clientHeight, c = V3.cam, t = V3.target;
-  const e = [t[0] + c.dist*Math.sin(c.yaw)*Math.cos(c.pitch), t[1] - c.dist*Math.sin(c.pitch), t[2] + c.dist*Math.cos(c.yaw)*Math.cos(c.pitch)];
+  const asp = w/h, d = asp >= 1.38 ? c.dist : c.dist*Math.max(0.8, 0.8*1.38/asp);   // riquadro stretto: si allontana per far stare tutto il cambio
+  const e = [t[0] + d*Math.sin(c.yaw)*Math.cos(c.pitch), t[1] - d*Math.sin(c.pitch), t[2] + d*Math.cos(c.yaw)*Math.cos(c.pitch)];
   const view = M4.look(e, t, [0, 1, 0]);
-  const proj = M4.persp(0.62, w/h, c.dist*0.05, c.dist*5);
+  const proj = M4.persp(0.62, w/h, d*0.05, d*5);
   return {vp: M4.mul(proj, view), w, h, e};
 }
 function draw3d(){
@@ -1272,9 +1332,11 @@ function draw3d(){
   // etichette
   let html = '';
   // posizione sullo schermo, poi si spostano in alto le etichette che si sovrappongono
-  const placed = [];
-  const items = V3.labels.map(l => { const q = M4.xf(vp, l.pos); return {l, q, x: (q[0]*0.5 + 0.5)*w, y: (1 - (q[1]*0.5 + 0.5))*h,
-    wd: l.txt.length*(l.cls === 'set' ? 9 : 6.6) + 20, ht: l.cls === 'set' ? 26 : 21}; })
+  const placed = [], ls = w < 600 ? 0.8 : 1;
+  $('lab3d').classList.toggle('sm', ls < 1);
+  const items = V3.labels.map(l => { const q = M4.xf(vp, l.pos); const wd = (l.txt.length*(l.cls === 'set' ? 9 : 6.6) + 20)*ls;
+    return {l, q, wd, ht: (l.cls === 'set' ? 26 : 21)*ls,
+      x: Math.max(wd/2 + 2, Math.min(w - wd/2 - 2, (q[0]*0.5 + 0.5)*w)), y: (1 - (q[1]*0.5 + 0.5))*h}; })
     .filter(o => o.q[3] > 0 && V3.showLab && (!V3.hl || o.l.cls === 'set' || (o.l.sh && o.l.sh.includes(V3.hl)))
       && (!o.l.cat || V3.vis[o.l.cat] !== false) && (o.l.set === undefined || V3.visSet[o.l.set] !== false)).sort((a, b) => (a.l.cls === 'set' ? 0 : 1) - (b.l.cls === 'set' ? 0 : 1) || b.y - a.y);
   for (const o of items){
@@ -1287,7 +1349,7 @@ function draw3d(){
   }
   for (const o of placed){
     const l = o.l, x = o.x, y = o.y;
-    if (x < -40 || x > w + 40 || y < -10 || y > h + 10) continue;
+    if (y < 8 || y > h - 8) continue;
     const dim = '';
     const st = l.fill ? `background:${l.col};color:#fff;border-color:${l.col}` : `color:${l.col};border-color:${l.col}`;
     html += `<span class="${l.cls || ''}${dim}" style="left:${x}px;top:${y}px;${l.cls === 'set' ? '' : st}">${l.txt}</span>`;
@@ -1297,9 +1359,16 @@ function draw3d(){
 function key3d(){ return JSON.stringify([S.sets, S.clutches, S.closed]); }
 /* comandi della vista */
 (() => {
-  let drag = null;
-  c3.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, lx: e.clientX, yaw: V3.cam.yaw, pitch: V3.cam.pitch, hand: V3.dragMode === 'hand' && !e.shiftKey}; c3.setPointerCapture(e.pointerId); c3.style.cursor = 'grabbing'; });
-  c3.addEventListener('pointermove', e => { if (!drag) return;
+  let drag = null; const pts = new Map(); let pinch = null;
+  const pdist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  c3.addEventListener('pointerdown', e => { pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 2){ pinch = {d: pdist(), dist: V3.cam.dist}; drag = null; return; } });
+  c3.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && pts.size === 2) V3.cam.dist = Math.max(20, pinch.dist*pinch.d/Math.max(10, pdist())); });
+  const pend = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  c3.addEventListener('pointerup', pend); c3.addEventListener('pointercancel', pend);
+  c3.addEventListener('pointerdown', e => { if (pts.size > 1) return; drag = {x: e.clientX, y: e.clientY, lx: e.clientX, yaw: V3.cam.yaw, pitch: V3.cam.pitch, hand: V3.dragMode === 'hand' && !e.shiftKey}; c3.setPointerCapture(e.pointerId); c3.style.cursor = 'grabbing'; });
+  c3.addEventListener('pointermove', e => { if (!drag || pinch) return;
     if (drag.hand){ turnByHand((e.clientX - drag.lx)*0.012); drag.lx = e.clientX; return; }
     V3.cam.yaw = drag.yaw - (e.clientX - drag.x)*0.008;
     V3.cam.pitch = Math.max(-1.45, Math.min(1.45, drag.pitch + (e.clientY - drag.y)*0.008)); });
@@ -1339,6 +1408,14 @@ function visSets(){
   document.querySelectorAll('#visBox [data-s]').forEach(c => c.onchange = () => { V3.visSet[+c.dataset.s] = c.checked; });
 }
 document.querySelectorAll('#visBox [data-c]').forEach(c => c.onchange = () => { V3.vis[c.dataset.c] = c.checked; });
+$('visToggle').onclick = () => $('visBox').classList.toggle('open');
+$('cmdBtn').onclick = () => {
+  document.body.classList.toggle('cmdOpen');
+  if (document.body.classList.contains('cmdOpen')){
+    const tb = document.querySelector('#card7 .toolbar').getBoundingClientRect();
+    document.body.style.setProperty('--visTop', Math.round(tb.bottom) + 'px');
+  }
+};
 $('xray').onchange = () => { V3.xray = $('xray').checked; };
 document.querySelectorAll('#visBox [data-q]').forEach(b => b.onclick = () => {
   const q = b.dataset.q, all = ['ring', 'sun', 'carrier', 'planet', 'clutch', 'tube', 'drum', 'case'];
@@ -1531,7 +1608,8 @@ function setView(v){
   $('stage3d').classList.toggle('hand', V3.dragMode === 'hand' && v === '3d');
   $('bigBtn').style.display = v === '3d' && !document.body.classList.contains('full') ? '' : 'none';
   $('lab3d').innerHTML = '';
-  $('stage3d').style.height = document.body.classList.contains('full') ? '' : v === '3d' ? '520px' : '360px';
+  $('stage3d').style.height = '';
+  $('stage3d').classList.toggle('is3d', v === '3d');
 }
 document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 $('cutSel').onchange = () => { V3.cut = +$('cutSel').value; };
