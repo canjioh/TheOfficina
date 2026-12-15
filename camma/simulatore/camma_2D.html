@@ -64,16 +64,41 @@ select{width:100%}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:680px;background:#fbeceb;border:2px solid var(--err);border-radius:8px;padding:9px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:70;display:none}
 #toast b{color:var(--err)}
 #bRestore{padding:5px 8px}
-@media (max-width:900px){
-  body{overflow:auto;display:block}
-  #app{grid-template-columns:1fr;height:auto}
-  #views{grid-template-columns:1fr;grid-template-rows:380px 260px}
-  #explain{grid-template-columns:1fr;height:260px;grid-template-rows:1fr 90px}
-}
-
 /* trascinare la camma col dito la fa girare, invece di scorrere la pagina */
 #cv{touch-action:none}
-/* ---- Smartphone ---- */
+
+/* ---- Tablet in verticale: tutto in una schermata, comandi a sinistra, disegni uno sopra l'altro ---- */
+@media (min-width:641px) and (max-width:900px) and (min-height:700px){
+  header{padding:8px 12px;row-gap:6px}
+  #app{grid-template-columns:250px 1fr}
+  #side{padding:6px 10px 20px}
+  #views{grid-template-columns:1fr;grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)}
+  .view{border-right:0;border-bottom:1px solid var(--line)}
+  #explain{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:240px;gap:6px}
+  #warn{max-height:76px}
+}
+
+/* ---- Smartphone e schermi bassi: la pagina scorre, la spiegazione sta subito sotto la camma ---- */
+@media (max-width:640px), (max-width:900px) and (max-height:699px), (max-height:500px){
+  html,body{height:auto}
+  body{display:block;overflow:visible}
+  #app{display:flex;flex-direction:column}
+  #main{order:-1;display:flex;flex-direction:column}
+  #views{display:contents}
+  .view{border-right:0;border-bottom:1px solid var(--line)}
+  .view:first-child{order:1;height:min(360px,calc(100vh - 20px))}
+  .view:nth-child(2){order:3;height:min(250px,calc(100vh - 20px))}
+  #explain{order:2;height:auto;grid-template-columns:1fr;grid-template-rows:none;gap:8px;overflow:visible;border-top:0;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+  #explain .col,#warn{overflow:visible;padding-right:0}
+  #side{border-right:0;border-top:2px solid var(--line)}
+  #tip,#toast{max-width:calc(100vw - 20px)}
+}
+/* telefono in orizzontale: camma e diagramma affiancati */
+@media (min-width:641px) and (max-width:900px) and (max-height:699px), (min-width:641px) and (max-height:500px){
+  #views{display:grid;grid-template-columns:1fr 1fr;order:1;height:calc(100vh - 16px)}
+  #views .view{height:auto;border-right:1px solid var(--line)}
+}
+/* ---- Smartphone: intestazione più compatta ---- */
 @media (max-width:640px){
   header{padding:8px 10px;gap:8px}
   header h1{font-size:16px}
@@ -83,11 +108,7 @@ select{width:100%}
   #bStato{width:auto}
   #thMan{width:auto !important;flex:1 1 110px;min-width:90px}
   #hdrR{flex:1 1 100%;flex-wrap:wrap;margin-left:0;gap:8px}
-  #main{order:-1}
-  #views{grid-template-rows:340px 240px}
-  .view{border-right:0;border-bottom:1px solid var(--line)}
-  #side{border-right:0;border-top:2px solid var(--line)}
-  #tip,#toast{max-width:calc(100vw - 20px)}
+  .lg{display:none}
 }
 </style>
 <!-- TheOfficina:icone --><link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="manifest" href="../../site.webmanifest"><meta name="theme-color" content="#2b3036">
@@ -105,7 +126,7 @@ select{width:100%}
   <span id="ctrlC">
     <button id="bPrev">◀ passo</button>
     <button id="bNext">passo ▶</button>
-    <button id="bAll">▶ costruisci tutto</button>
+    <button id="bAll">▶ <span class="lg">costruisci </span>tutto</button>
     <button id="bReset">↺ ricomincia</button>
   </span>
   <span id="ctrlA" style="visibility:hidden">
@@ -120,7 +141,7 @@ select{width:100%}
   <button id="bExplain" title="Mostra o nasconde la spiegazione e le segnalazioni">💬 Spiegazione</button>
   <a id="toOther" href="camma_3D.html" style="color:var(--fol)" title="Apre la versione 3D con la stessa camma: poi puoi modificarla lì">3D</a>
   <a href="camma_doppia_2D.html" style="color:var(--fol)" title="Due camme sfasate sullo stesso albero (per esempio scarico e aspirazione)">Doppia</a>
-  <button id="bPng" title="Salva il disegno della camma come immagine">🖼 salva immagine</button>
+  <button id="bPng" title="Salva il disegno della camma come immagine">🖼<span class="lg"> salva immagine</span></button>
   </div>
 </header>
 <div id="app">
@@ -360,7 +381,10 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   e.preventDefault(); setTheta(st.theta / DEG + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1));
 });
-const togglePanel = () => $('explain').classList.toggle('open');
+const togglePanel = () => {
+  const ex = $('explain'), open = ex.classList.toggle('open');
+  if (open && getComputedStyle(document.body).overflowY !== 'hidden') requestAnimationFrame(() => ex.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+};
 $('bExplain').onclick = togglePanel; $('bStato').onclick = togglePanel;
 $('bPng').onclick = () => { const a = document.createElement('a'); a.href = $('cv').toDataURL('image/png'); a.download = 'camma.png'; a.click(); };
 
@@ -534,7 +558,7 @@ function drawCam() {
 function drawDiagram() {
   const c = $('dg'), g = c.getContext('2d'), dpr = fit(c), W = c.width, H = c.height;
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
-  const L = 52 * dpr, Rm = 16 * dpr, Tp = 62 * dpr, B = 44 * dpr;
+  const L = 52 * dpr, Rm = 22 * dpr, Tp = 62 * dpr, B = 52 * dpr;
   const X = a => L + (W - L - Rm) * a / 360, Y = s => H - B - (H - B - Tp) * s / (prm.h * 1.12);
   // fasi
   const ph = [[0, prm.thH, 'salita', 'rgba(217,130,43,.10)'], [prm.thH, prm.thH + prm.thA, 'sosta', 'rgba(0,0,0,.035)'], [prm.thH + prm.thA, prm.thH + prm.thA + prm.thD, 'discesa', 'rgba(42,127,184,.09)'], [prm.thH + prm.thA + prm.thD, 360, 'riposo', 'rgba(0,0,0,0)']];
@@ -547,7 +571,7 @@ function drawDiagram() {
   const stp = (x => { const q = Math.pow(10, Math.floor(Math.log10(x))), m = x / q; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * q; })(prm.h / 5);
   for (let s = 0; s <= prm.h + 1e-9; s += stp) { g.fillText(+s.toFixed(3), L - 6 * dpr, Y(s) + 4 * dpr); g.strokeStyle = '#eee8dc'; g.beginPath(); g.moveTo(L, Y(s)); g.lineTo(W - Rm, Y(s)); g.stroke(); }
   g.save(); g.translate(14 * dpr, (Tp + H - B) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('alzata s [mm]', 0, 0); g.restore();
-  g.textAlign = 'center'; g.fillText('angolo di cui ha girato la camma', (L + W - Rm) / 2, H - 6 * dpr);
+  g.textAlign = 'center'; g.fillText('angolo di cui ha girato la camma', (L + W - Rm) / 2, H - 5 * dpr);
   // divisioni
   const N = S.N, step = st.mode === 'anim' ? N + 1 : st.step;
   // etichette diradate se lo spazio è poco (schermi stretti)
@@ -682,6 +706,7 @@ function showTip(q) {
 }
 document.addEventListener('mouseover', e => { const q = e.target.closest && e.target.closest('.q[data-tip]'); if (q) showTip(q); else tipEl.style.display = 'none'; });
 document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.q[data-tip]'); if (q) showTip(q); }, true);
+addEventListener('scroll', () => { tipEl.style.display = 'none'; }, { passive: true, capture: true });
 
 (function () {
   const ps = $('preset');
