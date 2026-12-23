@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+<title>Cambio manuale a due alberi</title>
+<rect x="22" y="58" width="156" height="8" rx="2" fill="#e8943a" fill-opacity=".3" stroke="#e8943a" stroke-width="1.6"/>
+<rect x="22" y="134" width="156" height="8" rx="2" fill="#4fb0e0" fill-opacity=".3" stroke="#4fb0e0" stroke-width="1.6"/>
+<rect x="43" y="20.14" width="26" height="83.71" rx="2.5" fill="#e8943a" fill-opacity=".22" stroke="#e8943a" stroke-width="2"/>
+<path stroke="#e8943a" stroke-width="1.2" stroke-opacity=".7" d="M46 54.31 H66 M46 39.97 H66 M46 28.6 H66 M46 21.74 H66 M46 102.26 H66 M46 95.4 H66 M46 84.03 H66 M46 69.69 H66"/>
+<rect x="43" y="103.86" width="26" height="68.29" rx="2.5" fill="#4fb0e0" fill-opacity=".22" stroke="#4fb0e0" stroke-width="2"/>
+<path stroke="#4fb0e0" stroke-width="1.2" stroke-opacity=".7" d="M46 130.4 H66 M46 116.71 H66 M46 107.24 H66 M46 168.76 H66 M46 159.29 H66 M46 145.6 H66"/>
+<rect x="87" y="29.1" width="26" height="65.79" rx="2.5" fill="#e8943a" fill-opacity=".22" stroke="#e8943a" stroke-width="2"/>
+<path stroke="#e8943a" stroke-width="1.2" stroke-opacity=".7" d="M90 54.13 H110 M90 40.19 H110 M90 31.24 H110 M90 92.76 H110 M90 83.81 H110 M90 69.87 H110"/>
+<rect x="87" y="94.9" width="26" height="86.21" rx="2.5" fill="#4fb0e0" fill-opacity=".22" stroke="#4fb0e0" stroke-width="2"/>
+<path stroke="#4fb0e0" stroke-width="1.2" stroke-opacity=".7" d="M90 130.08 H110 M90 115.31 H110 M90 103.6 H110 M90 96.54 H110 M90 179.46 H110 M90 172.4 H110 M90 160.69 H110 M90 145.92 H110"/>
+<rect x="139" y="45.28" width="26" height="33.44" rx="2.5" fill="#e8943a" fill-opacity=".22" stroke="#e8943a" stroke-width="2"/>
+<path stroke="#e8943a" stroke-width="1.2" stroke-opacity=".7" d="M142 52.17 H162 M142 71.83 H162"/>
+<rect x="139" y="78.72" width="26" height="118.56" rx="2.5" fill="#4fb0e0" fill-opacity=".22" stroke="#4fb0e0" stroke-width="2"/>
+<path stroke="#4fb0e0" stroke-width="1.2" stroke-opacity=".7" d="M142 127.71 H162 M142 108.36 H162 M142 92.59 H162 M142 82.3 H162 M142 193.7 H162 M142 183.41 H162 M142 167.64 H162 M142 148.29 H162"/>
+<rect x="121" y="125" width="14" height="26" rx="2" fill="#8a929c" fill-opacity=".45" stroke="#8a929c" stroke-width="1.8"/>
+<path stroke="#8a929c" stroke-width="1" stroke-dasharray="10 3 2 3" d="M6 62 H194 M6 138 H194"/>
+</svg>

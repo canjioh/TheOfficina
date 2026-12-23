@@ -7,6 +7,7 @@ Simulatori interattivi e appunti di meccanica, raccolti in un unico sito statico
 |---|---|
 | [Camma](camma/index.html) | Simulatori 2D, camma doppia, 3D; pagina di teoria; appunti ed esercizi svolti (PDF) |
 | [Epicicloidi](epicicloidi/index.html) | Calcolatore e nomogramma del rotismo epicicloidale; cambio automatico a 1–3 rotismi; pagina di teoria |
+| [Cambio manuale](cambio_manuale/index.html) | Simulatore della catena cinematica dal motore alla ruota, su strada e al banco; pagina di teoria |
 
 ## Come è organizzato
 
@@ -14,6 +15,7 @@ Simulatori interattivi e appunti di meccanica, raccolti in un unico sito statico
 TOP/
 ├── Progetto_Camma/         ← qui si lavora (sorgenti, .tex, WiP, fonti)
 ├── Progetto_Epicicloide/   ← qui si lavora
+├── Progetto_Kinematic/     ← qui si lavora (cambio manuale)
 └── TheOfficina/            ← il sito pubblicato
     ├── index.html          home
     ├── assets/officina.css stile comune di home (tema scuro) e sezioni
@@ -22,12 +24,13 @@ TOP/
     ├── favicon.ico/.svg    favicon.*, apple-touch-icon.png e site.webmanifest)
     ├── camma/              index.html e teoria.html scritti a mano + file copiati
     ├── epicicloidi/        index.html e teoria.html scritti a mano + file copiati
+    ├── cambio_manuale/     index.html e teoria.html scritti a mano + file copiati
     ├── progetti.json       quali file copiare, e da dove
     ├── aggiorna.py         la copia
     └── aggiorna.bat        doppio clic per lanciare aggiorna.py
 ```
 
-I file dentro `camma/` e `epicicloidi/` (a parte `index.html` e `teoria.html`) **non vanno modificati qui**:
+I file dentro `camma/`, `epicicloidi/` e `cambio_manuale/` (a parte `index.html` e `teoria.html`) **non vanno modificati qui**:
 vengono sovrascritti a ogni aggiornamento. Si modificano nelle cartelle `Progetto_*`.
 
 ## Aggiornare dopo aver modificato un progetto
@@ -58,11 +61,12 @@ vengono ribaltati con un filtro, che inverte la luminosità e lascia riconoscibi
 ## Pagine di teoria
 
 - `camma/teoria.html` riassume `Progetto_Camma/appunti_camma_2D.tex` e `appunti_camma_3D.tex`;
-- `epicicloidi/teoria.html` riassume `Progetto_Epicicloide/teoria_nomogramma_epicicloidale.tex`.
+- `epicicloidi/teoria.html` riassume `Progetto_Epicicloide/teoria_nomogramma_epicicloidale.tex`;
+- `cambio_manuale/teoria.html` spiega i calcoli del simulatore `Progetto_Kinematic/simulatore/cambio_manuale.html`.
 
-Sono scritte a mano: se le note cambiano in modo sostanziale vanno aggiornate anche loro.
+Sono scritte a mano: se le note o il simulatore cambiano in modo sostanziale vanno aggiornate anche loro.
 
 ## Non pubblicati
 
-Le cartelle `fonti/`, `WiP/` (Camma) e `Appunti/` (Epicicloide) contengono materiale di terzi o
+Le cartelle `fonti/`, `WiP/` (Camma) e `Appunti/` (Epicicloide e Kinematic) contengono materiale di terzi o
 in lavorazione e sono escluse di proposito.

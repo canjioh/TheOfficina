@@ -1,4 +1,4 @@
-"""Genera i loghi SVG di TheOfficina (logo_camma.svg, logo_epicicloide.svg).
+"""Genera i loghi SVG di TheOfficina (logo_camma.svg, logo_epicicloide.svg, logo_cambio_manuale.svg).
 
 I disegni sono calcolati, non a mano: modificare i parametri qui sotto e rilanciare
     python assets/genera_loghi.py
@@ -151,7 +151,49 @@ def logo_camma():
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- cambio manuale
+def ruota_di_taglio(xc, yc, r, w, z, colore, opacita):
+    """Ruota vista di lato: rettangolo con le tracce dei denti, più fitte verso i bordi."""
+    out = [f'<rect x="{f(xc - w / 2)}" y="{f(yc - r)}" width="{f(w)}" height="{f(2 * r)}" rx="2.5" '
+           f'fill="{colore}" fill-opacity="{opacita}" stroke="{colore}" stroke-width="2"/>']
+    d = ""
+    for j in range(z):
+        a = (j + 0.5) * 2 * pi / z
+        if cos(a) > 0.25:                          # solo la metà rivolta verso chi guarda
+            y = yc - r * sin(a)
+            d += f"M{f(xc - w / 2 + 3)} {f(y)} H{f(xc + w / 2 - 3)} "
+    out.append(f'<path stroke="{colore}" stroke-width="1.2" stroke-opacity=".7" d="{d.strip()}"/>')
+    return out
+
+
+def logo_cambio_manuale():
+    """Due alberi paralleli con tre coppie sempre in presa (1a, 3a e 5a: denti del Toyota C50)."""
+    S = 200
+    y1, y2 = 62, 138                               # albero primario e secondario
+    a = y2 - y1                                    # interasse, uguale per tutte le coppie
+    w = 26
+    coppie = [(56, 38, 31), (100, 29, 38), (152, 11, 39)]      # x, Z primario, Z secondario
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {S} {S}" fill="none">',
+           '<title>Cambio manuale a due alberi</title>']
+    for y, colore in ((y1, ARANCIO), (y2, BLU)):
+        out.append(f'<rect x="22" y="{y - 4}" width="156" height="8" rx="2" fill="{colore}" fill-opacity=".3" '
+                   f'stroke="{colore}" stroke-width="1.6"/>')
+    for x, z1, z2 in coppie:
+        r1 = a * z1 / (z1 + z2)
+        out += ruota_di_taglio(x, y1, r1, w, round(z1 / 2.2), ARANCIO, ".22")
+        out += ruota_di_taglio(x, y2, a - r1, w, round(z2 / 2.2), BLU, ".22")
+    # manicotto del sincronizzatore, sul secondario, accostato alla 1a
+    out.append(f'<rect x="121" y="{y2 - 13}" width="14" height="26" rx="2" fill="{GRIGIO}" fill-opacity=".45" '
+               f'stroke="{GRIGIO}" stroke-width="1.8"/>')
+    # assi
+    out.append(f'<path stroke="{GRIGIO}" stroke-width="1" stroke-dasharray="10 3 2 3" '
+               f'd="M6 {y1} H{S - 6} M6 {y2} H{S - 6}"/>')
+    out.append("</svg>")
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
+    (QUI / "logo_cambio_manuale.svg").write_text(logo_cambio_manuale(), encoding="utf-8")
     (QUI / "logo_camma.svg").write_text(logo_camma(), encoding="utf-8")
     (QUI / "logo_epicicloide.svg").write_text(logo_epicicloide(), encoding="utf-8")
     print("Loghi generati in", QUI)

@@ -26,6 +26,15 @@
         { "da": "cambio_automatico.html",        "a": "cambio_automatico.html" }
       ],
       "ignora": [".claude", "Appunti", "*.tex", "*.md", "*.aux", "*.log", "*.out", "*.toc"]
+    },
+    {
+      "nome": "Cambio manuale",
+      "sorgente": "Progetto_Kinematic",
+      "destinazione": "cambio_manuale",
+      "file": [
+        { "da": "simulatore/cambio_manuale.html", "a": "cambio_manuale.html" }
+      ],
+      "ignora": ["Appunti", ".claude"]
     }
   ]
 }

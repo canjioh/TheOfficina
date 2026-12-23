@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teoria del cambio manuale · TheOfficina</title>
+<meta name="description" content="Rapporto di trasmissione, marce, retromarcia, velocità del veicolo, differenziale e prova al banco.">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#2b3036">
+<script src="../assets/tema.js"></script>
+<link rel="stylesheet" href="../assets/officina.css">
+</head>
+<body>
+<div class="wrap teoria t-manuale">
+
+  <header class="top">
+    <img class="sez-logo" src="../assets/logo_cambio_manuale.svg" alt="">
+    <nav class="briciole" aria-label="Percorso"><a class="indietro" href="index.html">← Cambio manuale</a><span>·</span><a href="../index.html">TheOfficina</a></nav>
+    <h1>Teoria del cambio manuale</h1>
+    <p>Come il moto passa dal motore alle ruote e come si calcola la velocità dell'automobile.
+       Sono i calcoli che esegue il <a href="cambio_manuale.html">simulatore</a>, spiegati un passo alla volta.</p>
+  </header>
+
+  <nav class="indice" aria-label="Indice">
+    <b>Indice</b>
+    <ol>
+      <li><a href="#catena">La catena cinematica</a></li>
+      <li><a href="#ruote">Due ruote in presa</a></li>
+      <li><a href="#innesto">Come si innesta una marcia</a></li>
+      <li><a href="#retro">La retromarcia</a></li>
+      <li><a href="#totale">Il rapporto totale</a></li>
+      <li><a href="#strada">Dai giri alla velocità</a></li>
+      <li><a href="#grafico">Il grafico delle marce</a></li>
+      <li><a href="#differenziale">Il differenziale in curva</a></li>
+      <li><a href="#banco">La prova al banco</a></li>
+      <li><a href="#riepilogo">Riepilogo</a></li>
+    </ol>
+  </nav>
+
+  <p class="parte">Parte I · Dentro il cambio</p>
+
+  <section id="catena">
+    <h2><span class="n">1</span>La catena cinematica</h2>
+    <div class="fig-lato">
+      <img src="../assets/logo_cambio_manuale.svg" alt="Schema: albero primario in alto, albero secondario in basso, tre coppie di ruote dentate">
+      <ul>
+        <li><b>Frizione</b>: collega il motore al cambio, o lo stacca.</li>
+        <li><b>Albero primario</b>: con la frizione innestata gira come il motore.</li>
+        <li><b>Albero secondario</b>: riceve il moto dal primario attraverso la coppia di ruote della marcia innestata.</li>
+        <li><b>Differenziale</b>: una seconda riduzione (pignone e corona), che poi divide il moto fra i due <b>semiassi</b>.</li>
+        <li><b>Ruote</b>: trasformano la rotazione in avanzamento.</li>
+      </ul>
+    </div>
+    <p>Il motore lavora solo entro un certo campo di giri. Cambiando marcia si cambia il legame fra i giri del motore
+       e quelli delle ruote, e così lo stesso motore serve sia per partire sia per andare veloce.</p>
+  </section>
+
+  <section id="ruote">
+    <h2><span class="n">2</span>Due ruote in presa</h2>
+    <p>Nel punto di contatto passano gli stessi denti per tutte e due le ruote. In un minuto la motrice ne fa passare
+       <math><msub><mi>n</mi><mn>1</mn></msub><mo>·</mo><msub><mi>Z</mi><mn>1</mn></msub></math>, la condotta <math><msub><mi>n</mi><mn>2</mn></msub><mo>·</mo><msub><mi>Z</mi><mn>2</mn></msub></math>, e i due numeri sono uguali:</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>·</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mo>·</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></math><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow><mrow><msub><mi>n</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub></mrow></mfrac></mrow></math></div>
+    <p><i>i</i> è il <b>rapporto di trasmissione</b>: i giri in uscita sono quelli in ingresso <b>divisi per <i>i</i></b>.
+       Se <i>i</i>&nbsp;&gt;&nbsp;1 la coppia riduce i giri, se <i>i</i>&nbsp;&lt;&nbsp;1 li aumenta. Queste relazioni riguardano i valori assoluti:
+       due ruote esterne in presa girano in <b>versi opposti</b>.</p>
+    <p class="esempio"><b>Esempio.</b> In 3ª il primario ha 29 denti e il secondario 38:
+       <i>i</i> = 38/29 = 1,310. In 5ª i denti sono 38 e 31: <i>i</i> = 0,816,
+       quindi il secondario gira più veloce del motore.</p>
+  </section>
+
+  <section id="innesto">
+    <h2><span class="n">3</span>Come si innesta una marcia</h2>
+    <p>Le ruote delle marce avanti sono <b>sempre in presa</b>: non si spostano. In ogni coppia una ruota è fissa sul suo albero
+       e l'altra è <b>libera</b>, cioè può girargli intorno senza trascinarlo. Innestare una marcia vuol dire vincolare all'albero
+       la ruota libera di quella coppia: lo fa il <b>manicotto</b> del sincronizzatore, che scorre verso la ruota.</p>
+    <ul>
+      <li>Nel cambio del simulatore le ruote libere di 1ª e 2ª stanno sul secondario, quelle di 3ª, 4ª e 5ª sul primario.</li>
+      <li>Si innesta <b>una sola marcia alla volta</b>: due coppie vincolate insieme imporrebbero al secondario due velocità diverse,
+          e il cambio si bloccherebbe.</li>
+      <li>In <b>folle</b> nessuna ruota libera è vincolata: il motore gira, ma il moto non arriva al differenziale.
+          Giri del motore e velocità dell'auto sono indipendenti.</li>
+    </ul>
+  </section>
+
+  <section id="retro">
+    <h2><span class="n">4</span>La retromarcia</h2>
+    <p>Per andare indietro si inserisce fra le due ruote una terza ruota, l'<b>oziosa</b>, con <math><msub><mi>Z</mi><mn>0</mn></msub></math> denti. I passaggi diventano due
+       e i rapporti si moltiplicano:</p>
+    <div class="formula evidenza"><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub></mrow></mfrac><mo>·</mo><mfrac><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub></mrow></mfrac></mrow></math></div>
+    <p>I denti dell'oziosa <b>si semplificano</b>: non cambia il rapporto, cambia solo il <b>verso</b>, perché c'è un ingranamento in più.
+       Nelle marce avanti gli ingranamenti sono due (marcia e differenziale) e la corona gira nel verso del motore; in retromarcia
+       sono tre e gira al contrario.</p>
+    <p class="esempio"><b>Esempio.</b> Con 12 denti sul primario, 11 sull'oziosa e 39 sul secondario:
+       <i>i</i> = 11/12 · 39/11 = 39/12 = 3,25.</p>
+  </section>
+
+  <section id="totale">
+    <h2><span class="n">5</span>Il rapporto totale</h2>
+    <p>Dopo la marcia lavora il differenziale: il pignone sul secondario muove la <b>corona</b>. Dividere per un rapporto e poi per l'altro
+       equivale a dividere una volta sola per il loro prodotto:</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>i</mi><mtext>tot</mtext></msub><mo>=</mo><msub><mi>i</mi><mtext>marcia</mtext></msub><mo>·</mo><msub><mi>i</mi><mtext>diff</mtext></msub></mrow></math><math display="block"><mrow><msub><mi>n</mi><mtext>cor</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mtext>mot</mtext></msub></mrow><mrow><msub><mi>i</mi><mtext>tot</mtext></msub></mrow></mfrac></mrow></math></div>
+    <p>I dati del primo cambio del simulatore, il Toyota C50, con differenziale 18/67 (<math><msub><mi>i</mi><mtext>diff</mtext></msub><mo>=</mo><mn>3,722</mn></math>) e raggio della ruota
+       <i>R</i> = 0,32 m:</p>
+    <div class="tabella"><table>
+      <thead><tr><th>Marcia</th><th>Denti</th><th><i>i</i> marcia</th><th><i>i</i> totale</th><th>Corona per 1 giro motore</th><th>km/h a 1000 giri/min</th></tr></thead>
+      <tbody>
+        <tr><td>1ª</td><td>11&nbsp;/&nbsp;39</td><td>3,545</td><td>13,197</td><td>27,3°</td><td>9,1</td></tr>
+        <tr><td>2ª</td><td>21&nbsp;/&nbsp;40</td><td>1,905</td><td>7,090</td><td>50,8°</td><td>17,0</td></tr>
+        <tr><td>3ª</td><td>29&nbsp;/&nbsp;38</td><td>1,310</td><td>4,877</td><td>73,8°</td><td>24,7</td></tr>
+        <tr><td>4ª</td><td>33&nbsp;/&nbsp;32</td><td>0,970</td><td>3,609</td><td>99,7°</td><td>33,4</td></tr>
+        <tr><td>5ª</td><td>38&nbsp;/&nbsp;31</td><td>0,816</td><td>3,037</td><td>118,6°</td><td>39,7</td></tr>
+        <tr><td>R</td><td>12&nbsp;/&nbsp;39</td><td>3,250</td><td>12,097</td><td>29,8°</td><td>10,0</td></tr>
+      </tbody>
+    </table></div>
+    <p>Fra le marce avanti, la 1ª ha il rapporto totale più grande: a parità di giri è la più lenta. La 5ª è la più veloce.</p>
+  </section>
+
+  <p class="parte">Parte II · Sulla strada e al banco</p>
+
+  <section id="strada">
+    <h2><span class="n">6</span>Dai giri alla velocità</h2>
+    <p>Se la gomma non striscia, a ogni giro la ruota avanza della propria circonferenza, <math><mn>2</mn><mi>π</mi><mi>R</mi></math>. Moltiplicando per i giri al minuto si hanno
+       i metri al minuto; dividendo per 60 e moltiplicando per 3,6 si passa ai km/h:</p>
+    <div class="formula evidenza"><math display="block"><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mo>·</mo><msub><mi>n</mi><mtext>mot</mtext></msub><mo>·</mo><mn>3,6</mn></mrow><mrow><msub><mi>i</mi><mtext>tot</mtext></msub><mo>·</mo><mn>60</mn></mrow></mfrac></mrow></math></div>
+    <p>Se si conosce la velocità e si cercano i giri, si fanno le operazioni inverse nell'ordine inverso:</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>n</mi><mtext>mot</mtext></msub><mo>=</mo><mfrac><mrow><mi>v</mi><mo>·</mo><msub><mi>i</mi><mtext>tot</mtext></msub><mo>·</mo><mn>60</mn></mrow><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mo>·</mo><mn>3,6</mn></mrow></mfrac></mrow></math></div>
+    <p class="esempio"><b>Esempio.</b> In 3ª (<math><msub><mi>i</mi><mtext>tot</mtext></msub><mo>=</mo><mn>4,877</mn></math>) a 1600 giri/min la corona fa 1600 / 4,877 = 328,0 giri/min
+       e l'auto va a <b>39,6 km/h</b>. Al contrario, a 50 km/h in 3ª il motore gira a circa <b>2022 giri/min</b>.</p>
+    <p><b>Il raggio dalla sigla del pneumatico.</b> In 185/65 R14 la larghezza è 185 mm, la spalla è il 65% della larghezza e il cerchio ha
+       diametro 14 pollici (1 pollice = 25,4 mm): <i>R</i> = 185 · 0,65 + 14 · 25,4 / 2 = 298 mm. È il raggio della gomma scarica;
+       sotto il peso dell'auto si schiaccia un po', e quello reale è leggermente minore.</p>
+  </section>
+
+  <section id="grafico">
+    <h2><span class="n">7</span>Il grafico delle marce</h2>
+    <p>In una data marcia la velocità è <b>proporzionale</b> ai giri. Nel grafico ogni marcia è quindi una retta che passa per l'origine:
+       più è grande il rapporto totale, meno la retta è inclinata.</p>
+    <figure>
+      <svg viewBox="0 0 540 310" role="img" aria-label="Velocità in funzione dei giri del motore in ogni marcia">
+<line x1="48" y1="266.0" x2="496" y2="266.0" stroke="#1d2433"/><text x="41" y="270.0" text-anchor="end" font-size="11" fill="#636a75">0</text>
+<line x1="48" y1="224.3" x2="496" y2="224.3" stroke="#e2ddd0"/><text x="41" y="228.3" text-anchor="end" font-size="11" fill="#636a75">40</text>
+<line x1="48" y1="182.7" x2="496" y2="182.7" stroke="#e2ddd0"/><text x="41" y="186.7" text-anchor="end" font-size="11" fill="#636a75">80</text>
+<line x1="48" y1="141.0" x2="496" y2="141.0" stroke="#e2ddd0"/><text x="41" y="145.0" text-anchor="end" font-size="11" fill="#636a75">120</text>
+<line x1="48" y1="99.3" x2="496" y2="99.3" stroke="#e2ddd0"/><text x="41" y="103.3" text-anchor="end" font-size="11" fill="#636a75">160</text>
+<line x1="48" y1="57.7" x2="496" y2="57.7" stroke="#e2ddd0"/><text x="41" y="61.7" text-anchor="end" font-size="11" fill="#636a75">200</text>
+<line x1="48" y1="16.0" x2="496" y2="16.0" stroke="#e2ddd0"/><text x="41" y="20.0" text-anchor="end" font-size="11" fill="#636a75">240</text>
+<text x="48.0" y="282" text-anchor="middle" font-size="11" fill="#636a75">0</text>
+<text x="122.7" y="282" text-anchor="middle" font-size="11" fill="#636a75">1000</text>
+<text x="197.3" y="282" text-anchor="middle" font-size="11" fill="#636a75">2000</text>
+<text x="272.0" y="282" text-anchor="middle" font-size="11" fill="#636a75">3000</text>
+<text x="346.7" y="282" text-anchor="middle" font-size="11" fill="#636a75">4000</text>
+<text x="421.3" y="282" text-anchor="middle" font-size="11" fill="#636a75">5000</text>
+<text x="496.0" y="282" text-anchor="middle" font-size="11" fill="#636a75">6000</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="203.7" stroke="#9aa0a8" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="503" y="200.7" font-size="13" font-weight="400" fill="#1d2433">R</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="208.9" stroke="#9aa0a8" stroke-width="2"/>
+<text x="503" y="220.9" font-size="13" font-weight="400" fill="#1d2433">1ª</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="159.7" stroke="#9aa0a8" stroke-width="2"/>
+<text x="503" y="163.7" font-size="13" font-weight="400" fill="#1d2433">2ª</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="57.1" stroke="#9aa0a8" stroke-width="2"/>
+<text x="503" y="61.1" font-size="13" font-weight="400" fill="#1d2433">4ª</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="17.7" stroke="#9aa0a8" stroke-width="2"/>
+<text x="503" y="21.7" font-size="13" font-weight="400" fill="#1d2433">5ª</text>
+<line x1="48.0" y1="266.0" x2="496.0" y2="111.4" stroke="#4c8a3f" stroke-width="3"/>
+<text x="503" y="115.4" font-size="13" font-weight="700" fill="#1d2433">3ª</text>
+<path d="M167.5 266.0 V224.8 H48" fill="none" stroke="#b3261e" stroke-dasharray="4 3"/><circle cx="167.5" cy="224.8" r="4.5" fill="#b3261e"/>
+<text x="272" y="304" text-anchor="middle" font-size="11.5" fill="#636a75">giri/min del motore</text><text x="14" y="141" transform="rotate(-90 14 141)" text-anchor="middle" font-size="11.5" fill="#636a75">km/h</text></svg>
+      <figcaption>Toyota C50, <i>R</i> = 0,32 m. In rosso l'esempio: 1600 giri/min in 3ª, 39,6 km/h. La retromarcia è tratteggiata.</figcaption>
+    </figure>
+    <p>Una retta verticale dà le velocità delle varie marce allo stesso regime. Una retta <b>orizzontale</b> dice che cosa succede cambiando
+       marcia: la velocità resta quasi la stessa e i giri passano da una retta all'altra, nel rapporto fra i due <i>i</i>.</p>
+    <p class="esempio"><b>Esempio.</b> Passando dalla 2ª alla 3ª a 3000 giri/min il motore scende a
+       3000 · 1,310 / 1,905 ≈ <b>2064 giri/min</b>.</p>
+  </section>
+
+  <section id="differenziale">
+    <h2><span class="n">8</span>Il differenziale in curva</h2>
+    <p>In curva la ruota esterna percorre più strada di quella interna, quindi deve girare più veloce. I <b>satelliti</b> del differenziale lo permettono:
+       dividono il moto fra i due semiassi lasciando fissa la <b>media</b>, che è la velocità della corona.</p>
+    <div class="formula evidenza"><math display="block"><mrow><mfrac><mrow><msub><mi>n</mi><mtext>est</mtext></msub><mo>+</mo><msub><mi>n</mi><mtext>int</mtext></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><msub><mi>n</mi><mtext>cor</mtext></msub></mrow></math></div>
+    <p>Se la mezzeria dell'auto percorre una curva di raggio <math><msub><mi>R</mi><mtext>c</mtext></msub></math> e la carreggiata è <i>c</i>, le due ruote percorrono archi di raggio
+       <math><msub><mi>R</mi><mtext>c</mtext></msub><mo>+</mo><mi>c</mi><mo>/</mo><mn>2</mn></math> e <math><msub><mi>R</mi><mtext>c</mtext></msub><mo>−</mo><mi>c</mi><mo>/</mo><mn>2</mn></math>. Quindi:</p>
+    <div class="formula"><math display="block"><mrow><msub><mi>n</mi><mtext>est</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext>cor</mtext></msub><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>c</mi></mrow><mrow><mn>2</mn><msub><mi>R</mi><mtext>c</mtext></msub></mrow></mfrac><mo>)</mo></mrow></math><math display="block"><mrow><msub><mi>n</mi><mtext>int</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext>cor</mtext></msub><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>c</mi></mrow><mrow><mn>2</mn><msub><mi>R</mi><mtext>c</mtext></msub></mrow></mfrac><mo>)</mo></mrow></math></div>
+    <p class="esempio"><b>Esempio.</b> Con <i>c</i> = 1,45 m e una curva di raggio 12 m la differenza è 1,45/24 = 6,0% in più e in meno.
+       Se la corona fa 328,0 giri/min, la ruota esterna ne fa 347,9 e quella interna 308,2: la media è ancora 328,0.</p>
+    <p>In rettilineo le due ruote girano come la corona e i satelliti non ruotano sul proprio asse.</p>
+  </section>
+
+  <section id="banco">
+    <h2><span class="n">9</span>La prova al banco</h2>
+    <p>Al banco si può misurare il rapporto totale senza contare i denti: si fa girare la frizione di un angolo noto e si legge con un
+       <b>goniometro</b> quanto ha ruotato il semiasse. Se i due semiassi girano insieme alla corona:</p>
+    <div class="formula evidenza"><math display="block"><mrow><msub><mi>φ</mi><mtext>semiasse</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>φ</mi><mtext>frizione</mtext></msub></mrow><mrow><msub><mi>i</mi><mtext>tot</mtext></msub></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>i</mi><mtext>tot</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>φ</mi><mtext>frizione</mtext></msub></mrow><mrow><msub><mi>φ</mi><mtext>semiasse</mtext></msub></mrow></mfrac></mrow></math></div>
+    <p>Se invece <b>un semiasse è bloccato</b>, l'altro fa il doppio dei giri della corona, perché la media deve restare la stessa:</p>
+    <div class="formula"><math display="block"><mrow><mfrac><mrow><mn>0</mn><mo>+</mo><msub><mi>φ</mi><mtext>semiasse</mtext></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><msub><mi>φ</mi><mtext>cor</mtext></msub></mrow></math><math display="block"><mrow><msub><mi>φ</mi><mtext>semiasse</mtext></msub><mo>=</mo><mn>2</mn><mfrac><mrow><msub><mi>φ</mi><mtext>frizione</mtext></msub></mrow><mrow><msub><mi>i</mi><mtext>tot</mtext></msub></mrow></mfrac></mrow></math></div>
+    <p class="esempio"><b>Esempio.</b> In 1ª (<math><msub><mi>i</mi><mtext>tot</mtext></msub><mo>=</mo><mn>13,197</mn></math>) un giro di frizione fa ruotare il semiasse di 360° / 13,197 = <b>27,3°</b>;
+       con l'altro semiasse bloccato, di 54,6°.</p>
+    <p>Conviene far fare <b>più giri</b> alla frizione. L'errore di lettura del goniometro resta più o meno lo stesso, ma pesa meno su un angolo grande.</p>
+  </section>
+
+  <section id="riepilogo">
+    <h2><span class="n">10</span>Riepilogo</h2>
+    <ol>
+      <li>Per ogni coppia di ruote <i>i</i> = denti della condotta / denti della motrice; i giri si dividono per <i>i</i>.</li>
+      <li>Le marce avanti sono sempre in presa: il manicotto vincola all'albero la ruota libera della marcia scelta.</li>
+      <li>L'oziosa della retromarcia cambia il verso, non il rapporto.</li>
+      <li>Il rapporto totale è il prodotto fra marcia e differenziale.</li>
+      <li>La velocità si trova moltiplicando i giri della ruota per la circonferenza; per trovare i giri si fa il percorso inverso.</li>
+      <li>Il differenziale tiene fissa la media dei due semiassi: in curva uno accelera e l'altro rallenta della stessa quantità.</li>
+    </ol>
+    <p>Per provare: apri il <a href="cambio_manuale.html">simulatore</a>, scegli una marcia e un regime, calcola la velocità e confrontala con quella indicata.</p>
+  </section>
+
+  <footer>
+    <a href="index.html">← Torna a Cambio manuale</a>
+    <a href="../index.html">TheOfficina</a>
+  </footer>
+
+</div>
+</body>
+</html>

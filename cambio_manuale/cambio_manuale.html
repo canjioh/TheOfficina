@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cambio manuale: dal motore alla ruota</title>
+<style>
+  :root{
+    --bg:#f3f0e8; --card:#fffdf9; --ink:#1d2433; --muted:#636a75; --line:#e2ddd0; --accent:#1f3a68; --red:#c8322b;
+    --serif:"Cambria","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45}
+  header{padding:26px 32px 6px;max-width:1560px;margin:0 auto}
+  .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{margin:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:32px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:980px}
+  main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:20px;padding:16px 32px 40px;max-width:1560px;margin:0 auto}
+  .col{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(40,30,10,.05),0 6px 18px rgba(40,30,10,.04);min-width:0}
+  .card h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .card h2 .num{font-family:var(--sans);font-size:12px;color:#fff;background:var(--accent);border-radius:20px;padding:1px 8px}
+  .note{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .seg{display:flex;border:1px solid #cbc5b6;border-radius:8px;overflow:hidden;margin:6px 0 10px;background:#fff}
+  .seg button{flex:1;border:0;background:transparent;padding:8px 6px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid #cbc5b6}
+  .seg button.on{background:var(--accent);color:#fff}
+  #modo{max-width:560px;margin:14px 0 0}
+  #modo button{padding:10px;font-size:15px;font-weight:600}
+  input[type=number],select{padding:5px 7px;font:inherit;font-size:14px;border:1px solid #cbc5b6;border-radius:7px;background:#fff;color:var(--ink)}
+  input[type=number]{width:74px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  :focus-visible{outline:2px solid #7f9cc9;outline-offset:1px}
+  .btn{border:1px solid #cbc5b6;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .btn:hover{background:#f5f2ea}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .campo{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-top:10px}
+  .campo b{font-size:17px;font-variant-numeric:tabular-nums}
+  .campo.out b{color:var(--red)}
+  .avviso{font-size:13px;border:1px solid #eedfae;border-left:4px solid #c99a06;background:#fdf7e6;color:#6b4b00;border-radius:7px;padding:6px 9px;margin-top:10px}
+  .leva{display:flex;gap:16px;align-items:center}
+  .leva svg{width:150px;flex:none;touch-action:manipulation}
+  .leva .g{cursor:pointer}
+  .leva .g:hover circle{stroke:var(--accent)}
+  .marcia{font-family:var(--serif);font-size:42px;line-height:1;color:var(--accent)}
+  .scorri{overflow-x:auto}
+  canvas{display:block;width:100%}
+  #scena{min-width:760px}
+  .catena{display:flex;align-items:stretch;gap:4px;margin-top:12px;min-width:760px}
+  .nodo{flex:1 1 0;border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 6px;text-align:center}
+  .nodo span{display:block;font-size:12px;color:var(--muted)}
+  .nodo b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nodo small{font-size:12px;color:var(--muted)}
+  .nodo.noto{border:2px solid var(--accent);background:#eef2fa}
+  .nodo.trovato{border:2px solid var(--red);background:#fdf1ef}
+  .op{flex:0 0 78px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:12px;color:var(--muted)}
+  .op b{color:var(--ink);font-size:14px;white-space:nowrap}
+  .op i{font-style:normal;font-size:18px;line-height:1;color:var(--red)}
+  .conto{font-size:15px;margin-top:12px;padding:9px 12px;background:#faf7f0;border-radius:8px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 5px}
+  .fr>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 5px 1px}
+  .fr>span:last-child{padding:1px 5px 0}
+  .due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{border-bottom:1px solid #ece6da;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;background:#faf7f0;white-space:normal;vertical-align:bottom}
+  td:first-child,th:first-child{text-align:left}
+  tbody tr[data-g]{cursor:pointer}
+  tbody tr.sel td{background:#eef2fa;font-weight:600}
+  td input[type=number]{width:56px}
+  #denti td{padding:5px 4px}
+  label.ck{display:flex;gap:7px;align-items:center;font-size:13.5px;cursor:pointer}
+  .nasc{display:none!important}
+  details summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:8px}
+  .teoria p{font-size:14.5px;margin:0 0 10px;max-width:75ch}
+  .grafwrap{position:relative}
+  #tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #cbc5b6;border-radius:7px;font-size:12.5px;padding:5px 8px;box-shadow:0 2px 8px rgba(40,30,10,.15);white-space:nowrap}
+  @media (max-width:1100px){main{grid-template-columns:minmax(0,1fr);padding:14px 14px 30px}header{padding:20px 14px 4px}}
+  @media (max-width:760px){.due{grid-template-columns:minmax(0,1fr)}h1{font-size:25px}}
+</style>
+<!-- TheOfficina:icone --><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="../site.webmanifest"><meta name="theme-color" content="#2b3036">
+<!-- TheOfficina:tema --><script src="../assets/tema.js" data-nativo="chiaro"></script>
+</head>
+<body>
+<!-- TheOfficina:nav --><style>.tof-bar{flex:none;position:relative;z-index:50;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#ebe6da;border-bottom:1px solid #d6cfbf;font:500 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#7a7468}.tof-bar a{color:#4a4f58;text-decoration:none}.tof-bar a:hover{color:#1d2433;text-decoration:underline}.tof-bar a.tof-back{color:#1d2433;font-weight:600;padding:3px 11px 3px 8px;border:1px solid #d6cfbf;border-radius:20px;background:#fffdf9}.tof-bar a.tof-back:hover{border-color:#d9822b;text-decoration:none}.tof-bar .tof-posto{margin-left:auto;display:flex}.tof-bar .tof-tema{width:48px;height:24px}.tof-bar .tof-pomello{width:18px;height:18px}.tof-bar .tof-ico{width:13px;height:13px;margin-top:-6.5px}html[data-tema=scuro] .tof-bar .tof-pomello{transform:translateX(24px)}html[data-tema=scuro] .tof-bar{background:#2b3036;border-bottom-color:#454c55;color:#8a929c}html[data-tema=scuro] .tof-bar a{color:#c9ced5}html[data-tema=scuro] .tof-bar a:hover{color:#fff}html[data-tema=scuro] .tof-bar a.tof-back{color:#f1f3f5;border-color:#4d555f;background:#353b42}html[data-tema=scuro] .tof-bar a.tof-back:hover{border-color:#e8943a}@media print{.tof-bar{display:none}}body.full .tof-bar{display:none}</style><nav class="tof-bar" aria-label="Percorso"><a class="tof-back" href="index.html" title="Torna alla sezione Cambio manuale">&larr; Cambio manuale</a><span>&middot;</span><a href="../index.html">TheOfficina</a><span class="tof-posto" data-posto-tema></span></nav>
+<header>
+  <div class="kicker">Laboratorio di meccanica · Cambio manuale</div>
+  <h1>La catena cinematica: dal motore alla ruota</h1>
+  <p>Innesta una marcia e segui il moto: albero motore, frizione, primario, secondario, differenziale, semiassi, ruote. Si può partire dai giri per trovare la velocità, o dalla velocità per trovare i giri.</p>
+  <div class="seg" id="modo"><button data-v="strada">Su strada</button><button data-v="banco">Al banco (goniometro)</button></div>
+</header>
+<main>
+<div class="col">
+  <section class="card">
+    <h2><span class="num">1</span>Marcia</h2>
+    <div class="leva">
+      <svg id="leva" viewBox="0 0 150 130" role="group" aria-label="Leva del cambio"></svg>
+      <div><div class="marcia" id="mNome"></div><div id="mInfo" style="font-size:14px"></div></div>
+    </div>
+    <div id="bI"><div class="campo"><label for="iS" id="iL"></label><input type="number" id="iN" min="0.4" max="6" step="0.01" aria-label="Rapporto di trasmissione della marcia"></div>
+    <input type="range" id="iS" min="0.4" max="6" step="0.01"></div>
+    <div class="campo"><label for="dS">i differenziale</label><input type="number" id="dN" min="1" max="8" step="0.01" aria-label="Rapporto di trasmissione del differenziale"></div>
+    <input type="range" id="dS" min="1" max="8" step="0.01">
+    <div class="row"><button class="btn" id="iReset">Torna ai denti reali</button></div>
+    <p class="note">Clicca sulla leva o usa i tasti 1–5, R e 0 (folle).</p>
+  </section>
+
+  <section class="card" id="cStrada">
+    <h2><span class="num">2</span>Giri e velocità</h2>
+    <div class="seg" id="verso"><button data-v="giri">Giri → velocità</button><button data-v="vel">Velocità → giri</button></div>
+    <div id="bGiri">
+      <div class="campo"><label for="rpm">Regime motore</label><span><input type="number" id="rpmN" min="0" step="50" aria-label="Regime motore in giri al minuto"> giri/min</span></div>
+      <input type="range" id="rpm" min="0" step="10">
+    </div>
+    <div id="bVel">
+      <div class="campo"><label for="kmh">Velocità del veicolo</label><span><input type="number" id="kmhN" min="0" step="1" aria-label="Velocità in chilometri all'ora"> km/h</span></div>
+      <input type="range" id="kmh" min="0" step="0.5">
+    </div>
+    <div class="campo out"><span id="outL"></span><b id="outV"></b></div>
+    <canvas id="quadro" style="margin-top:8px" aria-hidden="true"></canvas>
+    <div class="avviso nasc" id="avviso"></div>
+    <div class="campo"><span>Traiettoria</span></div>
+    <div class="seg" id="curva"><button data-v="-1">Curva a sx</button><button data-v="0">Dritto</button><button data-v="1">Curva a dx</button></div>
+    <div id="bCurva"><div class="campo"><label for="rc">Raggio della curva</label><b id="rcV"></b></div>
+      <input type="range" id="rc" min="5" max="100" step="1"></div>
+    <div class="campo"><label for="slow">Rallentatore</label><b id="slowV" style="font-size:14px"></b></div>
+    <input type="range" id="slow" min="100" max="1000" step="50">
+    <div class="row"><button class="btn primary" id="play"></button></div>
+  </section>
+
+  <section class="card" id="cBanco">
+    <h2><span class="num">2</span>Prova al banco</h2>
+    <p class="note" style="margin-top:0">Innesta una marcia, fai girare la frizione e leggi il goniometro montato sul semiasse. La frizione si può anche trascinare con il mouse nella vista frontale.</p>
+    <div class="row"><label for="nGiri">Giri della frizione</label><input type="number" id="nGiri" min="0.25" max="50" step="0.25"></div>
+    <div class="row"><button class="btn primary" id="ruota">Ruota</button><button class="btn" id="ruotaInd">Al contrario</button><button class="btn" id="azzera">Azzera</button></div>
+    <div class="campo"><span>Frizione</span><b id="bFr"></b></div>
+    <div class="campo out"><span>Semiasse (goniometro)</span><b id="bGo"></b></div>
+    <div class="campo"><span>Lettura sulla scala</span><b id="bLe"></b></div>
+    <label class="ck" style="margin-top:12px"><input type="checkbox" id="blocca"> Blocca l'altro semiasse</label>
+    <p class="note" id="bloccaN"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Dati del cambio</h2>
+    <div class="row"><select id="preset" aria-label="Scegli il cambio"></select></div>
+    <table><thead><tr><th>Marcia</th><th>Z primario</th><th>Z secondario</th><th>i</th></tr></thead><tbody id="denti"></tbody></table>
+    <div class="campo"><label for="R">Raggio della ruota</label><span><input type="number" id="R" min="0.1" max="1" step="0.001"> m</span></div>
+    <details><summary>Ricava il raggio dalla sigla del pneumatico</summary>
+      <div class="row"><input type="number" id="tL" value="185" style="width:60px" aria-label="Larghezza in millimetri"> / <input type="number" id="tH" value="65" style="width:52px" aria-label="Altezza in percentuale"> R <input type="number" id="tC" value="14" style="width:52px" aria-label="Cerchio in pollici"></div>
+      <div id="tOut" style="font-size:13.5px"></div>
+      <button class="btn" id="tUsa" style="margin-top:6px">Usa questo raggio</button></details>
+    <div class="campo"><label for="rMax">Regime massimo</label><span><input type="number" id="rMax" min="2000" max="12000" step="100"> giri/min</span></div>
+    <div class="campo"><label for="car">Carreggiata</label><span><input type="number" id="car" min="1" max="2.5" step="0.01"> m</span></div>
+  </section>
+</div>
+
+<div class="col">
+  <section class="card">
+    <h2><span class="num">4</span>Il percorso del moto</h2>
+    <div class="scorri"><canvas id="scena" role="img" aria-label="Schema animato del cambio: albero primario, secondario, differenziale e ruote"></canvas>
+      <div class="catena" id="catena"></div></div>
+    <div class="conto" id="conto"></div>
+    <p class="note">Ruota tratteggiata = libera sull'albero (folle). I blocchi grigi sono i manicotti dei sincronizzatori: quando toccano una ruota la vincolano all'albero. Il nastro rosso segue il moto. La freccia curva accanto alle ruote indica il verso: siamo dietro l'auto, quindi in marcia avanti la parte che vediamo sale.</p>
+  </section>
+  <div class="due">
+    <section class="card">
+      <h2><span class="num">5</span>Vista frontale, dal lato motore</h2>
+      <canvas id="fronte" style="touch-action:pan-y" role="img" aria-label="Vista frontale del cambio con frizione, ingranaggi e goniometro"></canvas>
+      <label class="ck"><input type="checkbox" id="traspar"> Vedi gli ingranaggi dietro la frizione e il goniometro</label>
+    </section>
+    <section class="card">
+      <h2><span class="num">6</span>Velocità in ogni marcia</h2>
+      <div class="grafwrap"><canvas id="graf" style="touch-action:pan-y;cursor:crosshair" role="img" aria-label="Grafico della velocità in funzione dei giri per ogni marcia; i valori sono nella tabella"></canvas><div id="tip" class="nasc"></div></div>
+      <p class="note">Ogni marcia è una retta che passa per l'origine: più è corta la marcia, meno è inclinata. Clicca sul grafico per scegliere il regime.</p>
+    </section>
+  </div>
+  <section class="card">
+    <h2><span class="num">7</span><span id="tabT"></span></h2>
+    <div class="scorri"><table><thead id="tabH"></thead><tbody id="tabB"></tbody></table></div>
+    <div id="tabN"></div>
+  </section>
+  <section class="card teoria">
+    <h2><span class="num">8</span>Come funziona il calcolo</h2>
+    <p><b>Due ruote in presa.</b> I denti che passano sono gli stessi per entrambe, quindi la ruota con più denti gira più piano. Il rapporto di trasmissione è i = Z della mossa / Z della motrice, e i giri in uscita sono i giri in ingresso divisi per i.</p>
+    <p><b>Due riduzioni in fila.</b> Prima lavora la marcia, poi il differenziale. Dividere per i della marcia e poi per i del differenziale equivale a dividere una volta sola per il loro prodotto, i totale.</p>
+    <p><b>Dalla ruota alla strada.</b> A ogni giro la ruota avanza di 2πR. Moltiplicando per i giri al minuto, dividendo per 60 e moltiplicando per 3,6 si ottengono i km/h (se la gomma non striscia).</p>
+    <p><b>All'indietro.</b> Se si conosce la velocità, si fanno le operazioni inverse nell'ordine inverso: si divide per 2πR, poi si moltiplica per i del differenziale e per i della marcia.</p>
+    <p><b>Il differenziale fa due cose.</b> La coppia pignone–corona riduce i giri. I satelliti invece dividono il moto tra i due semiassi: in curva la ruota esterna gira più veloce e quella interna più piano, ma la loro media resta uguale ai giri della corona.</p>
+    <p><b>La retromarcia.</b> Tra le due ruote entra una terza ruota, l'oziosa. Cambia il verso di rotazione ma non il rapporto: i suoi denti si semplificano nel calcolo.</p>
+  </section>
+</div>
+</main>
+<script>
+"use strict";
+/* ---------- calcolo ---------- */
+const MARCE=['1','2','3','4','5','R'];
+const PRESET={
+  c50:{nome:'Toyota C50',z:{1:[11,39],2:[21,40],3:[29,38],4:[33,32],5:[38,31],R:[12,39]},oz:11,d:[18,67]},
+  b:{nome:'Cambio B (differenziale 15/56)',z:{1:[11,43],2:[19,41],3:[25,37],4:[33,37],5:[39,35],R:[11,42]},oz:26,d:[15,56]}
+};
+const copia=o=>JSON.parse(JSON.stringify(o));
+const S={modo:'strada',verso:'giri',g:'3',rpm:1600,kmh:50,preset:'c50',c:copia(PRESET.c50),R:0.32,rMax:6000,car:1.45,
+  curva:0,rc:12,slow:300,play:true,blocca:false,nGiri:1,traspar:true,letture:{}};
+const denti=g=>g==='D'?S.c.d:S.c.z[g];
+const libero=g=>!!(S.c.i&&S.c.i[g]);                  // i scritto a mano invece che ricavato dai denti
+const iDi=g=>libero(g)?S.c.i[g].v:denti(g)[1]/denti(g)[0];
+const iM=g=>iDi(g), iD=()=>iDi('D'), iT=g=>iM(g)*iD();
+const vDaGiri=(n,g)=>2*Math.PI*S.R*n*3.6/(iT(g)*60);
+const giriDaV=(v,g)=>v*iT(g)*60/(2*Math.PI*S.R*3.6);
+const delta=()=>S.curva*S.car/(2*S.rc);              // curva a dx: la ruota sinistra (esterna) va piu' forte
+function stato(){                                     // regime e velocita' attuali
+  if(S.g==='0')return S.verso==='giri'?{n:S.rpm,v:null}:{n:null,v:S.kmh};
+  return S.verso==='giri'?{n:S.rpm,v:vDaGiri(S.rpm,S.g)}:{n:giriDaV(S.kmh,S.g),v:S.kmh};
+}
+/* i scelto a mano: il calcolo usa il valore esatto, il disegno la coppia di denti che gli somiglia di piu' */
+function imponi(g,v){
+  const d=denti(g);S.c.i=S.c.i||{};const o=S.c.i[g]=S.c.i[g]||{z:[...d]};o.v=v;
+  const T=o.z[0]+o.z[1];let best=null;
+  for(let s=T-5;s<=T+5;s++){const a=Math.max(8,Math.round(s/(1+v))),b=Math.max(8,Math.round(a*v)),e=Math.abs(b/a-v)+Math.abs(s-T)*2e-4;if(!best||e<best[0])best=[e,a,b]}
+  d[0]=best[1];d[1]=best[2];
+}
+function togli(g){if(libero(g)){const o=S.c.i[g].z,d=denti(g);d[0]=o[0];d[1]=o[1];delete S.c.i[g]}}
+/* angoli in radianti, positivi = verso del motore visto dal lato motore; il secondario e' contrario */
+const A={t1:0,t2:0,t3:0,sx:0,dx:0,oz:0,sat:0};
+function avanza(d1){
+  A.t1+=d1;
+  if(S.g==='0')return;
+  const d2=(S.g==='R'?1:-1)*d1/iM(S.g), d3=-d2/iD();
+  A.t2+=d2;A.t3+=d3;
+  if(S.g==='R')A.oz-=d1*S.c.z.R[0]/S.c.oz;
+  let a=d3,b=d3;                                      // media dei semiassi = corona
+  if(S.modo==='banco'){if(S.blocca){a=0;b=2*d3}}
+  else{const k=delta();a=d3*(1+k);b=d3*(1-k)}
+  A.sx+=a;A.dx+=b;A.sat+=(b-a)/2*1.6;
+}
+function azzera(){for(const k in A)A[k]=0;coda=0}
+let coda=0;                                           // rotazione ancora da eseguire al banco
+
+/* ---------- utilita' ---------- */
+const $=id=>document.getElementById(id);
+const f=(x,d=0)=>(Object.is(x,-0)?0:x).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:Math.abs(x)>=10000});
+const nomeM=g=>g==='0'?'Folle':g==='R'?'R':g+'ª';
+const GR=180/Math.PI,TAU=2*Math.PI;
+const INK='#1d2433',MUT='#636a75',RED='#c8322b',ACC='#1f3a68',COL1='#c7d3e6',COL2='#e7cfa6',COL3='#c5d8c0';
+function tela(id,W,H){                                // coordinate virtuali W x H
+  const c=$(id),r=devicePixelRatio||1,w=c.clientWidth;if(!w)return null;
+  const h=w*H/W,pw=Math.round(w*r),ph=Math.round(h*r);
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;c.style.height=h+'px'}
+  const x=c.getContext('2d');x.setTransform(pw/W,0,0,ph/H,0,0);x.clearRect(0,0,W,H);x.lineCap='butt';x.lineJoin='round';return x;
+}
+function testo(x,s,px,py,o={}){x.font=(o.b?'600 ':'')+(o.s||12)+'px "Segoe UI",sans-serif';x.fillStyle=o.c||INK;x.textAlign=o.a||'center';x.textBaseline=o.v||'middle';x.fillText(s,px,py)}
+function linea(x,p,col,w,dash){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])}
+
+/* ---------- vista longitudinale ---------- */
+const Y1=150,Y2=270,XG={5:190,4:250,3:350,2:410,R:475,1:575},XF=640;
+const man={a:0,b:0,c:0,r:0};       // posizione dei manicotti (animata)
+function obiettivi(){const g=S.g;return{a:g==='5'?20:0,b:g==='4'?-30:g==='3'?30:0,c:g==='2'?-45:g==='1'?60:0,r:g==='R'?1:0}}
+const zt=g=>libero(g)?'Z ≈ ':'Z ';
+function cilindro(x,xc,yc,r,w,z,ang,col,o={}){        // ruota vista di taglio, con i denti che scorrono
+  const gr=x.createLinearGradient(0,yc-r,0,yc+r);gr.addColorStop(0,'#7f8288');gr.addColorStop(.16,col);gr.addColorStop(.42,'#fdfdfd');gr.addColorStop(.62,col);gr.addColorStop(1,'#74777d');
+  x.save();x.beginPath();x.roundRect(xc-w/2,yc-r,w,2*r,3);x.fillStyle=gr;x.fill();x.clip();
+  x.lineWidth=1.1;
+  const sk=o.dritti?0:(o.elica||1)*4;
+  for(let k=0;k<z;k++){const a=ang+k*TAU/z;if(Math.cos(a)<0)continue;const y=yc-r*Math.sin(a);x.strokeStyle='rgba(29,36,51,.55)';x.beginPath();x.moveTo(xc-w/2,y+sk);x.lineTo(xc+w/2,y-sk);x.stroke();x.strokeStyle='rgba(255,255,255,.55)';x.beginPath();x.moveTo(xc-w/2,y+sk+1.3);x.lineTo(xc+w/2,y-sk+1.3);x.stroke()}
+  x.restore();
+  x.setLineDash(o.libera?[4,3]:[]);x.strokeStyle=INK;x.lineWidth=o.attiva?2.2:1.2;x.beginPath();x.roundRect(xc-w/2,yc-r,w,2*r,3);x.stroke();x.setLineDash([]);
+  if(o.libera){x.fillStyle='#fffdf9';x.fillRect(xc-w/2-1,yc-8,w+2,16);x.fillStyle='#8a8f98';x.fillRect(xc-w/2-1,yc-3,w+2,6);linea(x,[[xc-w/2,yc-8],[xc+w/2,yc-8]],INK,1);linea(x,[[xc-w/2,yc+8],[xc+w/2,yc+8]],INK,1)}
+}
+function albero(x,x0,x1,y,ang){const g=x.createLinearGradient(0,y-4,0,y+4);g.addColorStop(0,'#5d636d');g.addColorStop(.4,'#d5d8dd');g.addColorStop(1,'#4d525b');x.fillStyle=g;x.fillRect(x0,y-4,x1-x0,8);
+  const s=Math.sin(ang);if(Math.cos(ang)>0)linea(x,[[x0,y-4*s],[x1,y-4*s]],'#fff',1.4)}
+function manicotto(x,xc,yc,h,on){x.fillStyle=on?'#4a4f58':'#8a8f98';x.fillRect(xc-10,yc-h,20,2*h);x.strokeStyle=INK;x.lineWidth=1.2;x.strokeRect(xc-10,yc-h,20,2*h);linea(x,[[xc-3,yc-h],[xc-3,yc+h]],'rgba(255,255,255,.5)',1);linea(x,[[xc+3,yc-h],[xc+3,yc+h]],'rgba(255,255,255,.5)',1)}
+function cuscinetto(x,xc,yc){for(const s of [-1,1]){x.fillStyle='#fff';x.strokeStyle='#6b717b';x.lineWidth=1.1;x.beginPath();x.rect(xc-6,yc+(s>0?4:-16),12,12);x.fill();x.stroke();x.beginPath();x.arc(xc,yc+s*10,3.8,0,TAU);x.fillStyle='#c3c8d0';x.fill();x.stroke()}}
+function scatola(x,P,rag){x.beginPath();const n=P.length,m=[(P[0][0]+P[n-1][0])/2,(P[0][1]+P[n-1][1])/2];x.moveTo(...m);for(let i=0;i<n;i++)x.arcTo(...P[i],...P[(i+1)%n],rag);x.closePath();x.fillStyle='#f3efe4';x.fill();x.strokeStyle='#cfc7b3';x.lineWidth=2.5;x.stroke()}
+function pneumatico(x,xc,yc,ang,lato){                // ruota vista da dietro: battistrada che scorre, spalle tonde, cerchio
+  const w=50,h=100,g=x.createLinearGradient(0,yc-h,0,yc+h);g.addColorStop(0,'#17191d');g.addColorStop(.42,'#5a5f69');g.addColorStop(.55,'#4a4f58');g.addColorStop(1,'#121317');
+  const i=xc-lato*(w/2+4);x.fillStyle='#b9bec6';x.strokeStyle='#6b717b';x.lineWidth=1;x.beginPath();x.roundRect(i-5,yc-46,10,92,3);x.fill();x.stroke();   // disco del freno
+  x.save();x.beginPath();x.roundRect(xc-w/2,yc-h,w,2*h,13);x.fillStyle=g;x.fill();x.clip();
+  for(let k=0;k<30;k++){const a=ang+k*TAU/30,c=Math.cos(a);if(c<.05)continue;const y=yc-h*Math.sin(a);x.strokeStyle='rgba(12,13,16,'+(.35+.5*c)+')';x.lineWidth=1+2.4*c;x.beginPath();x.moveTo(xc-w/2,y+7*c);x.lineTo(xc-7,y-3*c);x.moveTo(xc+w/2,y+7*c);x.lineTo(xc+7,y-3*c);x.stroke()}
+  x.fillStyle='rgba(12,13,16,.8)';for(const q of [-7,0,7])x.fillRect(xc+q-1.2,yc-h,2.4,2*h);
+  const s=x.createLinearGradient(xc-w/2,0,xc+w/2,0);s.addColorStop(0,'rgba(0,0,0,.5)');s.addColorStop(.2,'rgba(0,0,0,0)');s.addColorStop(.8,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=s;x.fillRect(xc-w/2,yc-h,w,2*h);x.restore();
+  x.strokeStyle='#0d0e11';x.lineWidth=1.2;x.beginPath();x.roundRect(xc-w/2,yc-h,w,2*h,13);x.stroke();
+}
+function giunto(x,xc,yc,lato){for(let k=0;k<5;k++){const h=15-k*2;x.fillStyle=k%2?'#3c4048':'#565b65';x.strokeStyle='#23262c';x.lineWidth=.8;x.beginPath();x.roundRect(xc+lato*k*5-3,yc-h,6,2*h,2);x.fill();x.stroke()}}
+function punta(x,px,py,a,l,col){x.save();x.translate(px,py);x.rotate(a);x.beginPath();x.moveTo(l*.55,0);x.lineTo(-l*.55,l*.5);x.quadraticCurveTo(-l*.25,0,-l*.55,-l*.5);x.closePath();x.fillStyle=col;x.fill();x.restore()}
+function giraFreccia(x,xc,yc,lato,su){                // freccia curva accanto alla ruota: verso in cui si muove la faccia verso di noi
+  const rx=17,ry=52,A0=1.05,s=su?1:-1,P=t=>[xc+lato*rx*Math.cos(t),yc-s*ry*Math.sin(t)];x.lineCap='round';
+  for(let k=0;k<22;k++){const a=-A0+k*2*A0/22,b=a+2*A0/22;linea(x,[P(a),P(b)],'rgba(200,50,43,'+(.12+.88*k/21)+')',1.5+2.5*k/21)}
+  x.lineCap='butt';const e=P(A0),q=P(A0-.12);punta(x,...P(A0+.06),Math.atan2(e[1]-q[1],e[0]-q[0]),14,RED);
+}
+function flusso(x,q){                                 // nastro sottile con punte che scorrono nel verso del moto
+  x.lineCap='round';linea(x,q,'rgba(255,255,255,.75)',9);linea(x,q,'rgba(214,52,44,.30)',7);linea(x,q,'rgba(200,50,43,.85)',1.4);x.lineCap='butt';
+  let d=fase;for(let i=1;i<q.length;i++){const [a,b]=q[i-1],[c,e]=q[i],L=Math.hypot(c-a,e-b),t=Math.atan2(e-b,c-a);if(!L)continue;for(;d<L;d+=22)punta(x,a+(c-a)*d/L,b+(e-b)*d/L,t,9,RED);d-=L}
+}
+function geoR(){const a=1,[z1,z2]=S.c.z.R,z0=S.c.oz,m=2*.93/(z1+z2),d1=m*(z1+z0)/2,d2=m*(z2+z0)/2;let y=(d1*d1-d2*d2+a)/2;const q=d1*d1-y*y;return{m,y,off:Math.sqrt(Math.max(q,0)),r1:m*z1/2,r2:m*z2/2,r0:m*z0/2}}
+let fase=0;
+function disegnaScena(){
+  const x=tela('scena',1000,590);if(!x)return;
+  const a=Y2-Y1,g=S.g,c=S.c,banco=S.modo==='banco';
+  const dd=146,rp=dd*c.d[0]/(c.d[0]+c.d[1]),rc=dd-rp,Y3=Y2+rp+rc;
+  scatola(x,[[126,56],[752,56],[752,240],[694,240],[694,Y3-62],[768,Y3-62],[768,Y3+78],[694,Y3+78],[694,Y3+rc+28],[600,Y3+rc+28],[600,402],[126,402]],14);
+  // alberi
+  albero(x,135,700,Y1,A.t1);albero(x,135,XF+40,Y2,A.t2);
+  testo(x,'ALBERO PRIMARIO',28,Y1-7,{a:'left',s:11,c:MUT});testo(x,'ALBERO SECONDARIO',10,Y2-7,{a:'left',s:11,c:MUT});
+  cuscinetto(x,134,Y1);cuscinetto(x,134,Y2);cuscinetto(x,690,Y1);cuscinetto(x,686,Y2);
+  // coppie sempre in presa
+  for(const k of ['5','4','3','2','1']){
+    const [z1,z2]=c.z[k],r1=a*z1/(z1+z2),r2=a-r1,su1=k==='1'||k==='2',on=g===k,xc=XG[k];
+    const a1=su1?A.t1:-A.t2*z2/z1,a2=su1?-A.t1*z1/z2:A.t2;
+    cilindro(x,xc,Y1,r1,20,z1,a1,COL1,{libera:!su1&&!on,attiva:on,elica:1});
+    cilindro(x,xc,Y2,r2,20,z2,a2,COL2,{libera:su1&&!on,attiva:on,elica:-1});
+    testo(x,zt(k)+z1,xc,Y1-r1-10,{s:12});testo(x,zt(k)+z2,xc,Y2+r2+11,{s:12});
+    testo(x,nomeM(k),xc,Y2+r2+30,{s:16,b:1,c:on?RED:INK});
+  }
+  // retromarcia: ruota sul primario, ruota ricavata sul manicotto 1-2, oziosa
+  const G=geoR(),[r1,r2]=c.z.R,onR=g==='R';
+  cilindro(x,XG.R,Y1,a*G.r1,20,r1,A.t1,COL1,{dritti:1,attiva:onR});testo(x,zt('R')+r1,XG.R,Y1-a*G.r1-10);
+  const xr=XG.R+man.c;
+  cilindro(x,xr,Y2,a*G.r2,20,r2,A.t2,COL2,{dritti:1,attiva:onR});manicotto(x,xr+20,Y2,17,g==='1'||g==='2');
+  testo(x,zt('R')+r2,XG.R+(g==='2'?8:0),Y2+a*G.r2+11);testo(x,'R',XG.R+(g==='2'?8:0),Y2+a*G.r2+30,{s:16,b:1,c:onR?RED:INK});
+  const xo=XG.R+38*(1-man.r);
+  cilindro(x,xo,Y1+a*G.y,a*G.r0,16,c.oz,A.oz,COL3,{dritti:1,attiva:onR});
+  if(!onR)testo(x,'oziosa',xo+12,Y1+a*G.y+3,{s:11,c:MUT,a:'left'});
+  manicotto(x,150+man.a,Y1,17,g==='5');manicotto(x,300+man.b,Y1,17,g==='3'||g==='4');
+  // frizione e volano
+  x.fillStyle='#7d838d';x.fillRect(724,Y1-78,16,156);x.strokeStyle=INK;x.lineWidth=1.2;x.strokeRect(724,Y1-78,16,156);
+  cilindro(x,712,Y1,70,12,24,A.t1,'#9a8f7e',{dritti:1});testo(x,banco?'FRIZIONE':'FRIZIONE E VOLANO',748,42,{s:11,c:MUT,a:'right'});
+  // motore
+  if(!banco){
+    x.fillStyle='#ece7db';x.strokeStyle='#a49c88';x.lineWidth=1.5;x.beginPath();x.roundRect(760,38,196,152,8);x.fill();x.stroke();
+    albero(x,740,985,Y1,A.t1);
+    [0,Math.PI,Math.PI,0].forEach((ph,i)=>{const xc=788+i*47,t=A.t1+ph,R=17,L=50,py=Y1-R*Math.cos(t),top=Y1-(R*Math.cos(t)+Math.sqrt(L*L-(R*Math.sin(t))**2));
+      x.fillStyle='#fffdf9';x.fillRect(xc-16,46,32,78);linea(x,[[xc-16,46],[xc-16,124]],'#a49c88',1.5);linea(x,[[xc+16,46],[xc+16,124]],'#a49c88',1.5);
+      linea(x,[[xc,top],[xc,py]],'#5d636d',5);x.fillStyle='#8a8f98';x.fillRect(xc-14,top-14,28,20);x.strokeStyle=INK;x.lineWidth=1;x.strokeRect(xc-14,top-14,28,20);
+      x.fillStyle='#4a4f58';x.fillRect(xc-9,Math.min(py,Y1)-5,18,Math.abs(py-Y1)+10)});
+    testo(x,'MOTORE',858,24,{s:11,c:MUT});
+  }else testo(x,'qui si collega il motore',764,Y1,{s:12,c:MUT,a:'left'});
+  // semiassi, corona, differenziale
+  const xs0=banco?430:96,xs1=904,xc0=664,xc1=746;
+  albero(x,xs0,xc0,Y3,A.sx);albero(x,xc1,xs1,Y3,A.dx);
+  cilindro(x,XF,Y2,rp,22,c.d[0],A.t2,COL2,{attiva:g!=='0',elica:-1});
+  cilindro(x,XF,Y3,rc,22,c.d[1],A.t3,COL3,{attiva:g!=='0',elica:1});
+  testo(x,zt('D')+c.d[0],XF+16,Y2-rp+2,{a:'left'});testo(x,zt('D')+c.d[1],XF,Y3+rc+12);
+  const xm=(xc0+xc1)/2;x.fillStyle='#fbfaf6';x.strokeStyle='#4a4f58';x.lineWidth=2.5;x.beginPath();x.roundRect(xc0-12,Y3-50,xc1-xc0+16,100,8);x.fill();x.stroke();
+  albero(x,xc0-12,xc0+10,Y3,A.sx);albero(x,xc1-14,xc1+4,Y3,A.dx);
+  const cono=(pts,ang,oriz,cx,cy,col)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=col;x.fill();x.save();x.clip();x.strokeStyle='rgba(29,36,51,.5)';x.lineWidth=1;
+    for(let k=0;k<14;k++){const t=ang+k*TAU/14;if(Math.cos(t)<0)continue;const s=Math.sin(t);x.beginPath();if(oriz){x.moveTo(cx[0],Y3-30*s);x.lineTo(cx[1],Y3-13*s)}else{x.moveTo(xm+26*s,cy[0]);x.lineTo(xm+11*s,cy[1])}x.stroke()}x.restore();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.strokeStyle=INK;x.lineWidth=1.3;x.stroke()};
+  linea(x,[[xm,Y3-46],[xm,Y3+46]],'#8a8f98',6);
+  for(const s of [-1,1]){cono([[xm+s*32,Y3-30],[xm+s*15,Y3-13],[xm+s*15,Y3+13],[xm+s*32,Y3+30]],(s<0?A.sx:A.dx)-A.t3,1,[xm+s*32,xm+s*15],0,'#bfd0ea');
+    cono([[xm-28,Y3+s*34],[xm-13,Y3+s*17],[xm+13,Y3+s*17],[xm+28,Y3+s*34]],-s*A.sat,0,0,[Y3+s*34,Y3+s*17],'#f0c98f')}
+  testo(x,'DIFFERENZIALE',xm+2,Y3+65,{s:11,c:MUT});
+  // estremita' dei semiassi
+  if(banco){
+    x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=1.2;x.fillRect(xs1-4,Y3-105,8,210);x.strokeRect(xs1-4,Y3-105,8,210);
+    for(let k=0;k<36;k++){const t=A.dx+k*TAU/36;if(Math.cos(t)>0)linea(x,[[xs1-4,Y3-105*Math.sin(t)],[xs1+4,Y3-105*Math.sin(t)]],'#8a8f98',1)}
+    testo(x,'GONIOMETRO',xs1,Y3-118,{s:11,c:MUT});
+    if(S.blocca){x.fillStyle=RED;x.fillRect(xs0-6,Y3-20,14,40);testo(x,'semiasse bloccato',xs0-14,Y3,{a:'right',c:RED,b:1})}
+    else testo(x,'altro semiasse',xs0-8,Y3,{a:'right',c:MUT});
+  }else{
+    giunto(x,140,Y3,-1);giunto(x,860,Y3,1);giunto(x,775,Y3,1);giunto(x,546,Y3,-1);
+    pneumatico(x,70,Y3,A.sx,-1);pneumatico(x,930,Y3,A.dx,1);testo(x,'RUOTA SX',70,Y3-114,{s:11,c:MUT});testo(x,'RUOTA DX',930,Y3-114,{s:11,c:MUT});
+  }
+  // flusso del moto
+  if(g!=='0'){
+    const xg=XG[g],xi=banco?724:950,p=[[xi,Y1],[xg,Y1]];
+    if(g==='R')p.push([xg,Y1+a*G.y]);
+    p.push([xg,Y2],[XF,Y2],[XF,Y3]);
+    const rami=[p];if(!(banco&&S.blocca))rami.push([[XF,Y3],[banco?xs0+4:104,Y3]]);rami.push([[XF,Y3],[banco?xs1-8:896,Y3]]);
+    rami.forEach(q=>flusso(x,q));
+  }
+  const fermo=g==='0'&&(banco||!stato().v),su=g!=='R';
+  if(!fermo){if(!banco)giraFreccia(x,26,Y3,-1,su);giraFreccia(x,banco?xs1+18:974,Y3,1,su)}
+  // valori lungo il percorso
+  const et=(s,px,py)=>{x.font='600 14px "Segoe UI",sans-serif';const w=x.measureText(s).width+14;x.fillStyle='rgba(255,253,249,.94)';x.strokeStyle=RED;x.lineWidth=1.3;x.beginPath();x.roundRect(px-w/2,py-12,w,24,6);x.fill();x.stroke();testo(x,s,px,py+.5,{s:14,b:1,c:RED})};
+  if(!banco){const s=stato(),fol=g==='0';
+    et(s.n===null?'? giri/min':f(s.n)+' giri/min',858,212);
+    const n2=fol?null:s.n/iM(g),n3=s.v===null?0:s.v*1000/60/(TAU*S.R),k=delta();
+    et(fol?'folle':f(n2)+' giri/min',760,Y2);
+    et(f(n3*(1+k))+' giri/min',300,Y3+30);et(f(n3*(1-k))+' giri/min',825,Y3+34);
+  }else{et(f(A.t1*GR,0)+'°',640,Y1-30);et(f(Math.abs(A.t2*GR),1)+'°',760,Y2);et(f(A.dx*GR,1)+'°',825,Y3+34)}
+}
+
+/* ---------- vista frontale ---------- */
+function ruota(x,cx,cy,r,z,ang,col,o={}){             // dentatura semplificata, passo corretto
+  const m=2*r/z,ra=r+m*.9,rf=r-m*1.1,p=TAU/z;x.beginPath();
+  for(let k=0;k<z;k++){const t=ang+k*p;for(const [q,rr] of [[-.33,rf],[-.25,r],[-.13,ra],[.13,ra],[.25,r],[.33,rf]]){const u=t+q*p;x.lineTo(cx+rr*Math.cos(u),cy+rr*Math.sin(u))}}
+  x.closePath();x.globalAlpha=o.velo?.72:1;x.fillStyle=col;x.fill();x.globalAlpha=1;x.strokeStyle=INK;x.lineWidth=1.1;x.stroke();
+  x.beginPath();x.arc(cx,cy,Math.min(9,r*.45),0,TAU);x.fillStyle='#8a8f98';x.fill();x.stroke();
+  x.beginPath();x.arc(cx+rf*.8*Math.cos(ang),cy+rf*.8*Math.sin(ang),2.6,0,TAU);x.fillStyle=RED;x.fill();
+}
+const presa=(ang,z1,z2,dir)=>dir+Math.PI+(Math.PI-(ang-dir)*z1)/z2; // angolo della ruota 2 con i denti incastrati
+const FR={W:520,H:430,P:[350,150],rc:103};
+function freccia(x,cx,cy,r,verso,col){const a0=verso>0?-2.3:-.84,a1=verso>0?-.84:-2.3,N=20;x.lineCap='round';
+  for(let k=0;k<N;k++){const a=a0+(a1-a0)*k/N,b=a0+(a1-a0)*(k+1)/N;linea(x,[[cx+r*Math.cos(a),cy+r*Math.sin(a)],[cx+r*Math.cos(b),cy+r*Math.sin(b)]],'rgba(200,50,43,'+(.12+.88*k/(N-1))+')',1.5+2*k/(N-1))}
+  x.lineCap='butt';const u=a1+verso*4/r;punta(x,cx+r*Math.cos(u),cy+r*Math.sin(u),a1+verso*Math.PI/2,13,col)}
+function disegnaFronte(){
+  const x=tela('fronte',FR.W,FR.H);if(!x)return;
+  const [px,py]=FR.P,a=100,c=S.c,g=S.g,banco=S.modo==='banco',vedi=S.traspar;
+  const dPD=203,b=1.12*a,uA=Math.PI-.464,sx0=(a*a+dPD*dPD-b*b)/(2*a*dPD),uS=uA-Math.acos(Math.min(1,sx0));
+  const D=[px+dPD*Math.cos(uA),py+dPD*Math.sin(uA)],Q=[px+a*Math.cos(uS),py+a*Math.sin(uS)],uF=Math.atan2(D[1]-Q[1],D[0]-Q[0]);
+  const rp=b*c.d[0]/(c.d[0]+c.d[1]),rc=b-rp;
+  // campana
+  x.fillStyle='#d3d5d8';x.strokeStyle='#9a9ea5';x.save();x.beginPath();x.arc(px,py,FR.rc+20,0,TAU);x.fill();x.beginPath();x.arc(D[0],D[1],FR.rc+14,0,TAU);x.fill();x.fillStyle='#e6e7e9';x.beginPath();x.arc(px,py,FR.rc+8,0,TAU);x.fill();x.beginPath();x.arc(D[0],D[1],FR.rc+4,0,TAU);x.fill();x.restore();
+  // ingranaggi
+  ruota(x,D[0],D[1],rc,c.d[1],presa(A.t2,c.d[0],c.d[1],uF),COL3);
+  ruota(x,Q[0],Q[1],rp,c.d[0],A.t2,COL2);
+  if(g!=='0'){
+    const [z1,z2]=c.z[g];
+    if(g==='R'){const G=geoR(),n=[-Math.sin(uS),Math.cos(uS)],s=n[1]<0?1:-1,O=[px+a*(G.y*Math.cos(uS)+s*G.off*n[0]),py+a*(G.y*Math.sin(uS)+s*G.off*n[1])];
+      const d1=Math.atan2(O[1]-py,O[0]-px),d2=Math.atan2(Q[1]-O[1],Q[0]-O[0]),ao=presa(A.t1,z1,c.oz,d1);
+      ruota(x,Q[0],Q[1],a*G.r2,z2,presa(ao,c.oz,z2,d2),COL2,{velo:1});ruota(x,px,py,a*G.r1,z1,A.t1,COL1);ruota(x,O[0],O[1],a*G.r0,c.oz,ao,COL3);
+    }else{const r1=a*z1/(z1+z2);ruota(x,Q[0],Q[1],a-r1,z2,presa(A.t1,z1,z2,uS),COL2,{velo:1});ruota(x,px,py,r1,z1,A.t1,COL1)}
+  }
+  // disco della frizione
+  if(vedi){x.beginPath();x.arc(px,py,FR.rc,0,TAU);x.strokeStyle='#4a4f58';x.lineWidth=5;x.globalAlpha=.55;x.stroke();x.globalAlpha=1}
+  else{
+    x.save();x.translate(px,py);x.rotate(A.t1);
+    x.beginPath();x.arc(0,0,FR.rc,0,TAU);x.fillStyle='#34373d';x.fill();x.strokeStyle='#16181c';x.lineWidth=1.5;x.stroke();
+    for(let k=0;k<24;k++){x.rotate(TAU/24);linea(x,[[68,0],[FR.rc-1,0]],'#1b1d21',2)}
+    x.beginPath();x.arc(0,0,66,0,TAU);x.fillStyle='#8d929b';x.fill();x.beginPath();x.arc(0,0,61,0,TAU);x.fillStyle='#24262b';x.fill();
+    for(let k=0;k<4;k++){x.rotate(TAU/4);x.fillStyle='#0f1013';x.fillRect(-18,-49,36,18);for(let j=0;j<6;j++)linea(x,[[-14+j*5.6,-47],[-12+j*5.6,-33]],'#8d929b',2.4)}
+    x.beginPath();x.arc(0,0,17,0,TAU);x.fillStyle='#b9bdc4';x.fill();x.beginPath();x.arc(0,0,10,0,TAU);x.fillStyle='#55595f';x.fill();x.restore();
+  }
+  x.save();x.translate(px,py);x.rotate(A.t1);x.fillStyle='#1f7fc4';x.fillRect(-11,-FR.rc,22,vedi?9:32);linea(x,[[0,-FR.rc],[0,-FR.rc+(vedi?9:32)]],'#0b3350',2);x.restore();
+  linea(x,[[px,py-FR.rc-15],[px,py-FR.rc-3]],INK,2.5);
+  // goniometro sul semiasse destro
+  if(banco){
+    const r=97;x.save();x.translate(D[0],D[1]);
+    x.beginPath();x.arc(0,0,r,0,TAU);if(vedi)x.arc(0,0,r-31,0,TAU,true);x.fillStyle='rgba(255,255,255,.93)';x.fill();x.strokeStyle='#8a8f98';x.lineWidth=1;x.stroke();
+    for(let v=0;v<360;v+=2){const t=-Math.PI/2-v/GR+A.dx,l=v%10?5:10;linea(x,[[r*Math.cos(t),r*Math.sin(t)],[(r-l)*Math.cos(t),(r-l)*Math.sin(t)]],v%10?'#a9adb4':INK,v%10?.7:1.1);
+      if(v%30===0){x.save();x.rotate(t+Math.PI/2);testo(x,String(v),0,-r+19,{s:11,b:v%90===0});x.restore()}}
+    x.beginPath();x.arc(0,0,6,0,TAU);x.fillStyle='#4a4f58';x.fill();x.restore();
+    linea(x,[[D[0],D[1]-r-14],[D[0],D[1]-r+13]],'#1f7fc4',2.6);
+    const l=((A.dx*GR)%360+360)%360;testo(x,f(l,1)+'°',D[0],D[1]-r-27,{s:18,b:1,c:RED});
+    testo(x,'trascina',px,py-FR.rc-24,{s:12,c:MUT});
+  }
+  if(vedi){freccia(x,px,py,FR.rc-14,1,RED);if(g!=='0')freccia(x,D[0],D[1],banco?rc-40:rc+12,g==='R'?-1:1,RED)}
+  testo(x,'frizione',px+88,py+FR.rc+6,{a:'left',s:12,c:MUT});testo(x,banco?'goniometro e corona':'corona del differenziale',D[0],D[1]+FR.rc+18,{s:12,c:MUT});
+  if(vedi)testo(x,g==='0'?'in folle nessuna coppia trasmette il moto':'coppia della '+(g==='R'?'retromarcia':nomeM(g))+': '+c.z[g][0]+' / '+(g==='R'?c.oz+' / ':'')+c.z[g][1],FR.W-12,FR.H-14,{a:'right',s:13,b:1});
+}
+
+/* ---------- quadro strumenti ---------- */
+function disegnaQuadro(){
+  const x=tela('quadro',310,150);if(!x)return;const s=stato(),vm=vMax();
+  const lanc=(cx,v,max,passo,div,rosso,un)=>{const cy=80,r=66,T=q=>(.75+1.5*Math.min(1,q/max))*Math.PI;
+    x.beginPath();x.arc(cx,cy,r,0,TAU);x.fillStyle='#23272f';x.fill();
+    if(rosso){x.beginPath();x.arc(cx,cy,r-4,T(rosso),T(max));x.strokeStyle='#e5483f';x.lineWidth=4;x.stroke()}
+    for(let q=0;q<=max+1e-6;q+=passo){const t=T(q);linea(x,[[cx+(r-3)*Math.cos(t),cy+(r-3)*Math.sin(t)],[cx+(r-11)*Math.cos(t),cy+(r-11)*Math.sin(t)]],'#fff',1.4);testo(x,String(q/div),cx+(r-21)*Math.cos(t),cy+(r-21)*Math.sin(t),{s:10,c:'#dfe3ea'})}
+    testo(x,v===null?'–':f(v),cx,cy+38,{s:15,b:1,c:'#fff'});testo(x,un,cx,cy+54,{s:9.5,c:'#aab0bb'});
+    const t=T(Math.min(max*1.03,v||0));linea(x,[[cx-9*Math.cos(t),cy-9*Math.sin(t)],[cx+(r-15)*Math.cos(t),cy+(r-15)*Math.sin(t)]],'#ff7a4d',3);x.beginPath();x.arc(cx,cy,5,0,TAU);x.fillStyle='#ff7a4d';x.fill()};
+  const m=Math.ceil((S.rMax+1000)/1000)*1000;lanc(76,s.n,m,m>9000?2000:1000,1000,S.rMax,'giri/min ×1000');lanc(234,s.v,vm,vm>140?40:20,1,0,'km/h');
+}
+const vMax=()=>Math.ceil(Math.max(...MARCE.map(g=>vDaGiri(S.rMax,g)))/20)*20;
+
+/* ---------- grafico ---------- */
+const GF={W:520,H:380,l:46,r:46,t:26,b:42};let cur=null;
+const gx=n=>GF.l+n/S.rMax*(GF.W-GF.l-GF.r),gy=v=>GF.H-GF.b-v/vMax()*(GF.H-GF.t-GF.b);
+function disegnaGrafico(){
+  const x=tela('graf',GF.W,GF.H);if(!x)return;const vm=vMax(),pv=vm>120?40:20;
+  for(let v=0;v<=vm;v+=pv){linea(x,[[GF.l,gy(v)],[GF.W-GF.r,gy(v)]],v?'#e8e3d6':'#a9a391',1);testo(x,String(v),GF.l-8,gy(v),{a:'right',c:MUT})}
+  for(let n=0;n<=S.rMax;n+=1000)testo(x,String(n),gx(n),GF.H-GF.b+14,{c:MUT});
+  testo(x,'giri/min del motore',(GF.l+GF.W-GF.r)/2,GF.H-10,{c:MUT});testo(x,'km/h',GF.l-8,10,{a:'right',c:MUT});
+  const ord=[...MARCE].sort((a,b)=>(a===S.g)-(b===S.g));
+  for(const g of ord){const on=g===S.g;linea(x,[[gx(0),gy(0)],[gx(S.rMax),gy(vDaGiri(S.rMax,g))]],on?ACC:'#aeb3bb',on?3:2,g==='R'?[6,4]:null)}
+  const lab=MARCE.map(g=>({g,y:gy(vDaGiri(S.rMax,g))})).sort((a,b)=>b.y-a.y);for(let i=1;i<lab.length;i++)if(lab[i-1].y-lab[i].y<15)lab[i].y=lab[i-1].y-15;
+  lab.forEach(o=>testo(x,nomeM(o.g),GF.W-GF.r+8,o.y,{a:'left',s:14,b:o.g===S.g,c:o.g===S.g?INK:MUT}));
+  if(S.modo==='strada'&&S.g!=='0'){const s=stato();if(s.n<=S.rMax){const X=gx(s.n),Y=gy(s.v);linea(x,[[X,gy(0)],[X,Y],[gx(0),Y]],RED,1.3,[4,3]);x.beginPath();x.arc(X,Y,6,0,TAU);x.fillStyle=RED;x.fill();x.strokeStyle='#fffdf9';x.lineWidth=2;x.stroke()}}
+  if(cur!==null)linea(x,[[gx(cur),GF.t],[gx(cur),gy(0)]],'#8a8f98',1);
+}
+
+/* ---------- testi e tabelle ---------- */
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const frI=g=>libero(g)?f(iDi(g),3):fr(denti(g)[1],denti(g)[0]);
+const segno=()=>S.g==='R'?' (indietro)':'';
+function scriviCatena(){
+  const g=S.g,bk=S.modo==='banco',inv=!bk&&S.verso==='vel',nodo=(n,v,u,c)=>`<div class="nodo ${c||''}"><span>${n}</span><b>${v}</b><small>${u}</small></div>`;
+  const op=(n,av,ind)=>`<div class="op"><span>${n}</span><b>${inv?ind:av}</b><i>${inv?'←':'→'}</i></div>`;
+  if(g==='0'){$('catena').innerHTML='';$('conto').innerHTML='<span style="white-space:normal">In folle nessuna ruota è vincolata a entrambi gli alberi: il motore gira ma il moto non arriva al differenziale. I giri e la velocità sono indipendenti.</span>';return}
+  const m=iM(g),d=iD();let v,u,c,ult;
+  if(bk){const t=Math.abs(A.t1*GR);v=[t,t/m,t/m/d];u='gradi';ult=nodo('Una ruota avanzerebbe di',f(TAU*S.R*t/360/m/d,2),'metri');v=[f(v[0],0)+'°',f(v[1],1)+'°',f(v[2],1)+'°'];c=['noto','trovato','']}
+  else{const s=stato();v=[f(s.n),f(s.n/m),f(s.n/m/d,1)];u='giri/min';c=inv?['trovato','','noto']:['noto','','trovato'];ult=nodo('Veicolo'+segno(),f(s.v,1),'km/h',c[2])}
+  $('catena').innerHTML=nodo('Motore e primario',v[0],u,c[0])+op('marcia '+nomeM(g),'÷ '+f(m,3),'× '+f(m,3))+nodo('Secondario',v[1],u)+op('differenziale','÷ '+f(d,3),'× '+f(d,3))+nodo(bk?'Corona':S.curva?'Corona (media ruote)':'Corona e ruote',v[2],u,bk?'trovato':'')+op('ruota','× 2πR','÷ 2πR')+ult;
+    const it=`i<sub>tot</sub> = ${libero(g)&&libero('D')?'':frI(g)+' × '+frI('D')+' = '}${f(m,3)} × ${f(d,3)} = <b>${f(m*d,3)}</b>`;
+  if(bk)$('conto').innerHTML=it+` &nbsp;&nbsp;·&nbsp;&nbsp; un giro di frizione: ${fr('360°',f(m*d,3))} = <b>${f(360/m/d,1)}°</b>${S.blocca?` × 2 = <b>${f(720/m/d,1)}°</b>`:''}`;
+  else{const s=stato();$('conto').innerHTML=it+' &nbsp;&nbsp;·&nbsp;&nbsp; '+(inv?`n = ${fr('v · i<sub>tot</sub> · 60','2π · R · 3,6')} = ${fr(f(s.v,1)+' · '+f(m*d,3)+' · 60','2π · '+f(S.R,3)+' · 3,6')} = <b>${f(s.n)} giri/min</b>`:`v = ${fr('2π · n · R · 3,6','i<sub>tot</sub> · 60')} = ${fr('2π · '+f(s.n)+' · '+f(S.R,3)+' · 3,6',f(m*d,3)+' · 60')} = <b>${f(s.v,1)} km/h</b>`)}
+}
+const atteso=g=>S.nGiri*360/iT(g)*(S.blocca?2:1);
+function scriviTabella(){
+  const bk=S.modo==='banco',s=stato();
+  if(bk){
+    $('tabT').textContent='Confronto tra calcolo e goniometro';
+    $('tabH').innerHTML=`<tr><th>Marcia</th><th>i marcia</th><th>i totale</th><th>Angolo calcolato per ${f(S.nGiri,S.nGiri%1?2:0)} ${S.nGiri===1?'giro':'giri'}</th><th>Angolo letto</th><th>Scarto</th><th>i totale misurato</th></tr>`;
+    $('tabB').innerHTML=MARCE.map(g=>`<tr data-g="${g}" class="${g===S.g?'sel':''}"><td>${nomeM(g)}</td><td>${f(iM(g),3)}</td><td>${f(iT(g),3)}</td><td>${f(atteso(g),1)}°</td><td><input type="number" step="0.5" min="0" data-l="${g}" aria-label="Angolo letto in marcia ${nomeM(g)}" value="${S.letture[g]??''}">°</td><td data-s="${g}"></td><td data-i="${g}"></td></tr>`).join('');
+    $('tabN').innerHTML='<p class="note">Scrivi nella colonna «Angolo letto» la rotazione totale letta sul goniometro. Se supera 360° aggiungi i giri interi. Facendo fare più giri alla frizione, l\'errore di lettura pesa meno.</p><button class="btn" id="canc" style="margin-top:8px">Cancella le letture</button>';
+    $('canc').onclick=()=>{S.letture={};salva();scriviTabella()};
+    $('tabB').querySelectorAll('input').forEach(e=>e.oninput=()=>{const v=parseFloat(e.value);if(v>=0)S.letture[e.dataset.l]=v;else delete S.letture[e.dataset.l];scarti();salva()});scarti();
+  }else{
+    $('tabT').textContent='Tutte le marce a confronto';
+    $('tabH').innerHTML=`<tr><th>Marcia</th><th>Denti</th><th>i marcia</th><th>i totale</th><th>Angolo semiasse per 1 giro motore</th><th>Velocità a ${s.n===null?'…':f(s.n)+' giri/min'}</th><th>Giri a ${s.v===null?'…':f(s.v,1)+' km/h'}</th><th>Velocità a ${f(S.rMax)} giri/min</th></tr>`;
+    $('tabB').innerHTML=MARCE.map(g=>`<tr data-g="${g}" class="${g===S.g?'sel':''}"><td>${nomeM(g)}</td><td>${(libero(g)?'≈ ':'')+S.c.z[g].join(' / ')}</td><td>${f(iM(g),3)}</td><td>${f(iT(g),3)}</td><td>${f(360/iT(g),1)}°</td><td>${s.n===null?'–':f(vDaGiri(s.n,g),1)+' km/h'}</td><td>${s.v===null?'–':f(giriDaV(s.v,g))+(giriDaV(s.v,g)>S.rMax+.5?' ⚠':'')}</td><td>${f(vDaGiri(S.rMax,g),1)} km/h</td></tr>`).join('');
+    $('tabN').innerHTML=`<p class="note">Differenziale ${(libero('D')?'≈ ':'')+S.c.d.join(' / ')}, i = ${f(iD(),3)}. I rapporti sono calcolati dai denti, senza arrotondarli. Il segno ≈ indica un rapporto scelto a mano: i denti sono i più vicini a quel valore. ⚠ = oltre il regime massimo.</p>`;
+  }
+}
+function scarti(){for(const g of MARCE){const l=S.letture[g],a=atteso(g),s=document.querySelector(`[data-s="${g}"]`),i=document.querySelector(`[data-i="${g}"]`);
+  if(l>0){const d=l-a;s.textContent=(d>=0?'+':'−')+f(Math.abs(d),1)+'°  ('+f(Math.abs(d)/a*100,1)+'%)';i.textContent=f(S.nGiri*360*(S.blocca?2:1)/l,2)}else s.textContent=i.textContent='–'}}
+function scriviBanco(){
+  $('bFr').textContent=f(A.t1*GR,0)+'°';$('bGo').textContent=f(A.dx*GR,1)+'°';$('bLe').textContent=f(((A.dx*GR)%360+360)%360,1)+'°';
+}
+const LEVA={1:[25,30],3:[75,30],5:[125,30],2:[25,100],4:[75,100],R:[125,100],0:[75,65]};
+function scriviLeva(){
+  let h='<path d="M25 30V100M75 30V100M125 30V100M25 65H125" stroke="#cbc5b6" stroke-width="9" fill="none" stroke-linecap="round"/>';
+  for(const g of ['1','2','3','4','5','R','0']){const [a,b]=LEVA[g],on=g===S.g;h+=`<g class="g" data-g="${g}" role="button" tabindex="0" aria-label="${g==='0'?'Folle':'Marcia '+nomeM(g)}" aria-pressed="${on}"><circle cx="${a}" cy="${b}" r="${g==='0'&&!on?11:17}" fill="${on?'#1f3a68':'#fff'}" stroke="#cbc5b6" stroke-width="2"/><text x="${a}" y="${b+6}" text-anchor="middle" font-size="${g==='0'&&!on?12:17}" font-weight="600" fill="${on?'#fff':'#1d2433'}">${g==='0'?'F':g}</text></g>`}
+  $('leva').innerHTML=h;$('mNome').textContent=nomeM(S.g);
+  $('mInfo').innerHTML=S.g==='0'?'nessuna ruota innestata':`i = ${libero(S.g)?'':frI(S.g)+' = '}${f(iM(S.g),3)}<br>${iM(S.g)>1?'riduce i giri':iM(S.g)<1?'aumenta i giri':'presa diretta'}${S.g==='R'?', inverte il verso':''}`;
+}
+function scriviDenti(){
+  $('denti').innerHTML=[...MARCE,'D'].map(g=>{const z=g==='D'?S.c.d:S.c.z[g];return `<tr><td>${g==='D'?'Differenziale':nomeM(g)}</td>${[0,1].map(k=>`<td><input type="number" min="8" max="120" step="1" data-z="${g}" data-k="${k}" value="${z[k]}" aria-label="Denti ${g==='D'?'differenziale':'marcia '+nomeM(g)}, ${k?'mossa':'motrice'}"></td>`).join('')}<td data-r="${g}"></td></tr>`}).join('')
+    +`<tr><td>Oziosa (R)</td><td><input type="number" min="8" max="60" step="1" data-z="O" value="${S.c.oz}" aria-label="Denti ruota oziosa"></td><td></td><td></td></tr>`;
+  $('denti').querySelectorAll('input').forEach(e=>e.onchange=()=>{const v=Math.round(+e.value),z=e.dataset.z;if(!(v>=+e.min&&v<=+e.max)){scriviDenti();return}
+    if(z!=='O'&&libero(z))delete S.c.i[z];if(z==='O')S.c.oz=v;else if(z==='D')S.c.d[e.dataset.k]=v;else S.c.z[z][e.dataset.k]=v;e.value=v;S.preset='pers';azzera();tutto()});
+}
+function opzioni(){$('preset').innerHTML=Object.entries(PRESET).map(([k,p])=>`<option value="${k}">${p.nome}</option>`).join('')+(S.preset==='pers'?'<option value="pers">Personalizzato</option>':'');$('preset').value=S.preset}
+function pneu(){return ((+$('tL').value)*(+$('tH').value)/100+(+$('tC').value)*25.4/2)/1000}
+function aggiornaDenti(){for(const g of [...MARCE,'D']){document.querySelectorAll(`[data-z="${g}"]`).forEach(e=>{if(e!==document.activeElement)e.value=denti(g)[e.dataset.k]});document.querySelector(`[data-r="${g}"]`).textContent=(libero(g)?'✎ ':'')+f(iDi(g),2)}
+  $('bI').classList.toggle('nasc',S.g==='0');if(S.g!=='0'){$('iL').textContent='i della '+(S.g==='R'?'retromarcia':nomeM(S.g));$('iS').value=iM(S.g);if(document.activeElement!==$('iN'))$('iN').value=iM(S.g).toFixed(3)}
+  $('dS').value=iD();if(document.activeElement!==$('dN'))$('dN').value=iD().toFixed(3);$('iReset').disabled=![...MARCE,'D'].some(libero)}
+function tutto(){                                      // riallinea tutta la pagina allo stato
+  const bk=S.modo==='banco',s=stato(),seg=(id,v)=>$(id).querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===String(v));b.setAttribute('aria-pressed',b.dataset.v===String(v))});
+  seg('modo',S.modo);seg('verso',S.verso);seg('curva',S.curva);
+  $('cStrada').classList.toggle('nasc',bk);$('cBanco').classList.toggle('nasc',!bk);
+  $('bGiri').classList.toggle('nasc',S.verso!=='giri');$('bVel').classList.toggle('nasc',S.verso==='giri');$('bCurva').classList.toggle('nasc',!S.curva);
+  $('rpm').max=S.rMax;$('kmh').max=vMax();
+  for(const [id,v] of [['rpm',S.rpm],['rpmN',Math.round(S.rpm)],['kmh',S.kmh],['kmhN',Math.round(S.kmh*10)/10],['rc',S.rc],['slow',S.slow],['nGiri',S.nGiri],['R',Math.round(S.R*1e4)/1e4],['rMax',S.rMax],['car',S.car]])if(document.activeElement!==$(id)||$(id).type==='range')$(id).value=v;
+  $('outL').textContent=S.verso==='giri'?'Velocità del veicolo':'Regime del motore';
+  $('outV').textContent=S.g==='0'?'indipendente':S.verso==='giri'?f(s.v,1)+' km/h'+segno():f(s.n)+' giri/min';
+  $('rcV').textContent=f(S.rc)+' m';$('slowV').textContent=S.slow+' volte più lento';$('play').textContent=S.play?'Ferma':'Avvia';
+  let av='';if(S.g!=='0'){if(s.n>S.rMax+.5)av='Fuori giri: in '+(S.g==='R'?'retromarcia':nomeM(S.g))+' si arriva al massimo a '+f(vDaGiri(S.rMax,S.g),1)+' km/h.';else if(s.n>0&&s.n<700)av='Regime troppo basso: con la frizione innestata il motore si spegnerebbe.'}
+  $('avviso').textContent=av;$('avviso').classList.toggle('nasc',!av);
+  $('blocca').checked=S.blocca;$('traspar').checked=S.traspar;$('ruota').disabled=$('ruotaInd').disabled=false;
+  $('bloccaN').textContent=S.blocca?'Con un semiasse fermo, l\'altro fa il doppio dei giri della corona: il goniometro segna il doppio.':'I due semiassi girano insieme alla corona. Se uno striscia o resta fermo la lettura cambia: prova a bloccarlo.';
+  $('tOut').textContent='Raggio = '+f(pneu()*1000,0)+' mm (spalla '+f($('tL').value*$('tH').value/100,1)+' mm + metà cerchio '+f($('tC').value*12.7,1)+' mm)';
+  aggiornaDenti();scriviLeva();scriviCatena();scriviTabella();scriviBanco();opzioni();salva();disegnaQuadro();disegnaGrafico();
+}
+function salva(){try{localStorage.setItem('cambio-manuale',JSON.stringify({letture:S.letture}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('cambio-manuale'));if(o&&o.letture)for(const g of MARCE)if(o.letture[g]>0)S.letture[g]=+o.letture[g]}catch(e){}
+
+/* ---------- comandi ---------- */
+function marcia(g){if(g===S.g)return;S.g=g;azzera();tutto()}
+const seg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);tutto()}};
+seg('modo',v=>{if(v!==S.modo){S.modo=v;S.traspar=v==='strada';azzera()}});
+seg('verso',v=>{const s=stato();if(s.n!==null)S.rpm=Math.min(S.rMax,s.n);if(s.v!==null)S.kmh=s.v;S.verso=v});
+seg('curva',v=>S.curva=+v);
+$('leva').onclick=e=>{const q=e.target.closest('[data-g]');if(q)marcia(q.dataset.g)};
+$('leva').onkeydown=e=>{const q=e.target.closest('[data-g]');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();marcia(q.dataset.g);$('leva').querySelector(`[data-g="${S.g}"]`).focus()}};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;const k=e.key.toUpperCase();if(/^[0-5R]$/.test(k))marcia(k)});
+$('tabB').onclick=e=>{const r=e.target.closest('tr[data-g]');if(r&&e.target.tagName!=='INPUT')marcia(r.dataset.g)};
+const num=(id,k,min,max)=>$(id).oninput=()=>{const v=parseFloat($(id).value);if(v>=min&&v<=max){S[k]=v;if(k==='rMax')S.rpm=Math.min(S.rpm,v);tutto()}};
+num('rpm','rpm',0,12000);$('rpmN').oninput=()=>{const v=parseFloat($('rpmN').value);if(v>=0){S.rpm=Math.min(v,S.rMax);tutto()}};
+num('kmh','kmh',0,400);num('kmhN','kmh',0,400);num('rc','rc',5,100);num('slow','slow',100,1000);num('R','R',.1,1);num('rMax','rMax',2000,12000);num('car','car',1,2.5);num('nGiri','nGiri',.25,50);
+for(const id of ['rpmN','kmhN','R','rMax','car','nGiri'])$(id).onblur=()=>setTimeout(tutto);
+const camI=(id,diff)=>$(id).oninput=()=>{const e=$(id),v=parseFloat(e.value),g=diff?'D':S.g;if(v>=+e.min&&v<=+e.max&&g!=='0'){imponi(g,v);S.preset='pers';if(S.modo==='banco')azzera();tutto()}};
+camI('iS');camI('iN');camI('dS',1);camI('dN',1);$('iN').onblur=$('dN').onblur=()=>setTimeout(tutto);
+$('iReset').onclick=()=>{[...MARCE,'D'].forEach(togli);for(const k in PRESET)if(JSON.stringify([PRESET[k].z,PRESET[k].d,PRESET[k].oz])===JSON.stringify([S.c.z,S.c.d,S.c.oz]))S.preset=k;if(S.modo==='banco')azzera();tutto()};
+for(const id of ['tL','tH','tC'])$(id).oninput=tutto;
+$('tUsa').onclick=()=>{const r=pneu();if(r>=.1&&r<=1){S.R=r;tutto()}};
+$('preset').onchange=e=>{const p=PRESET[e.target.value];if(p){S.preset=e.target.value;S.c=copia(p);S.letture={};azzera();scriviDenti();tutto()}};
+$('play').onclick=()=>{S.play=!S.play;tutto()};
+$('ruota').onclick=()=>coda+=S.nGiri*TAU;$('ruotaInd').onclick=()=>coda-=S.nGiri*TAU;$('azzera').onclick=()=>{azzera();tutto()};
+$('blocca').onchange=e=>{S.blocca=e.target.checked;azzera();tutto()};$('traspar').onchange=e=>{S.traspar=e.target.checked};
+// trascinamento della frizione
+let presaM=null;const pos=(e,c,W)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.width]};
+$('fronte').onpointerdown=e=>{if(S.modo!=='banco')return;const [a,b]=pos(e,$('fronte'),FR.W),d=[a-FR.P[0],b-FR.P[1]];if(Math.hypot(...d)<FR.rc+8){presaM=Math.atan2(d[1],d[0]);coda=0;$('fronte').setPointerCapture(e.pointerId);e.preventDefault()}};
+$('fronte').addEventListener('touchstart',e=>{if(presaM!==null)e.preventDefault()},{passive:false});
+$('fronte').onpointermove=e=>{const [a,b]=pos(e,$('fronte'),FR.W),d=[a-FR.P[0],b-FR.P[1]];$('fronte').style.cursor=S.modo==='banco'&&Math.hypot(...d)<FR.rc+8?(presaM===null?'grab':'grabbing'):'';
+  if(presaM===null)return;const t=Math.atan2(d[1],d[0]);let q=t-presaM;q-=TAU*Math.round(q/TAU);presaM=t;avanza(q);scriviBanco();scriviCatena()};
+$('fronte').onpointerup=$('fronte').onpointercancel=()=>presaM=null;
+// grafico
+$('graf').onpointermove=e=>{const [a]=pos(e,$('graf'),GF.W);cur=Math.max(0,Math.min(S.rMax,Math.round((a-GF.l)/(GF.W-GF.l-GF.r)*S.rMax/50)*50));
+  const t=$('tip');t.innerHTML='<b>'+f(cur)+' giri/min</b><br>'+['5','4','3','2','R','1'].map(g=>`${nomeM(g)}: ${f(vDaGiri(cur,g),1)} km/h`).join('<br>');t.classList.remove('nasc');
+  const w=$('graf').clientWidth,X=gx(cur)*w/GF.W;t.style.top='18px';t.style.left=(X>w/2?X-t.offsetWidth-10:X+10)+'px';disegnaGrafico()};
+$('graf').onpointerleave=()=>{cur=null;$('tip').classList.add('nasc');disegnaGrafico()};
+$('graf').onclick=()=>{if(cur===null||S.modo!=='strada')return;S.rpm=cur;if(S.verso==='vel'&&S.g!=='0')S.kmh=vDaGiri(cur,S.g);tutto()};
+
+/* ---------- animazione ---------- */
+let prima=0;
+function passo(t){
+  const dt=Math.min(.05,(t-prima)/1000);prima=t;
+  const o=obiettivi();for(const k in man)man[k]+=(o[k]-man[k])*Math.min(1,dt*9);
+  if(S.modo==='strada'){
+    if(S.play){const s=stato(),n=S.g==='0'?(s.n??800):s.n,d=n/60*TAU/S.slow*dt;avanza(d);
+      if(S.g==='0'&&s.v){const q=s.v/3.6/S.R/S.slow*dt,k=delta();A.t3+=q;A.sx+=q*(1+k);A.dx+=q*(1-k);A.sat-=q*k*1.6;A.t2-=q*iD()}
+      if(n>0)fase=(fase+dt*(12+n/60))%22}
+  }else if(coda){let d=Math.sign(coda)*Math.min(Math.abs(coda),dt*Math.max(1.6,Math.abs(coda)*.5));coda-=d;if(Math.abs(coda)<1e-9)coda=0;avanza(d);fase=(fase+dt*40)%22;scriviBanco();scriviCatena()}
+  disegnaScena();disegnaFronte();requestAnimationFrame(passo);
+}
+addEventListener('resize',()=>{disegnaQuadro();disegnaGrafico()});
+scriviDenti();tutto();requestAnimationFrame(passo);
+</script>
+</body>
+</html>
